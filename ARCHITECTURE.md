@@ -68,7 +68,7 @@ flowchart LR
 - Facades expose Observables and dispatch actions; services handle HTTP. Reducers update state immutably and selectors derive view data.
 - RxJS `timer` (200 ms) and `switchMap` handle search; `exhaustMap` prevents simultaneous duplicate mutations. Inner `catchError` preserves effects after failures, and logout cancels in-flight task requests.
 - Constructor injection uses explicit `@Inject()` and centralized `dependencyNames` strings. Identifiers use descriptive camelCase; Observables end in `$`.
-- Lazy routes, guards and a request interceptor support navigation, session restoration and consistent API requests.
+- All application routes are defined in `app.routes.ts`. Lazy-loaded components, guards and a request interceptor support navigation, session restoration and consistent API requests.
 
 The UI uses a responsive task list with dialogs for creation, editing, details and deletion confirmation. Keyboard focus, validation, loading and error states are handled. Mutations refresh the current list, and unsuccessful operations leave forms open for correction.
 

@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { ApplicationLayoutComponent } from './layouts/application-layout/application-layout.component';
 import { AuthenticationGuard } from './features/authentication/authentication.guard';
+
 export const routes: Routes = [
   {
     path: '',
@@ -8,24 +9,26 @@ export const routes: Routes = [
     children: [
       {
         path: 'login',
-        loadChildren: () =>
-          import('./features/authentication/authentication.routes').then(
-            (module) => module.authenticationRoutes,
+        loadComponent: () =>
+          import('./features/authentication/authentication-form/authentication-form.component').then(
+            (module) => module.AuthenticationFormComponent,
           ),
       },
       {
         path: 'register',
         data: { register: true },
-        loadChildren: () =>
-          import('./features/authentication/authentication.routes').then(
-            (module) => module.authenticationRoutes,
+        loadComponent: () =>
+          import('./features/authentication/authentication-form/authentication-form.component').then(
+            (module) => module.AuthenticationFormComponent,
           ),
       },
       {
         path: 'tasks',
         canActivate: [AuthenticationGuard],
-        loadChildren: () =>
-          import('./features/tasks/tasks.routes').then((module) => module.tasksRoutes),
+        loadComponent: () =>
+          import('./features/tasks/task-list/task-list.component').then(
+            (module) => module.TaskListComponent,
+          ),
       },
       { path: '', pathMatch: 'full', redirectTo: 'tasks' },
       { path: '**', redirectTo: 'tasks' },

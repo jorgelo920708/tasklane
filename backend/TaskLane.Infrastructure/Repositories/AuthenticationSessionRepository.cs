@@ -5,7 +5,7 @@ namespace TaskLane.Infrastructure;
 
 public sealed class AuthenticationSessionRepository(NpgsqlDataSource dataSource) : IAuthenticationSessionRepository
 {
-    public async Task CreateAsync(AuthenticationSession session, string tokenHash, CancellationToken cancellationToken)
+    public async Task CreateSessionAsync(AuthenticationSession session, string tokenHash, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
@@ -14,11 +14,11 @@ public sealed class AuthenticationSessionRepository(NpgsqlDataSource dataSource)
         command.Parameters.AddWithValue(session.UserId);
         command.Parameters.AddWithValue(session.ExpiresAt);
         await command.ExecuteNonQueryAsync(cancellationToken);
-        await InsertTokenAsync(connection, transaction, session.Id, tokenHash, cancellationToken);
+        await InsertRefreshTokenAsync(connection, transaction, session.Id, tokenHash, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
 
-    public async Task<AuthenticationSession?> RotateAsync(string tokenHash, string replacementHash, DateTime now, CancellationToken cancellationToken)
+    public async Task<AuthenticationSession?> RotateRefreshTokenAsync(string tokenHash, string replacementHash, DateTime now, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
@@ -47,12 +47,12 @@ public sealed class AuthenticationSessionRepository(NpgsqlDataSource dataSource)
             return null;
         }
 
-        await InsertTokenAsync(connection, transaction, session.Id, replacementHash, cancellationToken);
+        await InsertRefreshTokenAsync(connection, transaction, session.Id, replacementHash, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return session;
     }
 
-    public async Task<bool> IsActiveAsync(Guid sessionId, Guid userId, DateTime now, CancellationToken cancellationToken)
+    public async Task<bool> IsSessionActiveAsync(Guid sessionId, Guid userId, DateTime now, CancellationToken cancellationToken)
     {
         await using var command = dataSource.CreateCommand("SELECT EXISTS(SELECT 1 FROM auth_sessions WHERE id=$1 AND user_id=$2 AND expires_at>$3 AND revoked_at IS NULL)");
         command.Parameters.AddWithValue(sessionId);
@@ -61,7 +61,7 @@ public sealed class AuthenticationSessionRepository(NpgsqlDataSource dataSource)
         return (bool)(await command.ExecuteScalarAsync(cancellationToken))!;
     }
 
-    public async Task RevokeAsync(Guid sessionId, Guid userId, DateTime now, CancellationToken cancellationToken)
+    public async Task RevokeSessionAsync(Guid sessionId, Guid userId, DateTime now, CancellationToken cancellationToken)
     {
         await using var command = dataSource.CreateCommand("UPDATE auth_sessions SET revoked_at=$3 WHERE id=$1 AND user_id=$2 AND revoked_at IS NULL");
         command.Parameters.AddWithValue(sessionId);
@@ -70,7 +70,7 @@ public sealed class AuthenticationSessionRepository(NpgsqlDataSource dataSource)
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
-    public async Task RevokeByTokenAsync(string tokenHash, DateTime now, CancellationToken cancellationToken)
+    public async Task RevokeSessionByRefreshTokenAsync(string tokenHash, DateTime now, CancellationToken cancellationToken)
     {
         await using var command = dataSource.CreateCommand("UPDATE auth_sessions SET revoked_at=$2 WHERE id=(SELECT session_id FROM auth_refresh_tokens WHERE token_hash=$1) AND revoked_at IS NULL");
         command.Parameters.AddWithValue(tokenHash);
@@ -78,7 +78,7 @@ public sealed class AuthenticationSessionRepository(NpgsqlDataSource dataSource)
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
-    private static async Task InsertTokenAsync(NpgsqlConnection connection, NpgsqlTransaction transaction, Guid sessionId, string tokenHash, CancellationToken cancellationToken)
+    private static async Task InsertRefreshTokenAsync(NpgsqlConnection connection, NpgsqlTransaction transaction, Guid sessionId, string tokenHash, CancellationToken cancellationToken)
     {
         await using var command = new NpgsqlCommand("INSERT INTO auth_refresh_tokens(token_hash,session_id) VALUES($1,$2)", connection, transaction);
         command.Parameters.AddWithValue(tokenHash);

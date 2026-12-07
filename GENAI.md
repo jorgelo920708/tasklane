@@ -53,29 +53,29 @@ From [TasksController.cs](backend/TaskLane.Api/Controllers/TasksController.cs), 
 private Guid OwnerId => Guid.Parse(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
 
 [HttpGet("{id:guid}")]
-public async Task<ActionResult<TaskResponse>> Get(Guid id, CancellationToken cancellationToken)
+public async Task<ActionResult<TaskResponse>> GetTaskByIdAsync(Guid id, CancellationToken cancellationToken)
 {
-    var item = await taskService.GetAsync(OwnerId, id, cancellationToken);
-    return item is null ? NotFound() : Map(item);
+    var item = await taskService.GetTaskByIdAsync(OwnerId, id, cancellationToken);
+    return item is null ? NotFound() : MapTaskResponse(item);
 }
 
 [HttpPost]
-public async Task<ActionResult<TaskResponse>> Create(TaskWrite request, CancellationToken cancellationToken)
+public async Task<ActionResult<TaskResponse>> CreateTaskAsync(TaskWrite request, CancellationToken cancellationToken)
 {
-    var item = await taskService.CreateAsync(OwnerId, request.Title, request.Description, request.DueDate, cancellationToken);
-    return Created($"/api/tasks/{item.Id}", Map(item));
+    var item = await taskService.CreateTaskAsync(OwnerId, request.Title, request.Description, request.DueDate, cancellationToken);
+    return Created($"/api/tasks/{item.Id}", MapTaskResponse(item));
 }
 ```
 
 From [TaskRepository.cs](backend/TaskLane.Infrastructure/Repositories/TaskRepository.cs):
 
 ```csharp
-public async Task<TaskItem?> GetAsync(Guid ownerId, Guid taskId, CancellationToken cancellationToken)
+public async Task<TaskItem?> GetTaskByIdAsync(Guid ownerId, Guid taskId, CancellationToken cancellationToken)
 {
     await using var command = dataSource.CreateCommand("SELECT id,owner_id,title,description,status,due_date FROM tasks WHERE owner_id=$1 AND id=$2");
     command.Parameters.AddWithValue(ownerId); command.Parameters.AddWithValue(taskId);
     await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-    return await reader.ReadAsync(cancellationToken) ? Map(reader) : null;
+    return await reader.ReadAsync(cancellationToken) ? MapTaskItem(reader) : null;
 }
 ```
 

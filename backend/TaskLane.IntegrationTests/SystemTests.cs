@@ -273,27 +273,27 @@ public sealed class SystemTests(SystemFixture fixture) : IClassFixture<SystemFix
     public async Task MigrationsSeedsAndDatabaseConstraints()
     {
         await using var dataSource = NpgsqlDataSource.Create(fixture.Database.GetConnectionString());
-        await DatabasePreparation.PrepareAsync(dataSource, true, CancellationToken.None);
-        await DatabasePreparation.PrepareAsync(dataSource, true, CancellationToken.None);
+        await DatabasePreparation.PrepareDatabaseAsync(dataSource, true, CancellationToken.None);
+        await DatabasePreparation.PrepareDatabaseAsync(dataSource, true, CancellationToken.None);
         await using var count = dataSource.CreateCommand("SELECT count(*) FROM users WHERE email IN ('alex@tasklane.local','sam@tasklane.local')");
         Assert.Equal(2L, await count.ExecuteScalarAsync());
         await using var seedCount = dataSource.CreateCommand("SELECT count(*) FROM tasks JOIN users ON tasks.owner_id=users.id WHERE email IN ('alex@tasklane.local','sam@tasklane.local')");
         Assert.Equal(6L, await seedCount.ExecuteScalarAsync());
         var accounts = new AccountRepository(dataSource);
-        var alex = await accounts.FindByEmailAsync("alex@tasklane.local", CancellationToken.None);
+        var alex = await accounts.FindAccountByEmailAsync("alex@tasklane.local", CancellationToken.None);
         Assert.NotNull(alex); Assert.NotEqual("TaskLane!2026", alex.PasswordHash);
         Assert.True(new PasswordService().Verify(alex.PasswordHash, "TaskLane!2026"));
         var repository = new TaskRepository(dataSource);
         var task = new TaskItem(Guid.NewGuid(), alex.Id, "Persistence", null, "pending", new DateOnly(2026, 3, 8));
-        await repository.SaveAsync(task, CancellationToken.None);
+        await repository.CreateTaskAsync(task, CancellationToken.None);
         await using var reopened = NpgsqlDataSource.Create(fixture.Database.GetConnectionString());
-        Assert.Equal(task, await new TaskRepository(reopened).GetAsync(alex.Id, task.Id, CancellationToken.None));
-        await Assert.ThrowsAsync<PostgresException>(() => repository.SaveAsync(task with { Id = Guid.NewGuid(), OwnerId = Guid.NewGuid() }, CancellationToken.None));
-        await Assert.ThrowsAsync<PostgresException>(() => repository.SaveAsync(task with { Id = Guid.NewGuid(), Status = "overdue" }, CancellationToken.None));
-        await Assert.ThrowsAsync<PostgresException>(() => repository.SaveAsync(task with { Id = Guid.NewGuid(), Title = " " }, CancellationToken.None));
-        Assert.False(await accounts.CreateAsync(alex with { Id = Guid.NewGuid() }, CancellationToken.None));
-        await repository.UpdateAsync(task with { Title = "Evaluator edit" }, CancellationToken.None);
-        await DatabasePreparation.PrepareAsync(dataSource, true, CancellationToken.None);
-        Assert.Equal("Evaluator edit", (await repository.GetAsync(alex.Id, task.Id, CancellationToken.None))?.Title);
+        Assert.Equal(task, await new TaskRepository(reopened).GetTaskByIdAsync(alex.Id, task.Id, CancellationToken.None));
+        await Assert.ThrowsAsync<PostgresException>(() => repository.CreateTaskAsync(task with { Id = Guid.NewGuid(), OwnerId = Guid.NewGuid() }, CancellationToken.None));
+        await Assert.ThrowsAsync<PostgresException>(() => repository.CreateTaskAsync(task with { Id = Guid.NewGuid(), Status = "overdue" }, CancellationToken.None));
+        await Assert.ThrowsAsync<PostgresException>(() => repository.CreateTaskAsync(task with { Id = Guid.NewGuid(), Title = " " }, CancellationToken.None));
+        Assert.False(await accounts.CreateAccountAsync(alex with { Id = Guid.NewGuid() }, CancellationToken.None));
+        await repository.UpdateTaskAsync(task with { Title = "Evaluator edit" }, CancellationToken.None);
+        await DatabasePreparation.PrepareDatabaseAsync(dataSource, true, CancellationToken.None);
+        Assert.Equal("Evaluator edit", (await repository.GetTaskByIdAsync(alex.Id, task.Id, CancellationToken.None))?.Title);
     }
 }

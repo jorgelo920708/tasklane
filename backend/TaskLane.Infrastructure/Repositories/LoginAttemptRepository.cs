@@ -5,7 +5,7 @@ namespace TaskLane.Infrastructure;
 
 public sealed class LoginAttemptRepository(NpgsqlDataSource dataSource) : ILoginAttemptRepository
 {
-    public async Task<bool> TryAcquireAsync(string emailHash, DateTime now, CancellationToken cancellationToken)
+    public async Task<bool> TryRecordLoginAttemptAsync(string emailHash, DateTime now, CancellationToken cancellationToken)
     {
         // The atomic upsert makes the account limit shared by all API replicas.
         await using var command = dataSource.CreateCommand("""

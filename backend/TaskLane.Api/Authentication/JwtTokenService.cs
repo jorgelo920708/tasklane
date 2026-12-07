@@ -13,7 +13,7 @@ public sealed class JwtTokenService(SymmetricSecurityKey signingKey)
     public const string Audience = "TaskLane.Api";
     public const int LifetimeSeconds = 900;
 
-    public AccessGrant Issue(AuthenticationSession session)
+    public AccessGrant IssueAccessToken(AuthenticationSession session)
     {
         var now = DateTime.UtcNow;
         var claims = new[]

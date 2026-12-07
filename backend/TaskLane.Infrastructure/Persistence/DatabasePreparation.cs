@@ -22,11 +22,11 @@ public static class DatabasePreparation
             await create.ExecuteNonQueryAsync(cancellationToken);
         }
     }
-    public static async Task PrepareAsync(NpgsqlDataSource dataSource, bool seedDemo, CancellationToken cancellationToken)
+    public static async Task PrepareDatabaseAsync(NpgsqlDataSource dataSource, bool seedDemo, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        await ExecuteAsync("SELECT pg_advisory_xact_lock(8123001); CREATE TABLE IF NOT EXISTS schema_migrations(version text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())", connection, transaction, cancellationToken);
+        await ExecuteSqlAsync("SELECT pg_advisory_xact_lock(8123001); CREATE TABLE IF NOT EXISTS schema_migrations(version text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())", connection, transaction, cancellationToken);
         var assembly = typeof(DatabasePreparation).Assembly;
         foreach (var resource in assembly.GetManifestResourceNames().Where(name => name.EndsWith(".sql", StringComparison.Ordinal)).Order())
         {
@@ -35,12 +35,12 @@ public static class DatabasePreparation
             if (await check.ExecuteScalarAsync(cancellationToken) is not null) continue;
             using var stream = assembly.GetManifestResourceStream(resource) ?? throw new InvalidOperationException(resource);
             using var reader = new StreamReader(stream);
-            await ExecuteAsync(await reader.ReadToEndAsync(cancellationToken), connection, transaction, cancellationToken);
+            await ExecuteSqlAsync(await reader.ReadToEndAsync(cancellationToken), connection, transaction, cancellationToken);
             await using var record = new NpgsqlCommand("INSERT INTO schema_migrations(version) VALUES($1)", connection, transaction);
             record.Parameters.AddWithValue(resource);
             await record.ExecuteNonQueryAsync(cancellationToken);
         }
-        await ExecuteAsync("DELETE FROM auth_sessions WHERE expires_at <= now(); DELETE FROM auth_login_attempts WHERE window_ends_at <= now()", connection, transaction, cancellationToken);
+        await ExecuteSqlAsync("DELETE FROM auth_sessions WHERE expires_at <= now(); DELETE FROM auth_login_attempts WHERE window_ends_at <= now()", connection, transaction, cancellationToken);
         if (seedDemo)
         {
             var passwords = new PasswordService();
@@ -61,7 +61,7 @@ public static class DatabasePreparation
         }
         await transaction.CommitAsync(cancellationToken);
     }
-    private static async Task ExecuteAsync(string sql, NpgsqlConnection connection, NpgsqlTransaction transaction, CancellationToken cancellationToken)
+    private static async Task ExecuteSqlAsync(string sql, NpgsqlConnection connection, NpgsqlTransaction transaction, CancellationToken cancellationToken)
     {
         await using var command = new NpgsqlCommand(sql, connection, transaction);
         await command.ExecuteNonQueryAsync(cancellationToken);

@@ -4,9 +4,9 @@ namespace TaskLane.Application;
 
 public interface ITaskRepository
 {
-    Task SaveAsync(TaskItem item, CancellationToken cancellationToken);
-    Task<TaskItem?> GetAsync(Guid ownerId, Guid taskId, CancellationToken cancellationToken);
-    Task<IReadOnlyList<TaskItem>> ListAsync(Guid ownerId, string? search, string? status, CancellationToken cancellationToken);
-    Task<bool> UpdateAsync(TaskItem item, CancellationToken cancellationToken);
-    Task<bool> DeleteAsync(Guid ownerId, Guid taskId, CancellationToken cancellationToken);
+    Task CreateTaskAsync(TaskItem item, CancellationToken cancellationToken);
+    Task<TaskItem?> GetTaskByIdAsync(Guid ownerId, Guid taskId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<TaskItem>> GetTaskListAsync(Guid ownerId, string? search, string? status, CancellationToken cancellationToken);
+    Task<bool> UpdateTaskAsync(TaskItem item, CancellationToken cancellationToken);
+    Task<bool> DeleteTaskAsync(Guid ownerId, Guid taskId, CancellationToken cancellationToken);
 }

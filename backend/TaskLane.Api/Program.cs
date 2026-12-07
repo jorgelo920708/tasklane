@@ -80,7 +80,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
                 return;
             }
             var sessions = context.HttpContext.RequestServices.GetRequiredService<AuthenticationSessionService>();
-            if (!await sessions.IsActiveAsync(sessionId, ownerId, context.HttpContext.RequestAborted))
+            if (!await sessions.IsSessionActiveAsync(sessionId, ownerId, context.HttpContext.RequestAborted))
                 context.Fail("Inactive session.");
         }
     };
@@ -157,7 +157,7 @@ app.MapGet("/api/health", async (NpgsqlDataSource dataSource, CancellationToken 
     return await command.ExecuteScalarAsync(cancellationToken) is not null ? Results.Ok(new { status = "ready" }) : Results.StatusCode(503);
 });
 await DatabasePreparation.EnsureDatabaseAsync(connectionString, app.Lifetime.ApplicationStopping);
-await DatabasePreparation.PrepareAsync(app.Services.GetRequiredService<NpgsqlDataSource>(), builder.Configuration.GetValue<bool>("Demo:Enabled"), app.Lifetime.ApplicationStopping);
+await DatabasePreparation.PrepareDatabaseAsync(app.Services.GetRequiredService<NpgsqlDataSource>(), builder.Configuration.GetValue<bool>("Demo:Enabled"), app.Lifetime.ApplicationStopping);
 app.Logger.LogInformation("TaskLane database ready; starting HTTP server");
 await app.RunAsync();
 public partial class Program;

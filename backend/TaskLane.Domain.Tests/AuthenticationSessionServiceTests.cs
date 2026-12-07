@@ -15,7 +15,7 @@ public sealed class AuthenticationSessionServiceTests
         var sessions = new SessionStub();
         var attempts = new AttemptStub();
         var service = Create(accounts, sessions, attempts);
-        var grant = await service.LoginAsync(" USER@EXAMPLE.TEST ", "correct", null, CancellationToken.None);
+        var grant = await service.AuthenticateAndStartSessionAsync(" USER@EXAMPLE.TEST ", "correct", null, CancellationToken.None);
         Assert.NotNull(grant);
         Assert.Equal(accounts.Account.Id, grant.Session.UserId);
         Assert.Equal(Now.UtcDateTime.AddDays(7), grant.Session.ExpiresAt);
@@ -23,7 +23,7 @@ public sealed class AuthenticationSessionServiceTests
         Assert.Equal(Hash(grant.RefreshToken), sessions.TokenHash);
         Assert.NotEqual(grant.RefreshToken, sessions.TokenHash);
         Assert.Equal(Hash(accounts.Account.Email), attempts.EmailHash);
-        Assert.True(await service.IsActiveAsync(grant.Session.Id, grant.Session.UserId, CancellationToken.None));
+        Assert.True(await service.IsSessionActiveAsync(grant.Session.Id, grant.Session.UserId, CancellationToken.None));
     }
 
     [Fact]
@@ -31,15 +31,15 @@ public sealed class AuthenticationSessionServiceTests
     {
         var sessions = new SessionStub();
         var service = Create(new AccountStub(), sessions, new AttemptStub());
-        var first = await service.LoginAsync("user@example.test", "correct", null, CancellationToken.None);
+        var first = await service.AuthenticateAndStartSessionAsync("user@example.test", "correct", null, CancellationToken.None);
         Assert.NotNull(first);
-        var second = await service.RefreshAsync(first.RefreshToken, CancellationToken.None);
+        var second = await service.RefreshSessionAsync(first.RefreshToken, CancellationToken.None);
         Assert.NotNull(second);
         Assert.NotEqual(first.RefreshToken, second.RefreshToken);
         Assert.Equal(first.Session, second.Session);
         Assert.Equal(Hash(first.RefreshToken), sessions.ConsumedHash);
         Assert.Equal(Hash(second.RefreshToken), sessions.TokenHash);
-        await service.RevokeByTokenAsync(second.RefreshToken, CancellationToken.None);
+        await service.RevokeSessionByRefreshTokenAsync(second.RefreshToken, CancellationToken.None);
         Assert.Equal(Hash(second.RefreshToken), sessions.RevokedHash);
     }
 
@@ -49,10 +49,10 @@ public sealed class AuthenticationSessionServiceTests
         var accounts = new AccountStub();
         var sessions = new SessionStub();
         var service = Create(accounts, sessions, new AttemptStub { Allowed = false });
-        Assert.Null(await service.RefreshAsync("invalid", CancellationToken.None));
-        Assert.Null(await service.RefreshAsync(null, CancellationToken.None));
+        Assert.Null(await service.RefreshSessionAsync("invalid", CancellationToken.None));
+        Assert.Null(await service.RefreshSessionAsync(null, CancellationToken.None));
         Assert.Equal(0, sessions.Rotations);
-        await Assert.ThrowsAsync<LoginRateLimitException>(() => service.LoginAsync("user@example.test", "wrong", null, CancellationToken.None));
+        await Assert.ThrowsAsync<LoginRateLimitException>(() => service.AuthenticateAndStartSessionAsync("user@example.test", "wrong", null, CancellationToken.None));
         Assert.Equal(0, accounts.Lookups);
     }
 
@@ -77,20 +77,20 @@ public sealed class AuthenticationSessionServiceTests
     {
         public Account Account { get; } = new(Guid.NewGuid(), "User", "user@example.test", "correct");
         public int Lookups { get; private set; }
-        public Task<Account?> FindByEmailAsync(string email, CancellationToken cancellationToken)
+        public Task<Account?> FindAccountByEmailAsync(string email, CancellationToken cancellationToken)
         {
             Lookups++;
             return Task.FromResult<Account?>(email == Account.Email ? Account : null);
         }
-        public Task<Account?> FindByIdAsync(Guid id, CancellationToken cancellationToken) => Task.FromResult<Account?>(id == Account.Id ? Account : null);
-        public Task<bool> CreateAsync(Account account, CancellationToken cancellationToken) => Task.FromResult(true);
+        public Task<Account?> FindAccountByIdAsync(Guid id, CancellationToken cancellationToken) => Task.FromResult<Account?>(id == Account.Id ? Account : null);
+        public Task<bool> CreateAccountAsync(Account account, CancellationToken cancellationToken) => Task.FromResult(true);
     }
 
     private sealed class AttemptStub : ILoginAttemptRepository
     {
         public bool Allowed { get; init; } = true;
         public string? EmailHash { get; private set; }
-        public Task<bool> TryAcquireAsync(string emailHash, DateTime now, CancellationToken cancellationToken)
+        public Task<bool> TryRecordLoginAttemptAsync(string emailHash, DateTime now, CancellationToken cancellationToken)
         {
             EmailHash = emailHash;
             return Task.FromResult(Allowed);
@@ -104,23 +104,23 @@ public sealed class AuthenticationSessionServiceTests
         public string? ConsumedHash { get; private set; }
         public string? RevokedHash { get; private set; }
         public int Rotations { get; private set; }
-        public Task CreateAsync(AuthenticationSession session, string tokenHash, CancellationToken cancellationToken)
+        public Task CreateSessionAsync(AuthenticationSession session, string tokenHash, CancellationToken cancellationToken)
         {
             Session = session;
             TokenHash = tokenHash;
             return Task.CompletedTask;
         }
-        public Task<AuthenticationSession?> RotateAsync(string tokenHash, string replacementHash, DateTime now, CancellationToken cancellationToken)
+        public Task<AuthenticationSession?> RotateRefreshTokenAsync(string tokenHash, string replacementHash, DateTime now, CancellationToken cancellationToken)
         {
             Rotations++;
             ConsumedHash = tokenHash;
             TokenHash = replacementHash;
             return Task.FromResult(Session);
         }
-        public Task<bool> IsActiveAsync(Guid sessionId, Guid userId, DateTime now, CancellationToken cancellationToken) =>
+        public Task<bool> IsSessionActiveAsync(Guid sessionId, Guid userId, DateTime now, CancellationToken cancellationToken) =>
             Task.FromResult(Session?.Id == sessionId && Session.UserId == userId);
-        public Task RevokeAsync(Guid sessionId, Guid userId, DateTime now, CancellationToken cancellationToken) => Task.CompletedTask;
-        public Task RevokeByTokenAsync(string tokenHash, DateTime now, CancellationToken cancellationToken)
+        public Task RevokeSessionAsync(Guid sessionId, Guid userId, DateTime now, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task RevokeSessionByRefreshTokenAsync(string tokenHash, DateTime now, CancellationToken cancellationToken)
         {
             RevokedHash = tokenHash;
             return Task.CompletedTask;

@@ -40,7 +40,9 @@ describe('AuthenticationService', () => {
 
   it('stores access tokens from login and registration and returns only the profile', () => {
     for (const register of [false, true]) {
-      service.authenticate(credentials, register).subscribe((result) => expect(result).toEqual(account));
+      service
+        .authenticate(credentials, register)
+        .subscribe((result) => expect(result).toEqual(account));
       requests.expectOne('/api/accounts/' + (register ? 'register' : 'login')).flush({
         account,
         accessToken: 'test-token',

@@ -96,8 +96,7 @@ Then('another user cannot read or mutate it', async function (this: TaskLaneWorl
     assert.equal(response.status(), 201);
     const authentication = (await response.json()) as { accessToken: string };
     const headers = {
-      Authorization: `Bearer ${authentication.accessToken}`,
-      'X-TaskLane-Request': '1',
+      Authorization: `***      'X-TaskLane-Request': '1',
     };
     const address = this.application.baseUrl + '/api/tasks/' + this.taskId;
     assert.equal((await other.request.get(address, { headers })).status(), 404);
@@ -110,10 +109,7 @@ Then('another user cannot read or mutate it', async function (this: TaskLaneWorl
       ).status(),
       404,
     );
-    assert.equal(
-      (await other.request.delete(address, { headers })).status(),
-      404,
-    );
+    assert.equal((await other.request.delete(address, { headers })).status(), 404);
     assert.deepEqual(
       await (await other.request.get(this.application.baseUrl + '/api/tasks', { headers })).json(),
       [],

@@ -30,7 +30,11 @@ export class TasksEffects {
           catchError((error) => of(tasksActions.failed({ error: errorMessage(error) }))),
           takeUntil(
             this.actions$.pipe(
-              ofType(authenticationActions.logout, authenticationActions.loggedOut, authenticationActions.authenticated),
+              ofType(
+                authenticationActions.logout,
+                authenticationActions.loggedOut,
+                authenticationActions.authenticated,
+              ),
             ),
           ),
         ),
@@ -44,7 +48,11 @@ export class TasksEffects {
         this.tasksService.get(id).pipe(
           takeUntil(
             this.actions$.pipe(
-              ofType(authenticationActions.logout, authenticationActions.loggedOut, authenticationActions.authenticated),
+              ofType(
+                authenticationActions.logout,
+                authenticationActions.loggedOut,
+                authenticationActions.authenticated,
+              ),
             ),
           ),
           map((task) => tasksActions.detailLoaded({ task })),
@@ -60,7 +68,11 @@ export class TasksEffects {
         this.tasksService.save(input, id).pipe(
           takeUntil(
             this.actions$.pipe(
-              ofType(authenticationActions.logout, authenticationActions.loggedOut, authenticationActions.authenticated),
+              ofType(
+                authenticationActions.logout,
+                authenticationActions.loggedOut,
+                authenticationActions.authenticated,
+              ),
             ),
           ),
           map((task) => tasksActions.saved({ task })),
@@ -76,7 +88,11 @@ export class TasksEffects {
         this.tasksService.delete(id).pipe(
           takeUntil(
             this.actions$.pipe(
-              ofType(authenticationActions.logout, authenticationActions.loggedOut, authenticationActions.authenticated),
+              ofType(
+                authenticationActions.logout,
+                authenticationActions.loggedOut,
+                authenticationActions.authenticated,
+              ),
             ),
           ),
           map(() => tasksActions.deleted({ id })),

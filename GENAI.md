@@ -87,14 +87,14 @@ The controller delegates to the application service, and the repository enforces
 - Used `WebApplicationFactory` and Testcontainers to exercise the actual HTTP API against PostgreSQL, including CRUD, authentication, ownership, database constraints and migration/seed idempotence.
 - Ran build, formatting and dependency checks, then exercised the integrated application using Cucumber and Playwright.
 
-| Verification | Recorded result before the JWT migration |
+| Verification | Recorded result after the JWT migration |
 | --- | --- |
 | Backend unit tests | 15 passed |
 | PostgreSQL/API integration tests | 5 passed |
-| Frontend unit tests | 69 passed |
+| Frontend unit tests | 78 passed |
 | End-to-end tests | 7 scenarios / 27 steps passed |
 
-Evidence: [integration tests](backend/TaskLane.IntegrationTests/SystemTests.cs), [local verification](docs/genai/verification.txt), [frontend verification](docs/genai/table-verification.txt), [deployment verification](docs/genai/railway-verification.txt) and [CI run](https://github.com/jorgelo920708/tasklane/actions/runs/47771351091). These are historical results from the original implementation, not a claim that every feature was developed test-first or that the JWT migration has already passed. Current verification is tracked in [GitHub Actions](https://github.com/jorgelo920708/tasklane/actions).
+Evidence: [JWT migration CI](https://github.com/jorgelo920708/tasklane/actions/runs/47827802254) and [integration tests](backend/TaskLane.IntegrationTests/SystemTests.cs). The JWT run passed the build, backend tests, frontend validation (97.31% line coverage), Docker Compose startup and end-to-end tests. Earlier [local](docs/genai/verification.txt), [frontend](docs/genai/table-verification.txt) and [deployment](docs/genai/railway-verification.txt) logs describe the preceding cookie-based implementation, not the current authentication design. These results do not imply that every feature was developed test-first.
 
 ## 4. Corrections and improvements
 

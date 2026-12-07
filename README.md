@@ -66,7 +66,7 @@ npm run test:e2e
 
 Optional persistence check (Python 3, from the repository root, with Compose running): `python3 scripts/verify-lifecycle.py`. This creates and retains a dedicated verification record.
 
-The previous authentication version recorded 15 backend unit tests, 5 PostgreSQL/API integration tests, 69 Jasmine tests and 7 Cucumber scenarios passing. The JWT migration requires fresh verification; see [GitHub Actions](https://github.com/jorgelo920708/tasklane/actions) and the verification evidence linked from [GENAI.md](GENAI.md).
+Verification: 15 backend unit tests, 5 PostgreSQL/API integration tests, 78 Jasmine tests and 7 Cucumber scenarios passed after the JWT migration. See the [CI results](https://github.com/jorgelo920708/tasklane/actions/runs/47827802254) and [GENAI.md](GENAI.md).
 
 ## Documentation
 

@@ -6,7 +6,7 @@ Implemented: registration/login/logout, authenticated profile, owner-scoped task
 
 The task table groups titles, status and readable due dates into compact rows. Use the checkbox to complete/reopen a task, its title to inspect details, and the three-dot actions to edit or delete. Search filters automatically; Clear filters resets search and status. On narrow screens, rows stack into compact cards.
 
-[GenAI development evidence](GENAI.md) · [Architecture](ARCHITECTURE.md) · [Presentation outline](docs/presentation.md) · [Dependency audit](docs/dependency-audit.md)
+[GenAI development evidence](GENAI.md) · [Architecture](ARCHITECTURE.md) · [Technical decisions and thought process](docs/presentation.md) · [Dependency audit](docs/dependency-audit.md)
 
 Hosted demonstration: **https://frontend-production-4a07625f.up.railway.app**. It uses its own Railway database; local records are not uploaded. The demo accounts below are shared on the hosted instance. [Railway deployment configuration](docs/railway.md).
 

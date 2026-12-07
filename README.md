@@ -70,11 +70,9 @@ Recorded results: 15 backend unit tests, 5 PostgreSQL/API integration tests, 69 
 
 ## Documentation
 
-- [Technical Decisions and Thought Process](docs/presentation.md) — design rationale and trade-offs.
-- [Architecture](ARCHITECTURE.md) — application layers, data flow, security and persistence.
+- [Architecture and Technical Decisions](ARCHITECTURE.md) — design rationale, application layers, security, persistence and deployment.
 - [GenAI Assessment](GENAI.md) — prompt, representative code, validation and corrections.
-- [Railway Deployment](docs/railway.md) — hosted demonstration configuration.
 
 ## Known Limitations
 
-The second API requirement is interpreted as separate accounts and tasks API areas within a single backend. Production hardening and unresolved development-tooling advisories are documented in the [technical decisions](docs/presentation.md) and [dependency audit](docs/dependency-audit.md).
+The second API requirement is interpreted as separate accounts and tasks API areas within a single backend. Production hardening and unresolved development-tooling advisories are documented in the [architecture](ARCHITECTURE.md) and [dependency audit](docs/dependency-audit.md).

@@ -1,6 +1,6 @@
 # Dependency audit review
 
-The current npm audit reports **19 findings: 18 moderate and one high**, all in development tooling. The production-only audit reports zero. Raw audit records and dependency paths are preserved alongside this document. `npm audit fix` was run without `--force`; it did not eliminate these findings. No arbitrary major overrides were introduced.
+The recorded npm audit reports **19 findings: 18 moderate and one high**, all in development tooling. The production-only audit reports zero. See the [full audit](dependency-audit.json), [production-only audit](dependency-audit-production.json) and [dependency paths](dependency-paths.txt). `npm audit fix` was run without `--force`; it did not eliminate these findings. No arbitrary major overrides were introduced.
 
 | Package | Installed versions | Affected range reported by npm | Fix assessment |
 |---|---|---|---|

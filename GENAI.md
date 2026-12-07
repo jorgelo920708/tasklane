@@ -83,7 +83,7 @@ The controller delegates to the application service, and the repository enforces
 ## 3. How the AI suggestions were validated
 
 - Checked that dependencies follow Clean Architecture and that persistence uses Npgsql directly, without the prohibited libraries.
-- Used xUnit to validate domain rules and application behavior. The [initial checkpoint](docs/genai/checkpoint-record.md) records failing tests before the initial rules and service were implemented, followed by passing tests.
+- Used xUnit to validate domain rules and application behavior. Initially, `dotnet test backend/TaskLane.Domain.Tests --nologo` failed because `TaskRules` did not exist; seven tests passed after implementing the rules. The initial `TaskService` tests also failed before implementation and then passed, bringing the total to nine. The original checkpoint is preserved in [Git history](https://github.com/jorgelo920708/tasklane/blob/18af2ca56590eede78dd183eb1d83f91b24f3d14/docs/genai/checkpoint-record.md).
 - Used `WebApplicationFactory` and Testcontainers to exercise the actual HTTP API against PostgreSQL, including CRUD, authentication, ownership, database constraints and migration/seed idempotence.
 - Ran build, formatting and dependency checks, then exercised the integrated application using Cucumber and Playwright.
 

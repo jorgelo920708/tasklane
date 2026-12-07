@@ -129,7 +129,7 @@ See [README.md](README.md) for execution and test commands and [GENAI.md](GENAI.
 
 - Accounts and tasks share one API host, as explained above.
 - Production features such as password recovery, email verification, signing-key rotation, encrypted key storage, distributed global rate limiting, pagination and optimistic concurrency remain outside scope. Expired session and throttle records are cleaned at startup; a long-running production deployment needs periodic cleanup. Database-backed revocation adds a read per protected request and needs load testing. The application has not been load-tested at production scale.
-- The migration runner does not implement rollback or checksum verification. An unused template weather endpoint remains unrelated to the application's functionality.
+- The migration runner does not implement rollback or checksum verification.
 - Development-tooling advisories remain unresolved; see the [dependency audit](docs/dependency-audit.md).
 
 This architecture favors a focused, reviewable implementation over additional infrastructure or abstractions that the exercise does not require.

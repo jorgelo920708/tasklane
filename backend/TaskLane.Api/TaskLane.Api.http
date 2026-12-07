@@ -1,6 +1,6 @@
 @TaskLane.Api_HostAddress = http://localhost:5106
 
-GET {{TaskLane.Api_HostAddress}}/weatherforecast/
+GET {{TaskLane.Api_HostAddress}}/api/health
 Accept: application/json
 
 ###

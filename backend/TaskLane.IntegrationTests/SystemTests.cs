@@ -166,6 +166,50 @@ public sealed class SystemTests(SystemFixture fixture) : IClassFixture<SystemFix
     }
 
     [Fact]
+    public async Task RestoreSessionRotatesValidCookiesAndHonorsLogout()
+    {
+        using var client = fixture.Client();
+        var registration = await client.PostAsJsonAsync("/api/accounts/register", new
+        {
+            name = "Restore Test",
+            email = $"restore-{Guid.NewGuid()}@example.test",
+            password = "ValidPassword123!"
+        });
+        await Authorize(client, registration, HttpStatusCode.Created);
+        var originalCookie = ReadRefreshCookie(registration);
+        client.DefaultRequestHeaders.Authorization = null;
+        client.DefaultRequestHeaders.Add("Cookie", originalCookie);
+        var restored = await client.PostAsJsonAsync("/api/accounts/restore", new { });
+        await Authorize(client, restored, HttpStatusCode.OK);
+        var rotatedCookie = ReadRefreshCookie(restored);
+        Assert.NotEqual(originalCookie, rotatedCookie);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/tasks")).StatusCode);
+        client.DefaultRequestHeaders.Remove("Cookie");
+        client.DefaultRequestHeaders.Add("Cookie", rotatedCookie);
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsJsonAsync("/api/accounts/logout", new { })).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsJsonAsync("/api/accounts/restore", new { })).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/tasks")).StatusCode);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("invalid")]
+    [InlineData("0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF")]
+    public async Task RestoreWithoutActiveSessionIsAnonymousWhileRefreshRemainsUnauthorized(string? token)
+    {
+        using var client = fixture.Client();
+        if (token is not null) client.DefaultRequestHeaders.Add("Cookie", "tasklane_refresh=" + token);
+        var restored = await client.PostAsJsonAsync("/api/accounts/restore", new { });
+        Assert.Equal(HttpStatusCode.NoContent, restored.StatusCode);
+        Assert.True(restored.Headers.CacheControl?.NoStore);
+        Assert.Contains("expires=", Assert.Single(restored.Headers.GetValues("Set-Cookie")), StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/tasks")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsJsonAsync("/api/accounts/refresh", new { })).StatusCode);
+        client.DefaultRequestHeaders.Remove("X-TaskLane-Request");
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync("/api/accounts/restore", new { })).StatusCode);
+    }
+
+    [Fact]
     public async Task LogoutWithOnlyRefreshCookieRevokesAccessToken()
     {
         using var client = fixture.Client();

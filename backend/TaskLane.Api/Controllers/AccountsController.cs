@@ -29,6 +29,18 @@ public sealed class AccountsController(AccountService accounts, AuthenticationSe
         return CreateAuthenticationResponse(grant);
     }
 
+    [HttpPost("restore"), EnableRateLimiting("refresh")]
+    [ProducesResponseType(typeof(AuthenticationResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<ActionResult<AuthenticationResponse>> RestoreSessionAsync(CancellationToken cancellationToken)
+    {
+        Response.Headers.CacheControl = "no-store";
+        var grant = await sessions.RefreshSessionAsync(CurrentRefreshToken, cancellationToken);
+        if (grant is not null) return CreateAuthenticationResponse(grant);
+        Response.Cookies.Delete(RefreshCookie, GetRefreshCookieOptions());
+        return NoContent();
+    }
+
     [HttpPost("refresh"), EnableRateLimiting("refresh")]
     public async Task<ActionResult<AuthenticationResponse>> RefreshSessionAsync(CancellationToken cancellationToken)
     {

@@ -1,65 +1,52 @@
 # Generative AI — TaskLane
 
-## 1. Objective
+**Tool:** Codex. The AI assistant was used to implement the task-management API under explicit architectural, security and testing requirements.
 
-Use generative AI to develop a RESTful task-management API with a title, description, status, due date and associated user. The exercise is intended to demonstrate effective prompting, critical evaluation of generated code and verification against functional and security requirements.
+## 1. Prompt to generate the REST API
 
-TaskLane uses ASP.NET Core, PostgreSQL with Npgsql/ADO.NET, and an Angular frontend. Codex was used as a development tool; the application itself has no runtime AI dependency. The exact model used in the initial session was not recorded.
-
-## 2. Prompt strategy
-
-The implementation was guided by a detailed prompt defining the product requirements, architectural boundaries, prohibited libraries, authentication, persistence, testing conventions and acceptance criteria. It specified observable behavior rather than leaving implementation and security decisions entirely to the model.
-
-### Representative excerpts from the actual initial prompt
-
-**Ownership and authorization**
+The following is the focused prompt I would use to generate the API. It condenses the requirements and constraints from the [actual implementation prompt](docs/genai/original-prompt.txt); it is not a verbatim transcript.
 
 ```text
-- Every task belongs to its authenticated owner.
-- Determine ownership from the authenticated server-side identity.
-- Do not trust a client-supplied userId as the authority for ownership.
-- Enforce ownership in every task read and mutation.
-- Changing a task identifier must not grant access to another user's task.
+Implement a RESTful task-management API in C# using ASP.NET Core Web API
+and PostgreSQL with Npgsql/ADO.NET. Follow Clean Architecture and TDD.
+Do not use Entity Framework, Dapper, Mediator or MediatR.
+
+Assume a user model exists. Each task has an ID, title, description,
+status, due_date and an associated user.
+
+Expose authenticated endpoints:
+- GET /api/tasks: list the current user's tasks.
+- GET /api/tasks/{id}: retrieve one task.
+- POST /api/tasks: create a task and return 201 Created.
+- PUT /api/tasks/{id}: update a task.
+- DELETE /api/tasks/{id}: delete a task and return 204 No Content.
+
+Derive the owner from the authenticated identity. Never trust a user ID
+provided by the client to determine ownership. Scope every database
+operation to the current user. Return 404 for missing or foreign tasks
+and 401 for unauthenticated requests.
+
+Require a nonblank title, limit the description length, and accept only
+pending, inProgress and completed statuses. New tasks start as pending.
+Require a valid calendar due date and allow past dates. Keep the JSON
+field due_date and calculate overdue without storing a separate status.
+
+Separate controllers, use cases, domain rules and repository implementations.
+Use parameterized SQL, explicit mapping, database constraints, asynchronous
+I/O and cancellation tokens. Use ASP.NET Core authentication, established
+password hashing and consistent ProblemDetails validation responses.
+
+Write xUnit tests for business rules and use cases. Verify the API and
+database against PostgreSQL using Testcontainers, including cross-user
+access, invalid input and persistence. Run the tests and report actual
+results. Explain assumptions and correct failures before completion.
 ```
 
-**Persistence**
+## 2. Representative AI-generated output
 
-```text
-Use PostgreSQL with Npgsql and ADO.NET.
+The following excerpts are from the resulting AI-assisted implementation, after review and integration. An untouched snapshot of the initial complete API output was not retained.
 
-Implement:
-
-- Parameterized SQL.
-- Explicit result mapping.
-- Versioned SQL migration scripts.
-- A record of applied migrations.
-- Transactions when required.
-- Database integrity constraints.
-- Unique email addresses with a documented normalization policy.
-- A relationship between users and their tasks.
-- Concrete repositories for meaningful data-access boundaries.
-```
-
-The original prompt also specified Clean Architecture, separate accounts/tasks API areas, the `due_date` contract, server-side validation, Jasmine, RxJS TestScheduler, real PostgreSQL integration tests and Cucumber E2E scenarios.
-
-A subsequent prompt directed the tool to complete the missing implementation, verify database initialization, exercise actual user flows and report failures rather than treating a successful scaffold build as a completed application.
-
-Source prompts: [Initial implementation prompt](docs/genai/original-prompt.txt) · [Continuation prompt](docs/genai/continuation-prompt.txt). The excerpts above are verbatim; the continuation copy redacts personal filesystem paths.
-
-## 3. Representative generated code
-
-The earliest retained implementation covers task validation and overdue calculation. The initial test runs failed before those rules existed, then passed after their implementation. The following rule remains in the [domain source](backend/TaskLane.Domain/TaskRules.cs):
-
-```csharp
-public static bool IsOverdue(DateOnly dueDate, string status, DateOnly today) =>
-    dueDate < today && status != "completed";
-```
-
-An untouched snapshot of the initial complete API output was not retained. The following excerpts are from the resulting, reviewed AI-assisted implementation, not a reconstruction of the original output.
-
-### Owner-scoped task retrieval
-
-The [TasksController](backend/TaskLane.Api/Controllers/TasksController.cs) is protected by `[Authorize]`. Its `OwnerId` comes from the authenticated identity, rather than from an arbitrary user ID supplied in the request.
+From [TasksController.cs](backend/TaskLane.Api/Controllers/TasksController.cs), which is protected by `[Authorize]`:
 
 ```csharp
 private Guid OwnerId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -70,9 +57,16 @@ public async Task<ActionResult<TaskResponse>> Get(Guid id, CancellationToken can
     var item = await taskService.GetAsync(OwnerId, id, cancellationToken);
     return item is null ? NotFound() : Map(item);
 }
+
+[HttpPost]
+public async Task<ActionResult<TaskResponse>> Create(TaskWrite request, CancellationToken cancellationToken)
+{
+    var item = await taskService.CreateAsync(OwnerId, request.Title, request.Description, request.DueDate, cancellationToken);
+    return Created($"/api/tasks/{item.Id}", Map(item));
+}
 ```
 
-The [repository](backend/TaskLane.Infrastructure/Repositories.cs) enforces the same ownership boundary directly in its parameterized SQL. Both the owner and task identifiers are required for a match.
+From [Repositories.cs](backend/TaskLane.Infrastructure/Repositories.cs):
 
 ```csharp
 public async Task<TaskItem?> GetAsync(Guid ownerId, Guid taskId, CancellationToken cancellationToken)
@@ -84,62 +78,44 @@ public async Task<TaskItem?> GetAsync(Guid ownerId, Guid taskId, CancellationTok
 }
 ```
 
-This prevents a foreign task ID from granting access to another user's data. Update and delete queries use the same ownership constraint; the integration suite verifies that unauthorized access returns 404.
+The controller delegates to the application service, and the repository enforces ownership directly in the query. The [complete controller](backend/TaskLane.Api/Controllers/TasksController.cs) includes all five CRUD endpoints.
 
-## 4. Critical review and improvements
+## 3. How the AI suggestions were validated
 
-Generated code was evaluated against the exercise constraints, source inspection, build diagnostics, dependency advisories and automated test results. The following are concrete decisions and observed corrections, rather than hypothetical examples.
-
-| Finding or design concern | Decision or correction | Validation |
-| --- | --- | --- |
-| Initial application logic did not yet provide authentication or persistent, owner-scoped CRUD. | Completed the API, application services and Npgsql repositories with authenticated ownership enforced at the database boundary. | Integration tests exercise foreign-owner reads, updates and deletes. |
-| Constructor-dependent Angular initialization and reducer typing caused compilation failures. | Preserved constructor injection, corrected class field initialization settings and added explicit reducer types. | Strict type checks and production build passed. |
-| The initial Testcontainers dependency introduced high-severity SSH.NET advisories. | Updated Testcontainers within its major version and replaced an obsolete constructor with the supported image-based constructor. | Restore and real PostgreSQL integration tests passed. |
-| Npgsql connection-pool ownership needed clarification. | Registered `NpgsqlDataSource` through a singleton factory so the service provider manages its lifetime. | Build, integration tests and database lifecycle checks passed. |
-| A generated critical-CSS loading strategy conflicted with the Content Security Policy. | Disabled critical CSS inlining rather than weakening the CSP. | Browser inspection confirmed correctly styled controls; integrated tests passed. |
-| A static reverse-proxy upstream could become stale after an API redeployment. | Configured Nginx to resolve the private API hostname dynamically. | An existing authenticated session and stored task survived an actual hosted API redeployment. |
-
-## 5. Security and edge cases
-
-| Concern | Implemented behavior |
-| --- | --- |
-| Authentication | ASP.NET Core cookie authentication; HTTP-only, SameSite=Strict cookies and Secure cookies for the HTTPS deployment. |
-| Password storage | ASP.NET Core Identity PasswordHasher with salted PBKDF2 hashes; hashes are not returned by the API. |
-| Authorization | Owner identity comes from the authenticated claim. Client-supplied user IDs cannot override it. |
-| SQL injection | Request values are passed as Npgsql parameters rather than interpolated into SQL. |
-| Invalid input | Blank or oversized titles, oversized descriptions, invalid statuses and missing/invalid due dates are rejected. |
-| Calendar dates | `DateOnly`, PostgreSQL `date` and string-based frontend dates preserve calendar values; overdue is derived from the UTC date. |
-| Database initialization | Versioned transactional migrations and idempotent demo seeds preserve existing records and edits. |
-| Request failures | NgRx effects handle failures within the request stream so subsequent actions can still execute. |
-
-## 6. Testing and validation
-
-The following results come from the recorded implementation and deployment runs. The initial domain and application-service tests used a red/green approach; later features also received regression and integration tests. The entire application is not claimed to have been developed exclusively test-first.
+- Checked that dependencies follow Clean Architecture and that persistence uses Npgsql directly, without the prohibited libraries.
+- Used xUnit to validate domain rules and application behavior. The [initial checkpoint](docs/genai/checkpoint-record.md) records failing tests before the initial rules and service were implemented, followed by passing tests.
+- Used `WebApplicationFactory` and Testcontainers to exercise the actual HTTP API against PostgreSQL, including CRUD, authentication, ownership, database constraints and migration/seed idempotence.
+- Ran build, formatting and dependency checks, then exercised the integrated application using Cucumber and Playwright.
 
 | Verification | Recorded result |
 | --- | --- |
-| Backend unit tests (xUnit) | 15 passed |
-| API/PostgreSQL integration tests (Testcontainers) | 5 passed |
-| Frontend unit tests (Jasmine) | 69 passed |
-| Cucumber + Playwright E2E | 7 scenarios / 27 steps passed, locally and against the hosted application |
-| Static checks | ESLint, Stylelint, Prettier, strict TypeScript and .NET formatting passed |
-| Build and startup | .NET and Angular builds passed; Docker Compose initialized a fresh database and healthy services |
-| Persistence | Tasks, calendar dates, session and seed counts survived a normal restart; hosted session and data survived API redeployment |
-| CI | Successful GitHub Actions verification on Ubuntu/x86_64 |
+| Backend unit tests | 15 passed |
+| PostgreSQL/API integration tests | 5 passed |
+| Frontend unit tests | 69 passed |
+| End-to-end tests | 7 scenarios / 27 steps passed |
 
-Frontend coverage from the final task-table verification:
+Evidence: [integration tests](backend/TaskLane.IntegrationTests/SystemTests.cs), [local verification](docs/genai/verification.txt), [frontend verification](docs/genai/table-verification.txt), [deployment verification](docs/genai/railway-verification.txt) and [CI run](https://github.com/jorgelo920708/tasklane/actions/runs/47771351091). These are recorded results from implementation, not a claim that every feature was developed test-first.
 
-| Statements | Branches | Functions | Lines |
-| ---: | ---: | ---: | ---: |
-| 93.49% | 89.61% | 93.25% | 97.16% |
+## 4. Corrections and improvements
 
-**Evidence:** [Initial test checkpoint](docs/genai/checkpoint-record.md), [integration test source](backend/TaskLane.IntegrationTests/SystemTests.cs), [local verification](docs/genai/verification.txt), [frontend coverage and E2E logs](docs/genai/table-verification.txt), [deployment verification](docs/genai/railway-verification.txt), and [successful CI run](https://github.com/jorgelo920708/tasklane/actions/runs/47771351091). See the [README](README.md) for reproducible commands.
+| Finding | Correction and rationale |
+| --- | --- |
+| The initial task service supported creation and lookup only; authentication and persistent owner-scoped CRUD were unfinished. | Completed the API and repository operations, passing the authenticated owner's ID through the application and persistence layers. A successful scaffold build alone was not sufficient. |
+| The first Testcontainers dependency introduced high-severity SSH.NET advisories. | Updated Testcontainers within its major version and replaced the obsolete PostgreSQL builder constructor. Restore and database integration tests subsequently passed. |
+| The Npgsql data source lifetime needed explicit ownership. | Registered `NpgsqlDataSource` with a singleton factory so the container manages disposal of the connection pool. |
 
-## 7. Limitations and lessons learned
+Dependency review also found unresolved development-tooling vulnerabilities in the full npm audit, despite a clean production-only audit. Compatible fixes were attempted; forced major upgrades were avoided. See the [audit report](docs/dependency-audit.md).
 
-- The recorded full npm audit contains 18 moderate and one high development-tooling finding; the production-only audit reported none. A compatible audit fix did not resolve the remaining findings. See the [dependency audit](docs/dependency-audit.md).
-- The exercise's reference to a second API was interpreted as separate accounts and tasks API areas in one executable. This assumption has not been confirmed by Ballast Lane.
-- Production hardening remains outside the exercise scope, including login abuse controls, distributed session revocation, encrypted key-ring storage, pagination and concurrent edit protection.
-- An unused generated weather sample remains in the repository; it is unrelated to TaskLane's core behavior.
+## 5. Edge cases, authentication and validation
 
-The central lesson is that generated code is a starting point, not proof of correctness. Explicit requirements, clear ownership boundaries, dependency review, realistic database tests and end-to-end verification are necessary to establish confidence in the implementation.
+| Concern | Handling |
+| --- | --- |
+| Authentication | ASP.NET Core cookie authentication; HTTP-only, SameSite=Strict cookies, with Secure cookies in the hosted HTTPS environment. Passwords are stored as salted PBKDF2 hashes. |
+| Access to another user's task | The server obtains ownership from the authenticated claim and filters all task queries and mutations by owner. Cross-user reads, updates and deletes return 404. |
+| SQL injection | Request values are passed as SQL parameters rather than interpolated into query strings. |
+| Invalid input | Titles are trimmed and must contain 1–200 characters. Descriptions may contain up to 2,000 characters. Invalid statuses and missing or invalid due dates are rejected. |
+| Calendar dates | `DateOnly` and PostgreSQL `date` preserve dates without time-zone conversion. Leap-day values are tested; past dates are accepted. Due today and completed tasks are not overdue. |
+| Duplicate registration | Email addresses are normalized and uniquely constrained; duplicate registration is rejected. |
+| Repeated database initialization | Idempotent seeding and versioned migrations preserve existing user data and do not duplicate demo tasks. |
+
+The [integration test suite](backend/TaskLane.IntegrationTests/SystemTests.cs) covers invalid requests, unauthenticated access, foreign-owner operations, cookie flags, email uniqueness, calendar dates and database constraints.

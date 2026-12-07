@@ -59,7 +59,7 @@ export class SessionTokenService {
       if (expectedVersion !== this.version) return throwError(() => new Error('Session changed.'));
       if (this.refreshRequest$) return this.refreshRequest$;
 
-      const request$ = this.sessionLock
+      const request$: Observable<AuthenticationResponse> = this.sessionLock
         .run(() => {
           if (expectedVersion !== this.version)
             return throwError(() => new Error('Session changed.'));

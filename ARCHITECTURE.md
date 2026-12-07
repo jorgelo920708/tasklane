@@ -15,7 +15,7 @@ I chose personal task management because it covers persistent CRUD, authenticati
 | PostgreSQL and Npgsql | Relational constraints protect data integrity; parameterized SQL meets the no-ORM requirement. The trade-off is maintaining SQL and mapping explicitly. |
 | Angular, NgRx and RxJS | Predictable shared state, explicit asynchronous behavior and testable feature boundaries, at the cost of some additional structure. |
 | Constructor injection | Makes dependencies visible and replaceable during testing. Centralized string identifiers in Angular follow a consistent convention but are not type-safe tokens. |
-| JWT Bearer | Explicit access tokens make API authentication independent of browser cookies. Short-lived signed tokens support stateless validation; issuance is limited to this assessment demo. |
+| JWT Bearer and rotating refresh tokens | Short-lived signed access tokens authenticate the API; a persistent session supports immediate revocation and secure refresh. |
 | Docker Compose | Gives each reviewer a reproducible, independent application and database. |
 
 The exercise refers to a second API. TaskLane separates `/api/accounts` and `/api/tasks` into distinct controllers within one backend executable. This interpretation, rather than two independently hosted APIs, has not been confirmed by Ballast Lane.
@@ -57,7 +57,7 @@ flowchart LR
 ```
 
 - Facades expose Observables and dispatch actions; services handle HTTP. Reducers update state immutably and selectors derive view data.
-- RxJS `debounceTime` (200 ms) and `switchMap` handle search; `exhaustMap` prevents simultaneous duplicate mutations. Inner `catchError` preserves effects after failures, and logout cancels in-flight task requests.
+- RxJS `timer` (200 ms) and `switchMap` handle search; `exhaustMap` prevents simultaneous duplicate mutations. Inner `catchError` preserves effects after failures, and logout cancels in-flight task requests.
 - Constructor injection uses explicit `@Inject()` and centralized `dependencyNames` strings. Identifiers use descriptive camelCase; Observables end in `$`.
 - Lazy routes, guards and a request interceptor support navigation, session restoration and consistent API requests.
 
@@ -80,13 +80,17 @@ At startup, the API waits for PostgreSQL, ensures the database exists and applie
 
 ## Authentication and Authorization
 
-Login and registration return a signed JWT access token and the account profile. ASP.NET Core's JWT Bearer handler validates the HS256 signature, issuer, audience, expiration and a valid user ID in the `sub` claim. Tokens expire after 30 minutes. Passwords use ASP.NET Core Identity's salted PBKDF2 password hasher.
+Login and registration return a 15-minute HS256 JWT and an account profile. The API verifies signature, issuer, audience, expiration, subject and session ID. An indexed PostgreSQL lookup confirms that the session is active on each protected request. Passwords use salted PBKDF2; unknown accounts also perform a password verification to reduce timing differences.
 
-The Angular authentication service keeps the token in tab-scoped session storage, outside NgRx. An interceptor sends `Authorization: Bearer <token>` only to the application's relative API URLs. A rejected current token clears authentication and task state and navigates to login. Logout discards the client token; issued tokens are not revoked before expiry. The token survives a reload within the same tab, but no refresh token is issued.
+- **Access token:** held in memory, not NgRx or browser storage. The interceptor sends it only to relative API URLs.
+- **Refresh token:** a random 256-bit value delivered in an HttpOnly, SameSite=Strict cookie scoped to `/api/accounts`. Secure is required except for local HTTP Compose. PostgreSQL stores only SHA-256 hashes. Sessions expire after seven days, without extending the absolute expiry.
+- **Rotation:** refresh consumes the old token and creates a replacement in one transaction. A reused token revokes the session. Logout revokes the session and clears the cookie, even when the access token has expired.
+- **Angular:** RxJS shares a single refresh request and retries a rejected request once. The browser's Web Locks API serializes cookie changes across tabs where supported. Account changes cannot silently retry an earlier account's requests.
+- **Login limits:** ten attempts per normalized email per five minutes in PostgreSQL, plus per-instance endpoint limits. No client-supplied forwarding headers are trusted.
 
-The owner comes from the validated JWT subject, not a client-supplied user ID. All task queries and mutations are owner-scoped; foreign task identifiers return 404 and unauthenticated task requests return 401. Unsafe requests retain the `X-TaskLane-Request: 1` header.
+The server derives ownership from the validated subject. Foreign task identifiers return 404. Unsafe requests require `X-TaskLane-Request: 1`; same-origin routing and no CORS policy prevent ordinary cross-site writes. Credential responses are not cacheable. CSP restricts scripts to the application origin. In-memory storage and HttpOnly cookies reduce token theft risks but do not make an XSS compromise harmless.
 
-Browser session storage is accessible to JavaScript and therefore exposed to XSS. For a production service, prefer an established OAuth 2.0/OpenID Connect provider and a secure token acquisition/storage design, with key rotation and a defined revocation strategy. JWT alone is not a scalability guarantee.
+The use case lives in Application, session and throttle interfaces are implemented with parameterized SQL in Infrastructure, and API code owns JWT signing, cookie transport and middleware.
 
 ## Deployment
 
@@ -110,7 +114,7 @@ See [README.md](README.md) for execution and test commands and [GENAI.md](GENAI.
 ## Known Limitations
 
 - Accounts and tasks share one API host, as explained above.
-- Production hardening such as login abuse controls, password recovery, email verification, refresh tokens, token revocation, key rotation, encrypted key storage, pagination and optimistic concurrency is outside the demonstration scope.
+- Production features such as password recovery, email verification, signing-key rotation, encrypted key storage, distributed global rate limiting, pagination and optimistic concurrency remain outside scope. Expired session and throttle records are cleaned at startup; a long-running production deployment needs periodic cleanup. Database-backed revocation adds a read per protected request and needs load testing. The application has not been load-tested at production scale.
 - The migration runner does not implement rollback or checksum verification. An unused template weather endpoint remains unrelated to the application's functionality.
 - Development-tooling advisories remain unresolved; see the [dependency audit](docs/dependency-audit.md).
 

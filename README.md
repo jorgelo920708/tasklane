@@ -39,7 +39,7 @@ Once the services are healthy, open **[http://localhost:8080](http://localhost:8
 
 The database schema and demo records are initialized automatically. Each local installation has its own database. `docker compose down` stops the application without deleting records; `docker compose down --volumes` deliberately deletes local records and sessions.
 
-API documentation: [Swagger UI](http://localhost:8080/swagger) · [OpenAPI](http://localhost:8080/openapi/v1.json) · [Health check](http://localhost:8080/api/health). Account and task routes are under `/api/accounts` and `/api/tasks`. Login and registration return an `accessToken`. Send `Authorization: Bearer <token>` on protected requests; unsafe API requests also require `X-TaskLane-Request: 1`. The demo access token expires after 30 minutes. Sign in again after expiration. In Swagger, execute login or register, copy `accessToken`, click **Authorize**, and paste the token. Swagger adds the request-protection header automatically.
+API documentation: [Swagger UI](http://localhost:8080/swagger) · [OpenAPI](http://localhost:8080/openapi/v1.json) · [Health check](http://localhost:8080/api/health). Account and task routes are under `/api/accounts` and `/api/tasks`. Login and registration return an `accessToken`. Send `Authorization: Bearer <token>` on protected requests; unsafe API requests also require `X-TaskLane-Request: 1`. Access tokens expire after 15 minutes; a rotating HttpOnly refresh cookie restores the session for up to seven days. Logout revokes the session. In Swagger, execute login or register, copy `accessToken`, click **Authorize**, and paste the token. Swagger adds the request-protection header automatically. Browser refresh and logout use `/api/accounts/refresh` and `/api/accounts/logout`.
 
 ## Running Tests
 
@@ -66,7 +66,7 @@ npm run test:e2e
 
 Optional persistence check (Python 3, from the repository root, with Compose running): `python3 scripts/verify-lifecycle.py`. This creates and retains a dedicated verification record.
 
-Verification: 15 backend unit tests, 6 PostgreSQL/API integration tests, 78 Jasmine tests and 8 Cucumber scenarios passed, including authenticated requests through Swagger UI. See the [CI results](https://github.com/jorgelo920708/tasklane/actions/runs/47829826601) and [GENAI.md](GENAI.md).
+Verification: the [previous CI run](https://github.com/jorgelo920708/tasklane/actions/runs/47829826601) passed 15 backend unit tests, 6 integration tests, 78 Jasmine tests and 8 Cucumber scenarios. Session-hardening verification is tracked in [GitHub Actions](https://github.com/jorgelo920708/tasklane/actions). See [GENAI.md](GENAI.md).
 
 ## Documentation
 

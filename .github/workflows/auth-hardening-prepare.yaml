@@ -1,0 +1,47 @@
+name: Verify authentication hardening
+on:
+  push:
+    branches: [feature/auth-hardening]
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore TaskLane.sln --locked-mode
+      - run: dotnet format TaskLane.sln --no-restore
+      - run: dotnet build TaskLane.sln --no-restore --configuration Release
+      - run: dotnet test TaskLane.sln --no-restore --configuration Release
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run format
+        working-directory: frontend
+      - name: Export formatted source
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import base64, json, pathlib, subprocess
+          for path in subprocess.check_output(["git", "diff", "--name-only"], text=True).splitlines():
+              if path.endswith((".cs", ".csproj", ".ts", ".json", ".html", ".scss", ".cjs", ".mjs")):
+                  encoded = base64.b64encode(pathlib.Path(path).read_bytes()).decode()
+                  print("AUTH_FORMAT " + json.dumps({"path": path, "base64": encoded}))
+          PY
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run validate
+        working-directory: frontend
+      - run: docker compose up --build --wait
+      - run: npm run test:e2e
+        working-directory: frontend
+      - run: python3 scripts/verify-lifecycle.py
+      - if: always()
+        run: docker compose down

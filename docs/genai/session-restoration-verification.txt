@@ -331,3 +331,24 @@ Local browser flows against rebuilt Compose
 11 scenarios (11 passed)
 37 steps (37 passed)
 0m14.895s (executing steps: 0m14.874s)
+
+Railway API compatibility check before frontend rollout
+=======================================================
+Railway anonymous restore: HTTP 204; no-store verified.
+Railway anonymous refresh: HTTP 401; no-store verified.
+
+Public Railway browser flows after deployment
+=============================================
+> frontend@0.0.0 test:e2e
+> TS_NODE_PROJECT=e2e/tsconfig.json cucumber-js --config cucumber.cjs
+
+...........................................................
+
+11 scenarios (11 passed)
+37 steps (37 passed)
+0m34.245s (executing steps: 0m34.225s)
+
+Integrated-browser observations
+===============================
+Local: anonymous entry, login, reload and logout verified; error-console results were empty.
+Railway: anonymous entry, login, reload and logout verified; error-console results were empty.

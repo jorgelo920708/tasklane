@@ -88,14 +88,14 @@ The controller delegates to the application service, and the repository enforces
 - Used `WebApplicationFactory` and Testcontainers to exercise the actual HTTP API against PostgreSQL, including CRUD, authentication, ownership, database constraints and migration/seed idempotence.
 - Ran build, formatting and dependency checks, then exercised the integrated application using Cucumber and Playwright.
 
-| Verification | Recorded result before session hardening |
+| Verification | Recorded result |
 | --- | --- |
-| Backend unit tests | 15 passed |
-| PostgreSQL/API integration tests | 6 passed |
-| Frontend unit tests | 78 passed |
-| End-to-end tests | 8 scenarios / 28 steps passed |
+| Backend unit tests | 18 passed (hardened authentication) |
+| PostgreSQL/API integration tests | 9 passed (hardened authentication) |
+| Frontend validation | Passed for hardened authentication |
+| End-to-end tests | 8 scenarios / 28 steps passed before session hardening; current CI linked below |
 
-Evidence: [CI verification](https://github.com/jorgelo920708/tasklane/actions/runs/47829826601) and [integration tests](backend/TaskLane.IntegrationTests/SystemTests.cs). The preceding run passed the build, backend tests, frontend validation (97.31% line coverage), Docker Compose startup and end-to-end tests, including JWT authorization and a write request through Swagger UI. Fresh session-hardening verification is tracked in [GitHub Actions](https://github.com/jorgelo920708/tasklane/actions). Earlier [local](docs/genai/verification.txt), [frontend](docs/genai/table-verification.txt) and [deployment](docs/genai/railway-verification.txt) logs describe the preceding cookie-based implementation, not the current authentication design. These results do not imply that every feature was developed test-first.
+Evidence: [CI verification](https://github.com/jorgelo920708/tasklane/actions/runs/47829826601) and [integration tests](backend/TaskLane.IntegrationTests/SystemTests.cs). The preceding run passed the build, backend tests, frontend validation (97.31% line coverage), Docker Compose startup and end-to-end tests, including JWT authorization and a write request through Swagger UI. The [session-hardening CI](https://github.com/jorgelo920708/tasklane/actions/runs/47833612622) passed backend tests and frontend validation. Earlier [local](docs/genai/verification.txt), [frontend](docs/genai/table-verification.txt) and [deployment](docs/genai/railway-verification.txt) logs describe the preceding cookie-based implementation, not the current authentication design. These results do not imply that every feature was developed test-first.
 
 ## 4. Corrections and improvements
 

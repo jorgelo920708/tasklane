@@ -66,7 +66,7 @@ npm run test:e2e
 
 Optional persistence check (Python 3, from the repository root, with Compose running): `python3 scripts/verify-lifecycle.py`. This creates and retains a dedicated verification record.
 
-Verification: the [previous CI run](https://github.com/jorgelo920708/tasklane/actions/runs/47829826601) passed 15 backend unit tests, 6 integration tests, 78 Jasmine tests and 8 Cucumber scenarios. Session-hardening verification is tracked in [GitHub Actions](https://github.com/jorgelo920708/tasklane/actions). See [GENAI.md](GENAI.md).
+Verification: 18 backend unit tests and 9 PostgreSQL/API integration tests passed for the hardened session flow. Angular lint, formatting, type checks, coverage and production build also passed. See [CI results](https://github.com/jorgelo920708/tasklane/actions/runs/47833612622) and [GENAI.md](GENAI.md).
 
 ## Documentation
 

@@ -87,14 +87,14 @@ The controller delegates to the application service, and the repository enforces
 - Used `WebApplicationFactory` and Testcontainers to exercise the actual HTTP API against PostgreSQL, including CRUD, authentication, ownership, database constraints and migration/seed idempotence.
 - Ran build, formatting and dependency checks, then exercised the integrated application using Cucumber and Playwright.
 
-| Verification | Recorded result after the JWT migration |
+| Verification | Recorded result |
 | --- | --- |
 | Backend unit tests | 15 passed |
-| PostgreSQL/API integration tests | 5 passed |
+| PostgreSQL/API integration tests | 6 passed |
 | Frontend unit tests | 78 passed |
-| End-to-end tests | 7 scenarios / 27 steps passed |
+| End-to-end tests | 8 scenarios / 28 steps passed |
 
-Evidence: [JWT migration CI](https://github.com/jorgelo920708/tasklane/actions/runs/47827802254) and [integration tests](backend/TaskLane.IntegrationTests/SystemTests.cs). The JWT run passed the build, backend tests, frontend validation (97.31% line coverage), Docker Compose startup and end-to-end tests. Earlier [local](docs/genai/verification.txt), [frontend](docs/genai/table-verification.txt) and [deployment](docs/genai/railway-verification.txt) logs describe the preceding cookie-based implementation, not the current authentication design. These results do not imply that every feature was developed test-first.
+Evidence: [CI verification](https://github.com/jorgelo920708/tasklane/actions/runs/47829826601) and [integration tests](backend/TaskLane.IntegrationTests/SystemTests.cs). The run passed the build, backend tests, frontend validation (97.31% line coverage), Docker Compose startup and end-to-end tests, including JWT authorization and a write request through Swagger UI. Earlier [local](docs/genai/verification.txt), [frontend](docs/genai/table-verification.txt) and [deployment](docs/genai/railway-verification.txt) logs describe the preceding cookie-based implementation, not the current authentication design. These results do not imply that every feature was developed test-first.
 
 ## 4. Corrections and improvements
 

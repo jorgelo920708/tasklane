@@ -188,34 +188,42 @@ Then('the row actions work with the keyboard', async function (this: TaskLaneWor
   assert.equal(this.page.url(), this.application.baseUrl + '/tasks');
 });
 
-Then('Swagger UI can authorize and execute a protected API request', async function (this: TaskLaneWorld) {
-  const email = 'swagger-' + randomUUID() + '@example.test';
-  const registration = await this.page.request.post(this.application.baseUrl + '/api/accounts/register', {
-    headers: { 'X-TaskLane-Request': '1' },
-    data: { name: 'Swagger Reviewer', email, password: this.password },
-  });
-  assert.equal(registration.status(), 201);
-  const authentication = (await registration.json()) as { accessToken: string };
-  await this.page.goto(this.application.baseUrl + '/swagger');
-  await this.page.getByRole('heading', { name: 'TaskLane REST API' }).waitFor();
-  await this.page.locator('.auth-wrapper .authorize').click();
-  await this.page.locator('.auth-container input').fill(authentication.accessToken);
-  await this.page.locator('.auth-container button.authorize').click();
-  await this.page.locator('.auth-container button.btn-done').click();
-  const operation = this.page.locator('.opblock-post').filter({
-    has: this.page.locator('.opblock-summary-path').filter({ hasText: /^\/api\/tasks$/ }),
-  });
-  await operation.locator('.opblock-summary').click();
-  await operation.getByRole('button', { name: 'Try it out' }).click();
-  await operation.locator('textarea').fill(JSON.stringify({
-    title: 'Swagger verification',
-    description: 'Created through API documentation',
-    due_date: '2027-01-01',
-  }));
-  const responsePromise = this.page.waitForResponse(
-    (response) => response.url().endsWith('/api/tasks') && response.request().method() === 'POST',
-  );
-  await operation.getByRole('button', { name: 'Execute', exact: true }).click();
-  const response = await responsePromise;
-  assert.equal(response.status(), 201);
-});
+Then(
+  'Swagger UI can authorize and execute a protected API request',
+  async function (this: TaskLaneWorld) {
+    const email = 'swagger-' + randomUUID() + '@example.test';
+    const registration = await this.page.request.post(
+      this.application.baseUrl + '/api/accounts/register',
+      {
+        headers: { 'X-TaskLane-Request': '1' },
+        data: { name: 'Swagger Reviewer', email, password: this.password },
+      },
+    );
+    assert.equal(registration.status(), 201);
+    const authentication = (await registration.json()) as { accessToken: string };
+    await this.page.goto(this.application.baseUrl + '/swagger');
+    await this.page.getByRole('heading', { name: 'TaskLane REST API' }).waitFor();
+    await this.page.locator('.auth-wrapper .authorize').click();
+    await this.page.locator('.auth-container input').fill(authentication.accessToken);
+    await this.page.locator('.auth-container button.authorize').click();
+    await this.page.locator('.auth-container button.btn-done').click();
+    const operation = this.page.locator('.opblock-post').filter({
+      has: this.page.locator('.opblock-summary-path').filter({ hasText: /^\/api\/tasks$/ }),
+    });
+    await operation.locator('.opblock-summary').click();
+    await operation.getByRole('button', { name: 'Try it out' }).click();
+    await operation.locator('textarea').fill(
+      JSON.stringify({
+        title: 'Swagger verification',
+        description: 'Created through API documentation',
+        due_date: '2027-01-01',
+      }),
+    );
+    const responsePromise = this.page.waitForResponse(
+      (response) => response.url().endsWith('/api/tasks') && response.request().method() === 'POST',
+    );
+    await operation.getByRole('button', { name: 'Execute', exact: true }).click();
+    const response = await responsePromise;
+    assert.equal(response.status(), 201);
+  },
+);

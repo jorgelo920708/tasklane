@@ -4,7 +4,8 @@
   }
   @if (state.error) {
     <p class="error" role="alert">
-      {{ state.error }} <button class="secondary" (click)="retry()">{{ 'common.tryAgain' | translate }}</button>
+      {{ state.error }}
+      <button class="secondary" (click)="retry()">{{ 'common.tryAgain' | translate }}</button>
     </p>
   }
   @if (state.selected; as task) {
@@ -28,10 +29,14 @@
         </div>
       </dl>
       <h4>{{ 'common.description' | translate }}</h4>
-      <p class="task-detail__description">{{ task.description || ('tasks.detail.noDescription' | translate) }}</p>
+      <p class="task-detail__description">
+        {{ task.description || ('tasks.detail.noDescription' | translate) }}
+      </p>
       <div class="actions actions--end">
-        <button class="secondary" (click)="canceled.emit()">{{ 'common.close' | translate }}</button
-        ><button (click)="editRequested.emit(task)">{{ 'tasks.editTask' | translate }}</button>
+        <button class="secondary" (click)="canceled.emit()">
+          {{ 'common.close' | translate }}</button><button (click)="editRequested.emit(task)">
+          {{ 'tasks.editTask' | translate }}
+        </button>
       </div>
     </article>
   }

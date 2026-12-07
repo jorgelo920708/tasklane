@@ -4,7 +4,10 @@
       <div>
         <p class="eyebrow">{{ 'tasks.list.eyebrow' | translate }}</p>
         <h1 id="tasks-title">
-          {{ 'tasks.list.title' | translate }}<span class="task-list__heading-dot" aria-hidden="true">{{ 'tasks.list.headingDot' | translate }}</span>
+          {{ 'tasks.list.title' | translate
+          }}<span class="task-list__heading-dot" aria-hidden="true">{{
+            'tasks.list.headingDot' | translate
+          }}</span>
         </h1>
         <p class="task-list__subtitle">{{ 'tasks.list.subtitle' | translate }}</p>
       </div>
@@ -22,8 +25,9 @@
     <div class="task-list__workspace">
       <form class="task-list__filters" [formGroup]="filters" (ngSubmit)="search()">
         <div class="task-list__search">
-          <label class="visually-hidden" for="search">{{ 'tasks.list.searchTitle' | translate }}</label
-          ><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <label class="visually-hidden" for="search">{{
+            'tasks.list.searchTitle' | translate
+          }}</label><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.8" />
             <path
               d="m16 16 4 4"
@@ -41,8 +45,9 @@
           />
         </div>
         <div class="task-list__filter">
-          <label class="visually-hidden" for="status-filter">{{ 'common.status' | translate }}</label
-          ><select id="status-filter" formControlName="status" (change)="search()">
+          <label class="visually-hidden" for="status-filter">{{
+            'common.status' | translate
+          }}</label><select id="status-filter" formControlName="status" (change)="search()">
             <option value="">{{ 'tasks.list.allStatuses' | translate }}</option>
             <option value="pending">{{ 'tasks.status.pending' | translate }}</option>
             <option value="inProgress">{{ 'tasks.status.inProgress' | translate }}</option>
@@ -60,7 +65,8 @@
       }
       @if (state.error && !modalMode) {
         <div role="alert" class="error task-list__feedback">
-          {{ state.error }} <button class="secondary" (click)="search()">{{ 'common.tryAgain' | translate }}</button>
+          {{ state.error }}
+          <button class="secondary" (click)="search()">{{ 'common.tryAgain' | translate }}</button>
         </div>
       }
       @if (state.loading && !modalMode) {
@@ -92,12 +98,16 @@
           </div>
           <h2>{{ 'tasks.list.emptyTitle' | translate }}</h2>
           <p>{{ 'tasks.list.emptyDescription' | translate }}</p>
-          <button class="secondary" (click)="openModal('create')">{{ 'tasks.list.emptyAction' | translate }}</button>
+          <button class="secondary" (click)="openModal('create')">
+            {{ 'tasks.list.emptyAction' | translate }}
+          </button>
         </div>
       } @else if (state.items.length > 0) {
         <table class="task-list__table" [attr.aria-busy]="state.loading">
           <caption class="visually-hidden">
-            {{ 'tasks.list.tableCaption' | translate }}
+            {{
+              'tasks.list.tableCaption' | translate
+            }}
           </caption>
           <thead>
             <tr>
@@ -124,7 +134,10 @@
                       [checked]="task.status === 'completed'"
                       [disabled]="state.saving"
                       [attr.aria-label]="
-                        (task.status === 'completed' ? 'tasks.list.reopenTask' : 'tasks.list.completeTask') | translate: { title: task.title }
+                        (task.status === 'completed'
+                          ? 'tasks.list.reopenTask'
+                          : 'tasks.list.completeTask'
+                        ) | translate: { title: task.title }
                       "
                       (change)="toggleCompletion(task, $event)"
                     />
@@ -147,7 +160,8 @@
                     class="status-pill"
                     [class.status-pill--progress]="task.status === 'inProgress'"
                     [class.status-pill--completed]="task.status === 'completed'"
-                    ><span aria-hidden="true"></span>{{ taskStatusKeys[task.status] | translate }}</span
+                    ><span aria-hidden="true"></span
+                    >{{ taskStatusKeys[task.status] | translate }}</span
                   >
                 </td>
                 <td class="task-list__due-cell">
@@ -166,7 +180,9 @@
                   >
                     <summary
                       class="row-actions__trigger"
-                      [attr.aria-label]="'tasks.list.moreActionsForTask' | translate: { title: task.title }"
+                      [attr.aria-label]="
+                        'tasks.list.moreActionsForTask' | translate: { title: task.title }
+                      "
                       [title]="'tasks.list.moreActions' | translate"
                     >
                       <svg
@@ -184,7 +200,9 @@
                     <div
                       class="row-actions__menu"
                       role="group"
-                      [attr.aria-label]="'tasks.list.actionsForTask' | translate: { title: task.title }"
+                      [attr.aria-label]="
+                        'tasks.list.actionsForTask' | translate: { title: task.title }
+                      "
                     >
                       <button type="button" (click)="openModal('edit', task)">
                         <svg
@@ -231,14 +249,22 @@
           </tbody>
         </table>
         <footer class="task-list__footer">
-          <span>{{ (state.items.length === 1 ? 'tasks.list.singleTaskCount' : 'tasks.list.multipleTaskCount') | translate: { count: state.items.length } }}</span
-          ><span>{{ 'tasks.list.footerHint' | translate }}</span>
+          <span>{{
+            (state.items.length === 1
+              ? 'tasks.list.singleTaskCount'
+              : 'tasks.list.multipleTaskCount'
+            ) | translate: { count: state.items.length }
+          }}</span><span>{{ 'tasks.list.footerHint' | translate }}</span>
         </footer>
       }
     </div>
   </section>
   @if (modalMode) {
-    <app-dialog [title]="modalTitleKeys[modalMode] | translate" [busy]="state.saving" (dismissed)="closeModal()">
+    <app-dialog
+      [title]="modalTitleKeys[modalMode] | translate"
+      [busy]="state.saving"
+      (dismissed)="closeModal()"
+    >
       @if (modalMode === 'create' || modalMode === 'edit') {
         <app-task-form [task]="modalTask" (canceled)="closeModal()" />
       }
@@ -252,7 +278,10 @@
       @if (modalMode === 'delete' && modalTask) {
         <div class="task-list__delete-warning">
           <p>
-            {{ 'tasks.deletion.warningPrefix' | translate }} <strong>{{ 'tasks.deletion.quotedTitle' | translate: { title: modalTask.title } }}</strong>
+            {{ 'tasks.deletion.warningPrefix' | translate }}
+            <strong>{{
+              'tasks.deletion.quotedTitle' | translate: { title: modalTask.title }
+            }}</strong>
           </p>
           <p>{{ 'tasks.deletion.warningSuffix' | translate }}</p>
         </div>
@@ -260,8 +289,12 @@
           <p class="error" role="alert">{{ state.error }}</p>
         }
         <div class="actions actions--end">
-          <button class="secondary" [disabled]="state.saving" (click)="closeModal()">{{ 'common.cancel' | translate }}</button
-          ><button class="danger" [disabled]="state.saving" (click)="confirmDelete()">
+          <button class="secondary" [disabled]="state.saving" (click)="closeModal()">
+            {{ 'common.cancel' | translate }}</button><button
+            class="danger"
+            [disabled]="state.saving"
+            (click)="confirmDelete()"
+          >
             {{ (state.saving ? 'tasks.deletion.deleting' : 'tasks.deletion.confirm') | translate }}
           </button>
         </div>

@@ -66,7 +66,7 @@ npm run test:e2e
 
 Optional persistence check (Python 3, from the repository root, with Compose running): `python3 scripts/verify-lifecycle.py`. This creates and retains a dedicated verification record.
 
-Verification: 18 backend unit tests, 9 PostgreSQL/API integration tests, 84 Jasmine tests and 9 Cucumber scenarios passed. Frontend line coverage was 97.22%. See [CI results](https://github.com/jorgelo920708/tasklane/actions/runs/47842777800) and [GENAI.md](GENAI.md).
+Verification: 18 backend unit tests, 9 PostgreSQL/API integration tests, 87 Jasmine tests and 9 Cucumber scenarios passed. Frontend line coverage was 97.21%. See [CI results](https://github.com/jorgelo920708/tasklane/actions/runs/47850049950) and [GENAI.md](GENAI.md).
 
 ## Documentation
 

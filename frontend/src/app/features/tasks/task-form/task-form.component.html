@@ -6,8 +6,7 @@
     <p class="error" role="alert">{{ state.error }}</p>
   }
   <form class="task-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-    <label for="title">{{ 'common.title' | translate }}</label
-    ><input
+    <label for="title">{{ 'common.title' | translate }}</label><input
       id="title"
       required
       formControlName="title"
@@ -20,8 +19,7 @@
     @if (form.controls.title.touched && form.controls.title.invalid) {
       <p class="error" role="alert">{{ 'tasks.form.invalidTitle' | translate }}</p>
     }
-    <label for="description">{{ 'common.descriptionOptional' | translate }}</label
-    ><textarea
+    <label for="description">{{ 'common.descriptionOptional' | translate }}</label><textarea
       id="description"
       formControlName="description"
       maxlength="2000"
@@ -32,8 +30,7 @@
     <p id="description-help" class="hint">{{ 'tasks.form.descriptionHint' | translate }}</p>
     <div class="task-form__row">
       <div>
-        <label for="due-date">{{ 'common.dueDate' | translate }}</label
-        ><input
+        <label for="due-date">{{ 'common.dueDate' | translate }}</label><input
           id="due-date"
           required
           type="date"
@@ -43,8 +40,10 @@
       </div>
       @if (task) {
         <div>
-          <label for="task-status">{{ 'common.status' | translate }}</label
-          ><select id="task-status" formControlName="status">
+          <label for="task-status">{{ 'common.status' | translate }}</label><select
+            id="task-status"
+            formControlName="status"
+          >
             <option value="pending">{{ 'tasks.status.pending' | translate }}</option>
             <option value="inProgress">{{ 'tasks.status.inProgress' | translate }}</option>
             <option value="completed">{{ 'tasks.status.completed' | translate }}</option>
@@ -57,8 +56,7 @@
     }
     <div class="actions actions--end task-form__actions">
       <button type="button" class="secondary" [disabled]="state.saving" (click)="canceled.emit()">
-        {{ 'common.cancel' | translate }}</button
-      ><button type="submit" [disabled]="state.saving">
+        {{ 'common.cancel' | translate }}</button><button type="submit" [disabled]="state.saving">
         {{ (state.saving ? 'tasks.form.saving' : 'tasks.saveTask') | translate }}
       </button>
     </div>

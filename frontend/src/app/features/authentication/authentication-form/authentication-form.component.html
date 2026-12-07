@@ -1,12 +1,22 @@
 <section class="authentication-form" aria-labelledby="authentication-title">
   <aside class="authentication-form__story">
     <a class="authentication-form__brand" routerLink="/login"
-      ><img src="tasklane-mark.svg" width="44" height="44" alt="" /><span>{{ 'common.appName' | translate }}</span></a
+      ><img src="tasklane-mark.svg" width="44" height="44" alt="" /><span>{{
+        'common.appName' | translate
+      }}</span></a
     >
     <div class="authentication-form__message">
       <p class="authentication-form__eyebrow">{{ 'authentication.brand.eyebrow' | translate }}</p>
-      <h2>{{ 'authentication.brand.headlineFirstLine' | translate }}<br />{{ 'authentication.brand.headlineSecondLine' | translate }}</h2>
-      <p>{{ 'authentication.brand.descriptionFirstLine' | translate }}<br />{{ 'authentication.brand.descriptionSecondLine' | translate }}</p>
+      <h2>
+        {{ 'authentication.brand.headlineFirstLine' | translate }}<br />{{
+          'authentication.brand.headlineSecondLine' | translate
+        }}
+      </h2>
+      <p>
+        {{ 'authentication.brand.descriptionFirstLine' | translate }}<br />{{
+          'authentication.brand.descriptionSecondLine' | translate
+        }}
+      </p>
       <div class="authentication-form__lanes" aria-hidden="true">
         <span></span><span></span><span></span>
       </div>
@@ -16,21 +26,26 @@
   <div class="authentication-form__content">
     <div class="authentication-form__card">
       <div class="authentication-form__mini-brand">
-        <img src="tasklane-mark.svg" width="36" height="36" alt="" /><span
-          >{{ 'authentication.brand.workspace' | translate }}</span
-        >
+        <img src="tasklane-mark.svg" width="36" height="36" alt="" /><span>{{
+          'authentication.brand.workspace' | translate
+        }}</span>
       </div>
-      <h1 id="authentication-title">{{ (register ? 'authentication.registration.title' : 'authentication.login.title') | translate }}</h1>
+      <h1 id="authentication-title">
+        {{
+          (register ? 'authentication.registration.title' : 'authentication.login.title')
+            | translate
+        }}
+      </h1>
       <p class="authentication-form__intro">
         {{
-          (register ? 'authentication.registration.intro' : 'authentication.login.intro') | translate
+          (register ? 'authentication.registration.intro' : 'authentication.login.intro')
+            | translate
         }}
       </p>
       @if (authenticationViewModel$ | async; as state) {
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
           @if (register) {
-            <label for="name">{{ 'common.name' | translate }}</label
-            ><input
+            <label for="name">{{ 'common.name' | translate }}</label><input
               id="name"
               formControlName="name"
               autocomplete="name"
@@ -38,16 +53,14 @@
               [placeholder]="'authentication.placeholders.name' | translate"
             />
           }
-          <label for="email">{{ 'common.email' | translate }}</label
-          ><input
+          <label for="email">{{ 'common.email' | translate }}</label><input
             id="email"
             type="email"
             formControlName="email"
             autocomplete="email"
             [placeholder]="'authentication.placeholders.email' | translate"
           />
-          <label for="password">{{ 'common.password' | translate }}</label
-          ><input
+          <label for="password">{{ 'common.password' | translate }}</label><input
             id="password"
             type="password"
             formControlName="password"
@@ -60,7 +73,10 @@
           @if (form.touched && form.invalid) {
             <p class="error" role="alert">
               {{
-                (register ? 'authentication.registration.invalidForm' : 'authentication.login.invalidForm') | translate
+                (register
+                  ? 'authentication.registration.invalidForm'
+                  : 'authentication.login.invalidForm'
+                ) | translate
               }}
             </p>
           }
@@ -68,18 +84,25 @@
             <p class="error" role="alert">{{ state.error }}</p>
           }
           <button class="authentication-form__submit" type="submit" [disabled]="state.loading">
-            {{ (state.loading ? 'common.pleaseWait' : register ? 'common.register' : 'common.logIn') | translate }}
+            {{
+              (state.loading ? 'common.pleaseWait' : register ? 'common.register' : 'common.logIn')
+                | translate
+            }}
           </button>
         </form>
       }
       <p class="authentication-form__switch">
         @if (register) {
-          {{ 'authentication.registration.switchPrompt' | translate }} <a routerLink="/login">{{ 'common.logIn' | translate }}</a>
+          {{ 'authentication.registration.switchPrompt' | translate }}
+          <a routerLink="/login">{{ 'common.logIn' | translate }}</a>
         } @else {
-          {{ 'authentication.login.switchPrompt' | translate }} <a routerLink="/register">{{ 'common.createAccount' | translate }}</a>
+          {{ 'authentication.login.switchPrompt' | translate }}
+          <a routerLink="/register">{{ 'common.createAccount' | translate }}</a>
         }
       </p>
-      <p class="authentication-form__note"><span></span>{{ 'authentication.brand.note' | translate }}</p>
+      <p class="authentication-form__note">
+        <span></span>{{ 'authentication.brand.note' | translate }}
+      </p>
     </div>
   </div>
 </section>

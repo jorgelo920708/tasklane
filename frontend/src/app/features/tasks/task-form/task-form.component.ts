@@ -1,22 +1,29 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, Inject, OnInit } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Inject,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+} from '@angular/core';
 import { AsyncPipe } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { filter, take } from 'rxjs';
 import { dependencyNames } from '../../../core/dependency-names';
 import { TaskFormFacade } from './task-form.facade';
-import { TaskStatus } from '../tasks.models';
+import { TaskItem, TaskStatus } from '../tasks.models';
 @Component({
   selector: 'app-task-form',
-  imports: [AsyncPipe, RouterLink, ReactiveFormsModule],
+  imports: [AsyncPipe, ReactiveFormsModule],
   templateUrl: './task-form.component.html',
   styleUrl: './task-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TaskFormComponent implements OnInit {
+export class TaskFormComponent implements OnInit, OnChanges {
+  @Input() task: TaskItem | null = null;
+  @Output() readonly canceled = new EventEmitter<void>();
   readonly taskListViewModel$ = this.taskFormFacade.taskListViewModel$;
-  readonly taskId = this.route.snapshot.paramMap.get('id') ?? undefined;
   readonly form = new FormGroup({
     title: new FormControl('', {
       nonNullable: true,
@@ -34,30 +41,24 @@ export class TaskFormComponent implements OnInit {
   });
   constructor(
     @Inject(dependencyNames.taskFormFacade) private readonly taskFormFacade: TaskFormFacade,
-    @Inject(ActivatedRoute) private readonly route: ActivatedRoute,
-    @Inject(DestroyRef) private readonly destroyRef: DestroyRef,
   ) {}
   ngOnInit() {
     this.taskFormFacade.clearFeedback();
-    if (this.taskId) {
-      this.taskFormFacade.detail(this.taskId);
-      this.taskListViewModel$
-        .pipe(
-          filter((state) => state.selected?.id === this.taskId),
-          take(1),
-          takeUntilDestroyed(this.destroyRef),
-        )
-        .subscribe((state) => {
-          const task = state.selected;
-          if (task) this.form.patchValue({ ...task, description: task.description ?? '' });
-        });
-    }
+  }
+  ngOnChanges() {
+    this.form.reset(
+      this.task
+        ? {
+            title: this.task.title,
+            description: this.task.description ?? '',
+            dueDate: this.task.dueDate,
+            status: this.task.status,
+          }
+        : { title: '', description: '', dueDate: '', status: 'pending' },
+    );
   }
   submit() {
     this.form.markAllAsTouched();
-    if (this.form.valid) this.taskFormFacade.save(this.form.getRawValue(), this.taskId);
-  }
-  retry() {
-    if (this.taskId) this.taskFormFacade.detail(this.taskId);
+    if (this.form.valid) this.taskFormFacade.save(this.form.getRawValue(), this.task?.id);
   }
 }

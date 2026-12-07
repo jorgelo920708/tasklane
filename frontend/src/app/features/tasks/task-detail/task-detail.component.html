@@ -1,28 +1,38 @@
-<a routerLink="/tasks">Back to tasks</a>
 @if (taskListViewModel$ | async; as state) {
   @if (state.loading) {
     <p role="status">Loading task…</p>
   }
   @if (state.error) {
-    <p class="error" role="alert">{{ state.error }} <button (click)="retry()">Try again</button></p>
+    <p class="error" role="alert">
+      {{ state.error }} <button class="secondary" (click)="retry()">Try again</button>
+    </p>
   }
   @if (state.selected; as task) {
     <article class="task-detail">
-      <h1>{{ task.title }}</h1>
-      <dl>
-        <dt>Status</dt>
-        <dd>{{ taskStatusLabels[task.status] }}</dd>
-        <dt>Due date</dt>
-        <dd>
-          {{ task.dueDate }}
-          @if (task.isOverdue) {
-            <strong class="error">Overdue</strong>
-          }
-        </dd>
+      <h3>{{ task.title }}</h3>
+      <dl class="task-detail__metadata">
+        <div>
+          <dt>Status</dt>
+          <dd>
+            <span class="badge">{{ taskStatusLabels[task.status] }}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Due date</dt>
+          <dd>
+            {{ task.dueDate }}
+            @if (task.isOverdue) {
+              <span class="error">Overdue</span>
+            }
+          </dd>
+        </div>
       </dl>
-      <h2>Description</h2>
+      <h4>Description</h4>
       <p class="task-detail__description">{{ task.description || 'No description provided.' }}</p>
-      <a class="button" [routerLink]="['/tasks', task.id, 'edit']">Edit task</a>
+      <div class="actions actions--end">
+        <button class="secondary" (click)="canceled.emit()">Close</button
+        ><button (click)="editRequested.emit(task)">Edit task</button>
+      </div>
     </article>
   }
 }

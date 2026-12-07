@@ -1,0 +1,51 @@
+.dialog {
+  width: min(36rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 1.4rem;
+  color: var(--text);
+  background: white;
+  box-shadow: 0 24px 100px #11224b33;
+
+  &::backdrop {
+    background: #111e3d66;
+    backdrop-filter: blur(4px);
+  }
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.6rem 1.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  &__header h2 {
+    margin: 0;
+    font-size: 1.45rem;
+    letter-spacing: -0.035em;
+  }
+
+  &__eyebrow {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+    margin: 0 0 0.4rem;
+  }
+
+  &__body {
+    padding: 1.8rem;
+  }
+}
+
+@media (width <= 40rem) {
+  .dialog {
+    &__header,
+    &__body {
+      padding: 1.25rem;
+    }
+  }
+}

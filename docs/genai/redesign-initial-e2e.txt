@@ -1,0 +1,83 @@
+
+> frontend@0.0.0 test:e2e
+> TS_NODE_PROJECT=e2e/tsconfig.json cucumber-js --config cucumber.cjs
+
+..F------........F-....F-...F-....F.
+
+Failures:
+
+1) Scenario: Registration, CRUD, completion, reopening, reload, and deletion # e2e/features/tasklane.feature:2
+   ✔ Before # e2e/support/world.ts:27
+   ✔ Given I have registered an independent account # e2e/steps/tasklane.steps.ts:5
+   ✖ When I create a calendar-dated task # e2e/steps/tasklane.steps.ts:9
+       Error: function timed out, ensure the promise resolves within 30000 milliseconds
+           at Timeout.<anonymous> (/Users/jorge/git/tasklane/frontend/node_modules/@cucumber/cucumber/src/time.ts:52:14)
+           at listOnTimeout (node:internal/timers:605:17)
+           at processTimers (node:internal/timers:541:7)
+   - Then I can view and edit the task # e2e/steps/tasklane.steps.ts:14
+   - And I can complete and reopen it # e2e/steps/tasklane.steps.ts:26
+   - And reloading preserves the task # e2e/steps/tasklane.steps.ts:38
+   - And canceling deletion preserves it # e2e/steps/tasklane.steps.ts:43
+   - And confirming deletion removes it # e2e/steps/tasklane.steps.ts:51
+   - And I can log out and log in again # e2e/steps/tasklane.steps.ts:60
+   ✔ After # e2e/support/world.ts:33
+       Attachment (image/png)
+
+2) Scenario: Isolation between independently registered users # e2e/features/tasklane.feature:17
+   ✔ Before # e2e/support/world.ts:27
+   ✔ Given I have registered an independent account # e2e/steps/tasklane.steps.ts:5
+   ✖ When I create a calendar-dated task # e2e/steps/tasklane.steps.ts:9
+       Error: function timed out, ensure the promise resolves within 30000 milliseconds
+           at Timeout.<anonymous> (/Users/jorge/git/tasklane/frontend/node_modules/@cucumber/cucumber/src/time.ts:52:14)
+           at listOnTimeout (node:internal/timers:605:17)
+           at processTimers (node:internal/timers:541:7)
+   - Then another user cannot read or mutate it # e2e/steps/tasklane.steps.ts:80
+   ✔ After # e2e/support/world.ts:33
+       Attachment (image/png)
+
+3) Scenario: Small screen task flow # e2e/features/tasklane.feature:22
+   ✔ Before # e2e/support/world.ts:27
+   ✔ Given I have registered an independent account # e2e/steps/tasklane.steps.ts:5
+   ✔ When I use a narrow screen # e2e/steps/tasklane.steps.ts:115
+   ✖ And I create a calendar-dated task # e2e/steps/tasklane.steps.ts:9
+       Error: function timed out, ensure the promise resolves within 30000 milliseconds
+           at Timeout.<anonymous> (/Users/jorge/git/tasklane/frontend/node_modules/@cucumber/cucumber/src/time.ts:52:14)
+           at listOnTimeout (node:internal/timers:605:17)
+           at processTimers (node:internal/timers:541:7)
+   - Then the page fits without horizontal scrolling # e2e/steps/tasklane.steps.ts:118
+   ✔ After # e2e/support/world.ts:33
+       Attachment (image/png)
+
+4) Scenario: Search and status filters # e2e/features/tasklane.feature:28
+   ✔ Before # e2e/support/world.ts:27
+   ✔ Given I have registered an independent account # e2e/steps/tasklane.steps.ts:5
+   ✖ When I create a calendar-dated task # e2e/steps/tasklane.steps.ts:9
+       Error: function timed out, ensure the promise resolves within 30000 milliseconds
+           at Timeout.<anonymous> (/Users/jorge/git/tasklane/frontend/node_modules/@cucumber/cucumber/src/time.ts:52:14)
+           at listOnTimeout (node:internal/timers:605:17)
+           at processTimers (node:internal/timers:541:7)
+   - Then search and status filters show the matching tasks # e2e/steps/tasklane.steps.ts:125
+   ✔ After # e2e/support/world.ts:33
+       Attachment (image/png)
+
+5) Scenario: A keyboard-accessible modal keeps the list in place # e2e/features/tasklane.feature:33
+   ✔ Before # e2e/support/world.ts:27
+   ✔ Given I have registered an independent account # e2e/steps/tasklane.steps.ts:5
+   ✔ When I open the task creation dialog # e2e/steps/tasklane.steps.ts:136
+   ✖ Then Escape closes it and restores focus # e2e/steps/tasklane.steps.ts:141
+       AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+       false !== true
+
+           + expected - actual
+
+           -false
+           +true
+
+           at TaskLaneWorld.<anonymous> (/Users/jorge/git/tasklane/frontend/e2e/steps/tasklane.steps.ts:146:10)
+   ✔ After # e2e/support/world.ts:33
+       Attachment (image/png)
+
+6 scenarios (5 failed, 1 passed)
+24 steps (5 failed, 9 skipped, 10 passed)
+2m07.378s (executing steps: 2m07.347s)

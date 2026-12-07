@@ -1,0 +1,205 @@
+=== work/redesign-validate.log ===
+
+> frontend@0.0.0 validate
+> npm run lint && npm run lint:styles && npm run format:check && npm run typecheck && npm run test:coverage && npm run build
+
+
+> frontend@0.0.0 lint
+> eslint src --max-warnings 0 && node scripts/check-architecture.cjs
+
+Component files, core/shared boundaries, and HTTP boundaries checked.
+
+> frontend@0.0.0 lint:styles
+> stylelint "src/**/*.scss"
+
+
+> frontend@0.0.0 format:check
+> prettier --check "src/**/*.{ts,html,scss}" "e2e/**/*.{ts,json}" "scripts/*.cjs" "*.{json,js,mjs,cjs}"
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> frontend@0.0.0 typecheck
+> tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json && tsc --noEmit -p e2e/tsconfig.json
+
+
+> frontend@0.0.0 test:coverage
+> node scripts/test-unit.cjs --coverage
+
+Using Karma configuration file: /Users/jorge/git/tasklane/frontend/karma.conf.cjs
+❯ Building...
+✔ Building...
+Initial chunk files                                                                        | Names                                                                                   |  Raw size
+chunk-HKVXO5DJ.js                                                                          | -                                                                                       |   1.09 MB | 
+chunk-CWAVAQHP.js                                                                          | -                                                                                       | 951.27 kB | 
+chunk-ORHHZC75.js                                                                          | -                                                                                       | 229.00 kB | 
+spec-app-features-tasks-task-list-task-list.component.spec.js                              | spec-app-features-tasks-task-list-task-list.component.spec                              | 210.87 kB | 
+chunk-CHPQWBSE.js                                                                          | -                                                                                       | 178.04 kB | 
+chunk-KXEP6F5W.js                                                                          | -                                                                                       | 170.62 kB | 
+spec-app-features-authentication-authentication-form-authentication-form.component.spec.js | spec-app-features-authentication-authentication-form-authentication-form.component.spec |  95.10 kB | 
+chunk-7IPHVXK4.js                                                                          | -                                                                                       |  86.25 kB | 
+chunk-JEUUKPMP.js                                                                          | -                                                                                       |  74.76 kB | 
+chunk-A3U2OB65.js                                                                          | -                                                                                       |  63.56 kB | 
+chunk-7NA7LR76.js                                                                          | -                                                                                       |  63.22 kB | 
+spec-app-features-tasks-store-tasks.effects.spec.js                                        | spec-app-features-tasks-store-tasks.effects.spec                                        |  61.97 kB | 
+spec-app-layouts-application-layout-application-layout.component.spec.js                   | spec-app-layouts-application-layout-application-layout.component.spec                   |  58.79 kB | 
+chunk-JWJ4EBZF.js                                                                          | -                                                                                       |  52.76 kB | 
+chunk-3KPKLYKF.js                                                                          | -                                                                                       |  46.03 kB | 
+chunk-NVWMZW4Q.js                                                                          | -                                                                                       |  33.90 kB | 
+spec-app-features-tasks-store-tasks.reducer.spec.js                                        | spec-app-features-tasks-store-tasks.reducer.spec                                        |  21.14 kB | 
+test_main.js                                                                               | test_main                                                                               |  21.09 kB | 
+chunk-KU5KTDU3.js                                                                          | -                                                                                       |  18.83 kB | 
+spec-app-features-authentication-authentication.guard.spec.js                              | spec-app-features-authentication-authentication.guard.spec                              |  17.25 kB | 
+chunk-UU5DDNXH.js                                                                          | -                                                                                       |  13.41 kB | 
+chunk-A2E7ZF7L.js                                                                          | -                                                                                       |  11.76 kB | 
+chunk-H2V6TSA5.js                                                                          | -                                                                                       |  11.33 kB | 
+chunk-7REFHPQ5.js                                                                          | -                                                                                       |  10.82 kB | 
+spec-app-app.spec.js                                                                       | spec-app-app.spec                                                                       |  10.55 kB | 
+chunk-FE3MJQQM.js                                                                          | -                                                                                       |   9.81 kB | 
+chunk-X3EHE7YH.js                                                                          | -                                                                                       |   9.30 kB | 
+spec-app-core-request.interceptor.spec.js                                                  | spec-app-core-request.interceptor.spec                                                  |   9.21 kB | 
+chunk-22KG2LA7.js                                                                          | -                                                                                       |   6.24 kB | 
+spec-app-features-authentication-authentication.store.spec.js                              | spec-app-features-authentication-authentication.store.spec                              |   6.21 kB | 
+chunk-MR6MNL7G.js                                                                          | -                                                                                       |   5.77 kB | 
+chunk-DZEFUVA7.js                                                                          | -                                                                                       |   5.26 kB | 
+spec-app-shared-dialog-dialog.component.spec.js                                            | spec-app-shared-dialog-dialog.component.spec                                            |   4.79 kB | 
+chunk-DUYRPVLX.js                                                                          | -                                                                                       |   4.50 kB | 
+styles.css                                                                                 | styles                                                                                  |   4.08 kB | 
+chunk-5XBMTYE4.js                                                                          | -                                                                                       |   3.40 kB | 
+spec-app-features-tasks-task-form-task-form.component.spec.js                              | spec-app-features-tasks-task-form-task-form.component.spec                              |   3.19 kB | 
+spec-app-features-tasks-tasks.service.spec.js                                              | spec-app-features-tasks-tasks.service.spec                                              |   2.79 kB | 
+chunk-YL6PTEHD.js                                                                          | -                                                                                       |   2.52 kB | 
+chunk-S3WZ7D23.js                                                                          | -                                                                                       |   2.48 kB | 
+spec-app-features-tasks-task-detail-task-detail.component.spec.js                          | spec-app-features-tasks-task-detail-task-detail.component.spec                          |   2.37 kB | 
+spec-app-features-tasks-task-list-task-list.facade.spec.js                                 | spec-app-features-tasks-task-list-task-list.facade.spec                                 |   2.29 kB | 
+spec-app-features-tasks-task-form-task-form.facade.spec.js                                 | spec-app-features-tasks-task-form-task-form.facade.spec                                 |   1.93 kB | 
+spec-app-features-tasks-task-detail-task-detail.facade.spec.js                             | spec-app-features-tasks-task-detail-task-detail.facade.spec                             |   1.60 kB | 
+spec-app-features-authentication-authentication.service.spec.js                            | spec-app-features-authentication-authentication.service.spec                            |   1.39 kB | 
+spec-app-features-tasks-store-tasks.selectors.spec.js                                      | spec-app-features-tasks-store-tasks.selectors.spec                                      |   1.03 kB | 
+spec-app-core-error-message.spec.js                                                        | spec-app-core-error-message.spec                                                        | 981 bytes | 
+polyfills.js                                                                               | polyfills                                                                               | 749 bytes | 
+chunk-7OGBKWL3.js                                                                          | -                                                                                       | 690 bytes | 
+chunk-R4NZQCTX.js                                                                          | -                                                                                       | 547 bytes | 
+jasmine-cleanup-0.js                                                                       | jasmine-cleanup-0                                                                       | 397 bytes | 
+spec-app-features-tasks-tasks-fixtures.spec.js                                             | spec-app-features-tasks-tasks-fixtures.spec                                             | 269 bytes | 
+
+                                                                                           | Initial total                                                                           |   3.70 MB
+
+Application bundle generation complete. [1.913 seconds] - 2026-12-07T05:28:07.979Z
+
+06 12 2026 21:28:08.155:INFO [karma-server]: Karma v6.4.4 server started at http://localhost:9876/
+06 12 2026 21:28:08.155:INFO [launcher]: Launching browsers ChromeHeadlessTaskLane with concurrency unlimited
+06 12 2026 21:28:08.159:INFO [launcher]: Starting browser ChromeHeadless
+06 12 2026 21:28:09.633:INFO [Chrome Headless 159.0.0.0 (Mac OS 10.15.7)]: Connected on socket l3MlIVXyXK7GB1yKAAAA with id 40256817
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 0 of 63 SUCCESS (0 secs / 0 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 1 of 63 SUCCESS (0 secs / 0.073 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 2 of 63 SUCCESS (0 secs / 0.078 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 3 of 63 SUCCESS (0 secs / 0.079 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 4 of 63 SUCCESS (0 secs / 0.086 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 5 of 63 SUCCESS (0 secs / 0.15 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 6 of 63 SUCCESS (0 secs / 0.153 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 7 of 63 SUCCESS (0 secs / 0.166 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 8 of 63 SUCCESS (0 secs / 0.172 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 9 of 63 SUCCESS (0 secs / 0.175 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 10 of 63 SUCCESS (0 secs / 0.177 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 11 of 63 SUCCESS (0 secs / 0.178 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 12 of 63 SUCCESS (0 secs / 0.179 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 13 of 63 SUCCESS (0 secs / 0.179 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 14 of 63 SUCCESS (0 secs / 0.18 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 15 of 63 SUCCESS (0 secs / 0.181 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 16 of 63 SUCCESS (0 secs / 0.181 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 17 of 63 SUCCESS (0 secs / 0.182 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 18 of 63 SUCCESS (0 secs / 0.182 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 19 of 63 SUCCESS (0 secs / 0.183 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 20 of 63 SUCCESS (0 secs / 0.183 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 21 of 63 SUCCESS (0 secs / 0.184 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 22 of 63 SUCCESS (0 secs / 0.184 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 23 of 63 SUCCESS (0 secs / 0.186 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 24 of 63 SUCCESS (0 secs / 0.187 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 25 of 63 SUCCESS (0 secs / 0.193 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 26 of 63 SUCCESS (0 secs / 0.195 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 27 of 63 SUCCESS (0 secs / 0.197 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 28 of 63 SUCCESS (0 secs / 0.198 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 29 of 63 SUCCESS (0 secs / 0.199 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 30 of 63 SUCCESS (0 secs / 0.2 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 31 of 63 SUCCESS (0 secs / 0.201 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 32 of 63 SUCCESS (0 secs / 0.201 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 33 of 63 SUCCESS (0 secs / 0.202 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 34 of 63 SUCCESS (0 secs / 0.202 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 35 of 63 SUCCESS (0 secs / 0.202 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 36 of 63 SUCCESS (0 secs / 0.202 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 37 of 63 SUCCESS (0 secs / 0.203 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 38 of 63 SUCCESS (0 secs / 0.205 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 39 of 63 SUCCESS (0 secs / 0.207 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 40 of 63 SUCCESS (0 secs / 0.21 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 41 of 63 SUCCESS (0 secs / 0.21 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 42 of 63 SUCCESS (0 secs / 0.21 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 43 of 63 SUCCESS (0 secs / 0.211 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 44 of 63 SUCCESS (0 secs / 0.211 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 45 of 63 SUCCESS (0 secs / 0.212 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 46 of 63 SUCCESS (0 secs / 0.212 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 47 of 63 SUCCESS (0 secs / 0.214 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 48 of 63 SUCCESS (0 secs / 0.215 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 49 of 63 SUCCESS (0 secs / 0.216 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 50 of 63 SUCCESS (0 secs / 0.217 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 51 of 63 SUCCESS (0 secs / 0.218 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 52 of 63 SUCCESS (0 secs / 0.218 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 53 of 63 SUCCESS (0 secs / 0.218 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 54 of 63 SUCCESS (0 secs / 0.219 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 55 of 63 SUCCESS (0 secs / 0.219 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 56 of 63 SUCCESS (0 secs / 0.22 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 57 of 63 SUCCESS (0 secs / 0.22 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 58 of 63 SUCCESS (0 secs / 0.22 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 59 of 63 SUCCESS (0 secs / 0.22 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 60 of 63 SUCCESS (0 secs / 0.22 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 61 of 63 SUCCESS (0 secs / 0.221 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 62 of 63 SUCCESS (0 secs / 0.221 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 63 of 63 SUCCESS (0 secs / 0.221 secs)
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7): Executed 63 of 63 SUCCESS (0.252 secs / 0.221 secs)
+TOTAL: 63 SUCCESS
+
+=============================== Coverage summary ===============================
+Statements   : 93.04% ( 722/776 )
+Branches     : 87.98% ( 183/208 )
+Functions    : 91.81% ( 157/171 )
+Lines        : 97.48% ( 465/477 )
+================================================================================
+
+> frontend@0.0.0 build
+> ng build
+
+❯ Building...
+✔ Building...
+Initial chunk files | Names                         |  Raw size | Estimated transfer size
+chunk-WCY423D7.js   | -                             | 156.26 kB |                45.74 kB
+chunk-DSBEZ2IC.js   | -                             | 104.59 kB |                26.62 kB
+main-55SLSH6V.js    | main                          |  30.64 kB |                 8.70 kB
+styles-PD23GTF6.css | styles                        |   3.24 kB |                 1.07 kB
+chunk-ZXK2KVSN.js   | -                             | 830 bytes |               830 bytes
+chunk-7CGTOI24.js   | -                             | 618 bytes |               618 bytes
+
+                    | Initial total                 | 296.18 kB |                83.57 kB
+
+Lazy chunk files    | Names                         |  Raw size | Estimated transfer size
+chunk-YQMW3BFU.js   | -                             |  36.19 kB |                 7.84 kB
+chunk-JOQXENGQ.js   | task-list-component           |  25.43 kB |                 6.29 kB
+chunk-ZX54G5IZ.js   | authentication-form-component |   8.79 kB |                 2.58 kB
+chunk-MIJD7IXP.js   | tasks-routes                  | 175 bytes |               175 bytes
+chunk-R247BTFM.js   | authentication-routes         | 168 bytes |               168 bytes
+
+Application bundle generation complete. [1.537 seconds] - 2026-12-07T05:28:12.279Z
+
+Output location: /Users/jorge/git/tasklane/frontend/dist/frontend
+
+
+
+=== work/redesign-e2e-final.log ===
+
+> frontend@0.0.0 test:e2e
+> TS_NODE_PROJECT=e2e/tsconfig.json cucumber-js --config cucumber.cjs
+
+....................................
+
+6 scenarios (6 passed)
+24 steps (24 passed)
+0m10.268s (executing steps: 0m10.254s)

@@ -1,16 +1,58 @@
 .task-detail {
-  max-width: 44rem;
+  h3 {
+    font-size: 1.5rem;
+    line-height: 1.4;
+    letter-spacing: -0.025em;
+    margin: 0 0 1.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  h4 {
+    font-size: 0.85rem;
+    margin: 1.75rem 0 0.5rem;
+  }
+
+  &__metadata {
+    display: flex;
+    gap: 2rem;
+    padding: 1.25rem;
+    background: var(--surface);
+    border-radius: 0.8rem;
+    margin: 0;
+  }
+
+  &__metadata > div {
+    flex: 1;
+  }
+
+  dt {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 0.55rem;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 0.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+  }
 
   &__description {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    margin: 0;
   }
+}
 
-  dt {
-    font-weight: 600;
-  }
-
-  dd {
-    margin: 0 0 1rem;
+@media (width <= 30rem) {
+  .task-detail__metadata {
+    flex-direction: column;
+    gap: 1rem;
   }
 }

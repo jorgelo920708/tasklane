@@ -2,7 +2,7 @@
 
 TaskLane is a focused personal task manager for the Ballast Lane .NET technical interview exercise. As a registered user, organize tasks, set due dates, and update their status to track what remains to complete.
 
-Implemented: registration/login/logout, authenticated profile, owner-scoped task list/details/create/edit/delete, completion and reopening, title search, status filtering, validation, loading/empty/error/success states, and a responsive Angular interface.
+Implemented: registration/login/logout, authenticated profile, owner-scoped task list/details/create/edit/delete, completion and reopening, title search, status filtering, validation, loading/empty/error/success states, and a responsive Angular interface. Task creation, editing, details, and deletion confirmation open in accessible modals while the task list stays in place.
 
 [GenAI development evidence](genAI.md) · [Architecture](ARCHITECTURE.md) · [Presentation outline](docs/presentation.md) · [Dependency audit](docs/dependency-audit.md)
 

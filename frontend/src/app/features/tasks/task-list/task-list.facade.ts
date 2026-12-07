@@ -13,6 +13,9 @@ export class TaskListFacade {
   save(input: TaskInput, id?: string) {
     this.store.dispatch(tasksActions.saveRequested({ input, id }));
   }
+  clearFeedback() {
+    this.store.dispatch(tasksActions.clearFeedback());
+  }
   delete(id: string) {
     this.store.dispatch(tasksActions.deleteRequested({ id }));
   }

@@ -1,32 +1,32 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { dependencyNames } from '../../../core/dependency-names';
 import { TaskDetailComponent } from './task-detail.component';
 import { tasksInitialState } from '../store/tasks.state';
 import { exampleTask } from '../tasks-fixtures.spec';
 describe('TaskDetailComponent', () => {
-  it('loads and displays a task and retries', () => {
+  it('loads the modal details, retries, and emits edit/close events', () => {
     const facade = {
       taskListViewModel$: of({ ...tasksInitialState, selected: exampleTask }),
       detail: jasmine.createSpy('detail'),
     };
     TestBed.configureTestingModule({
       imports: [TaskDetailComponent],
-      providers: [
-        provideRouter([]),
-        {
-          provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: convertToParamMap({ id: exampleTask.id }) } },
-        },
-        { provide: dependencyNames.taskDetailFacade, useValue: facade },
-      ],
+      providers: [{ provide: dependencyNames.taskDetailFacade, useValue: facade }],
     });
     const fixture = TestBed.createComponent(TaskDetailComponent);
+    fixture.componentRef.setInput('taskId', exampleTask.id);
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Notes');
     expect(facade.detail).toHaveBeenCalledWith(exampleTask.id);
     fixture.componentInstance.retry();
     expect(facade.detail).toHaveBeenCalledTimes(2);
+    spyOn(fixture.componentInstance.editRequested, 'emit');
+    spyOn(fixture.componentInstance.canceled, 'emit');
+    const buttons = Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('button'));
+    buttons.find((button) => button.textContent?.trim() === 'Edit task')?.click();
+    buttons.find((button) => button.textContent?.trim() === 'Close')?.click();
+    expect(fixture.componentInstance.editRequested.emit).toHaveBeenCalledWith(exampleTask);
+    expect(fixture.componentInstance.canceled.emit).toHaveBeenCalled();
   });
 });

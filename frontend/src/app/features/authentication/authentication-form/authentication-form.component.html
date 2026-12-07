@@ -1,43 +1,86 @@
 <section class="authentication-form" aria-labelledby="authentication-title">
-  <h1 id="authentication-title">{{ register ? 'Create your account' : 'Welcome to TaskLane' }}</h1>
-  <p>Keep your tasks, due dates, and progress in one place.</p>
-  @if (authenticationViewModel$ | async; as state) {
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      @if (register) {
-        <label for="name">Name</label
-        ><input id="name" formControlName="name" autocomplete="name" maxlength="100" />
+  <aside class="authentication-form__story">
+    <a class="authentication-form__brand" routerLink="/login"
+      ><img src="tasklane-mark.svg" width="44" height="44" alt="" /><span>TaskLane</span></a
+    >
+    <div class="authentication-form__message">
+      <p class="authentication-form__eyebrow">A LITTLE SPACE TO FOCUS</p>
+      <h2>Make room for<br />your next move.</h2>
+      <p>A simple place for your tasks.<br />A clearer path through your day.</p>
+      <div class="authentication-form__lanes" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+    <p class="authentication-form__footnote">One task at a time.</p>
+  </aside>
+  <div class="authentication-form__content">
+    <div class="authentication-form__card">
+      <div class="authentication-form__mini-brand">
+        <img src="tasklane-mark.svg" width="36" height="36" alt="" /><span
+          >YOUR PERSONAL WORKSPACE</span
+        >
+      </div>
+      <h1 id="authentication-title">{{ register ? 'A fresh start.' : 'Welcome back.' }}</h1>
+      <p class="authentication-form__intro">
+        {{
+          register
+            ? 'Create an account and find your focus.'
+            : 'Log in and pick up where you left off.'
+        }}
+      </p>
+      @if (authenticationViewModel$ | async; as state) {
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          @if (register) {
+            <label for="name">Name</label
+            ><input
+              id="name"
+              formControlName="name"
+              autocomplete="name"
+              maxlength="100"
+              placeholder="Your name"
+            />
+          }
+          <label for="email">Email</label
+          ><input
+            id="email"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+          />
+          <label for="password">Password</label
+          ><input
+            id="password"
+            type="password"
+            formControlName="password"
+            [autocomplete]="register ? 'new-password' : 'current-password'"
+            placeholder="Enter your password"
+          />
+          @if (register) {
+            <p class="hint">Use 12 to 128 characters.</p>
+          }
+          @if (form.touched && form.invalid) {
+            <p class="error" role="alert">
+              Enter a valid email and
+              {{ register ? 'a name and a password of at least 12 characters' : 'password' }}.
+            </p>
+          }
+          @if (state.error) {
+            <p class="error" role="alert">{{ state.error }}</p>
+          }
+          <button class="authentication-form__submit" type="submit" [disabled]="state.loading">
+            {{ state.loading ? 'Please wait…' : register ? 'Register' : 'Log in' }}
+          </button>
+        </form>
       }
-      <label for="email">Email</label
-      ><input id="email" type="email" formControlName="email" autocomplete="email" />
-      <label for="password">Password</label
-      ><input
-        id="password"
-        type="password"
-        formControlName="password"
-        [autocomplete]="register ? 'new-password' : 'current-password'"
-      />
-      @if (register) {
-        <p class="hint">Use 12 to 128 characters.</p>
-      }
-      @if (form.touched && form.invalid) {
-        <p class="error" role="alert">
-          Enter a valid email and
-          {{ register ? 'a name and a password of at least 12 characters' : 'password' }}.
-        </p>
-      }
-      @if (state.error) {
-        <p class="error" role="alert">{{ state.error }}</p>
-      }
-      <button type="submit" [disabled]="state.loading">
-        {{ state.loading ? 'Please wait…' : register ? 'Register' : 'Log in' }}
-      </button>
-    </form>
-  }
-  <p>
-    @if (register) {
-      Already have an account? <a routerLink="/login">Log in</a>
-    } @else {
-      New here? <a routerLink="/register">Register</a>
-    }
-  </p>
+      <p class="authentication-form__switch">
+        @if (register) {
+          Already have an account? <a routerLink="/login">Log in</a>
+        } @else {
+          New to TaskLane? <a routerLink="/register">Create an account</a>
+        }
+      </p>
+      <p class="authentication-form__note"><span></span>A calmer way to keep things moving.</p>
+    </div>
+  </div>
 </section>

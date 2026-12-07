@@ -29,3 +29,8 @@ Feature: Personal task management
   Given I have registered an independent account
   When I create a calendar-dated task
   Then search and status filters show the matching tasks
+
+ Scenario: A keyboard-accessible modal keeps the list in place
+  Given I have registered an independent account
+  When I open the task creation dialog
+  Then Escape closes it and restores focus

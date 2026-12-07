@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { Page } from 'playwright';
 export class TaskLanePage {
   constructor(
@@ -14,15 +15,18 @@ export class TaskLanePage {
     await this.page.getByText('No tasks found', { exact: true }).waitFor();
   }
   async create(title: string) {
-    await this.page.getByRole('link', { name: 'Create task', exact: true }).click();
+    await this.page.getByRole('button', { name: 'Create task', exact: true }).click();
+    await this.page.getByRole('dialog', { name: 'Create task', exact: true }).waitFor();
+    assert.equal(this.page.url(), this.baseUrl + '/tasks');
     await this.page.getByLabel('Title', { exact: true }).fill(title);
     await this.page
       .getByLabel('Description (optional)', { exact: true })
       .fill('Calendar date preserved');
     await this.page.getByLabel('Due date', { exact: true }).fill('2024-02-29');
     await this.page.getByRole('button', { name: 'Save task', exact: true }).click();
-    await this.page.waitForURL('**/tasks');
-    await this.page.getByRole('link', { name: title, exact: true }).waitFor();
+    await this.page.getByRole('dialog').waitFor({ state: 'hidden' });
+    assert.equal(this.page.url(), this.baseUrl + '/tasks');
+    await this.page.getByRole('button', { name: title, exact: true }).waitFor();
   }
   async login(email: string, password: string) {
     await this.page.goto(this.baseUrl + '/login');
@@ -34,6 +38,6 @@ export class TaskLanePage {
   taskRow(title: string) {
     return this.page
       .locator('li')
-      .filter({ has: this.page.getByRole('link', { name: title, exact: true }) });
+      .filter({ has: this.page.getByRole('button', { name: title, exact: true }) });
   }
 }

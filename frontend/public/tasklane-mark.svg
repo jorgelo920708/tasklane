@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="tasklane-title">
+  <title id="tasklane-title">TaskLane</title>
+  <rect width="64" height="64" rx="16" fill="#3154be"/>
+  <path d="M18 20h28M27 20v24h19" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

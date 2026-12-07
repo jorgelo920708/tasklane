@@ -1,6 +1,7 @@
+import { filter, map, startWith, distinctUntilChanged } from 'rxjs';
 import { ChangeDetectionStrategy, Component, Inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterOutlet, NavigationEnd } from '@angular/router';
 import { dependencyNames } from '../../core/dependency-names';
 import { AuthenticationFacade } from '../../features/authentication/authentication.store';
 @Component({
@@ -11,8 +12,15 @@ import { AuthenticationFacade } from '../../features/authentication/authenticati
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ApplicationLayoutComponent {
+  readonly authenticationPage$ = this.router.events.pipe(
+    filter((event) => event instanceof NavigationEnd),
+    startWith(null),
+    map(() => this.router.url.startsWith('/login') || this.router.url.startsWith('/register')),
+    distinctUntilChanged(),
+  );
   readonly authenticationViewModel$ = this.authenticationFacade.authenticationViewModel$;
   constructor(
+    @Inject(Router) private readonly router: Router,
     @Inject(dependencyNames.authenticationFacade)
     private readonly authenticationFacade: AuthenticationFacade,
   ) {}

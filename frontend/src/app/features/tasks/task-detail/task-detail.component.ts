@@ -1,27 +1,36 @@
-import { ChangeDetectionStrategy, Component, Inject, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Inject,
+  Input,
+  OnChanges,
+  Output,
+} from '@angular/core';
 import { AsyncPipe } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
 import { dependencyNames } from '../../../core/dependency-names';
 import { TaskDetailFacade } from './task-detail.facade';
-import { taskStatusLabels } from '../tasks.models';
+import { TaskItem, taskStatusLabels } from '../tasks.models';
 @Component({
   selector: 'app-task-detail',
-  imports: [AsyncPipe, RouterLink],
+  imports: [AsyncPipe],
   templateUrl: './task-detail.component.html',
   styleUrl: './task-detail.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TaskDetailComponent implements OnInit {
+export class TaskDetailComponent implements OnChanges {
+  @Input({ required: true }) taskId = '';
+  @Output() readonly editRequested = new EventEmitter<TaskItem>();
+  @Output() readonly canceled = new EventEmitter<void>();
   readonly taskListViewModel$ = this.taskDetailFacade.taskListViewModel$;
   readonly taskStatusLabels = taskStatusLabels;
   constructor(
     @Inject(dependencyNames.taskDetailFacade) private readonly taskDetailFacade: TaskDetailFacade,
-    @Inject(ActivatedRoute) private readonly route: ActivatedRoute,
   ) {}
-  ngOnInit() {
-    this.taskDetailFacade.detail(this.route.snapshot.paramMap.get('id') ?? '');
+  ngOnChanges() {
+    this.taskDetailFacade.detail(this.taskId);
   }
   retry() {
-    this.ngOnInit();
+    this.taskDetailFacade.detail(this.taskId);
   }
 }

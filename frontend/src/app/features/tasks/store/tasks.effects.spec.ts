@@ -1,6 +1,5 @@
 import { authenticationActions } from '../../authentication/authentication.store';
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { tasksInitialState } from './tasks.state';
@@ -17,11 +16,9 @@ describe('TasksEffects', () => {
   let service: jasmine.SpyObj<TasksService>;
   let effects: TasksEffects;
   let scheduler: TestScheduler;
-  let router: jasmine.SpyObj<Router>;
   beforeEach(() => {
     actions = new Subject();
     scheduler = new TestScheduler((actual, expected) => expect(actual).toEqual(expected));
-    router = jasmine.createSpyObj<Router>('Router', ['navigate']);
     service = jasmine.createSpyObj<TasksService>('TasksService', ['list', 'get', 'save', 'delete']);
     TestBed.configureTestingModule({
       providers: [
@@ -30,7 +27,6 @@ describe('TasksEffects', () => {
         provideMockActions(() => actions),
         { provide: dependencyNames.tasksService, useValue: service },
         { provide: dependencyNames.tasksScheduler, useValue: scheduler },
-        { provide: Router, useValue: router },
       ],
     });
     effects = TestBed.inject(TasksEffects);
@@ -160,13 +156,6 @@ describe('TasksEffects', () => {
     actions.next(tasksActions.detailRequested({ id: 'task-1' }));
     actions.next(authenticationActions.logout());
     expect(canceled).toBeTrue();
-    subscription.unsubscribe();
-  });
-  it('returns to tasks after mutations', () => {
-    const subscription = effects.navigate$.subscribe();
-    actions.next(tasksActions.saved({ task: exampleTask }));
-    actions.next(tasksActions.deleted({ id: exampleTask.id }));
-    expect(router.navigate).toHaveBeenCalledWith(['/tasks']);
     subscription.unsubscribe();
   });
 });

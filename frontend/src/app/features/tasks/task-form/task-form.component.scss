@@ -1,7 +1,34 @@
 .task-form {
-  max-width: 38rem;
+  &__intro {
+    color: var(--muted);
+    margin: 0 0 1.5rem;
+    font-size: 0.9rem;
+  }
 
-  form {
-    margin-top: 1.5rem;
+  &__row {
+    display: flex;
+    gap: 1rem;
+  }
+
+  &__row > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__actions {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    margin-top: 1.75rem;
+  }
+
+  label span {
+    color: var(--accent);
+  }
+}
+
+@media (width <= 30rem) {
+  .task-form__row {
+    flex-direction: column;
+    gap: 0;
   }
 }

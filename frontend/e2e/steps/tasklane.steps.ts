@@ -9,20 +9,18 @@ Given('I have registered an independent account', async function (this: TaskLane
 When('I create a calendar-dated task', async function (this: TaskLaneWorld) {
   this.title = `Calendar task ${randomUUID()}`;
   await this.application.create(this.title);
-  const address = await this.page
-    .getByRole('link', { name: this.title, exact: true })
-    .getAttribute('href');
-  this.taskId = address?.split('/').pop() ?? '';
+  this.taskId = (await this.application.taskRow(this.title).getAttribute('data-task-id')) ?? '';
 });
 Then('I can view and edit the task', async function (this: TaskLaneWorld) {
-  await this.page.getByRole('link', { name: this.title, exact: true }).click();
+  await this.page.getByRole('button', { name: this.title, exact: true }).click();
   await this.page.getByRole('heading', { name: this.title, exact: true }).waitFor();
   assert.match(await this.page.locator('main').innerText(), /2024-02-29/);
-  await this.page.getByRole('link', { name: 'Edit task', exact: true }).click();
+  await this.page.getByRole('button', { name: 'Edit task', exact: true }).click();
   this.title += ' edited';
   await this.page.getByLabel('Title', { exact: true }).fill(this.title);
   await this.page.getByRole('button', { name: 'Save task', exact: true }).click();
-  await this.page.waitForURL('**/tasks');
+  await this.page.getByRole('dialog').waitFor({ state: 'hidden' });
+  assert.equal(this.page.url(), this.application.baseUrl + '/tasks');
   await this.application.taskRow(this.title).waitFor();
 });
 Then('I can complete and reopen it', async function (this: TaskLaneWorld) {
@@ -66,10 +64,10 @@ Then('I can log out and log in again', async function (this: TaskLaneWorld) {
   await this.page.getByRole('heading', { name: 'My tasks', exact: true }).waitFor();
 });
 Then('an invalid task form prevents submission', async function (this: TaskLaneWorld) {
-  await this.page.getByRole('link', { name: 'Create task', exact: true }).click();
+  await this.page.getByRole('button', { name: 'Create task', exact: true }).click();
   await this.page.getByRole('button', { name: 'Save task', exact: true }).click();
   await this.page.getByText('Choose a due date.', { exact: true }).waitFor();
-  await this.page.getByRole('link', { name: 'Cancel', exact: true }).click();
+  await this.page.getByRole('button', { name: 'Cancel', exact: true }).click();
 });
 Then('a failed list request offers recovery', async function (this: TaskLaneWorld) {
   await this.page.route('**/api/tasks*', (route) => route.abort());
@@ -133,4 +131,26 @@ Then('search and status filters show the matching tasks', async function (this: 
   await this.page.getByText('No tasks found', { exact: true }).waitFor();
   await this.page.getByLabel('Search title', { exact: true }).fill('Calendar');
   await this.application.taskRow(this.title).waitFor();
+});
+
+When('I open the task creation dialog', async function (this: TaskLaneWorld) {
+  await this.page.getByRole('button', { name: 'Create task', exact: true }).click();
+  await this.page.getByRole('dialog', { name: 'Create task', exact: true }).waitFor();
+  assert.equal(this.page.url(), this.application.baseUrl + '/tasks');
+});
+Then('Escape closes it and restores focus', async function (this: TaskLaneWorld) {
+  const dialog = this.page.getByRole('dialog', { name: 'Create task', exact: true });
+  assert.equal(await dialog.evaluate((element) => element.contains(document.activeElement)), true);
+  await dialog.getByRole('button', { name: 'Save task', exact: true }).focus();
+  await this.page.keyboard.press('Tab');
+  assert.equal(await dialog.evaluate((element) => element.contains(document.activeElement)), true);
+  await this.page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  assert.equal(this.page.url(), this.application.baseUrl + '/tasks');
+  assert.equal(
+    await this.page
+      .getByRole('button', { name: 'Create task', exact: true })
+      .evaluate((element) => element === document.activeElement),
+    true,
+  );
 });

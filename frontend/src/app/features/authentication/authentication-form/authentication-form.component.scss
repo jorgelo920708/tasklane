@@ -1,4 +1,214 @@
+:host {
+  display: block;
+}
+
 .authentication-form {
-  max-width: 28rem;
-  margin: 3rem auto;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(20rem, 0.9fr) minmax(26rem, 1.1fr);
+  background: #fff;
+
+  &__story {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 3rem 3.5rem;
+    overflow: hidden;
+    background: var(--accent);
+    color: white;
+  }
+
+  &__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    color: white;
+    text-decoration: none;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
+
+  &__brand img {
+    border: 1px solid #ffffff40;
+    border-radius: 0.8rem;
+  }
+
+  &__message {
+    position: relative;
+    z-index: 1;
+    padding: 4rem 0;
+  }
+
+  &__eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    font-weight: 600;
+    color: #d4ddff;
+    margin: 0 0 1.4rem;
+  }
+
+  &__message h2 {
+    font-size: clamp(2.5rem, 4vw, 4rem);
+    line-height: 1.12;
+    letter-spacing: -0.055em;
+    font-weight: 650;
+    margin: 0 0 1.5rem;
+  }
+
+  &__message > p:last-of-type {
+    color: #e0e6ff;
+    line-height: 1.8;
+    font-size: 1rem;
+  }
+
+  &__lanes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    transform: rotate(-12deg);
+    margin: 4rem -6rem -1rem 3rem;
+  }
+
+  &__lanes span {
+    display: block;
+    height: 2.75rem;
+    border: 1px solid #ffffff2b;
+    border-radius: 3rem;
+  }
+
+  &__footnote {
+    color: #d4ddff;
+    font-size: 0.8rem;
+    margin: 0;
+  }
+
+  &__content {
+    display: grid;
+    place-items: center;
+    padding: 3rem 2rem;
+    background: var(--surface);
+  }
+
+  &__card {
+    width: 100%;
+    max-width: 26rem;
+    padding: 2.5rem;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+    box-shadow: var(--card-shadow);
+  }
+
+  &__mini-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  &__mini-brand span {
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  &__card h1 {
+    font-size: 2rem;
+    letter-spacing: -0.045em;
+    margin-bottom: 0.6rem;
+  }
+
+  &__intro {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0 0 2rem;
+  }
+
+  &__submit {
+    margin-top: 1.75rem;
+    width: 100%;
+    justify-content: center;
+  }
+
+  &__switch {
+    font-size: 0.85rem;
+    text-align: center;
+    color: var(--muted);
+    margin: 1.75rem 0 0;
+  }
+
+  &__switch a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  &__note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin: 2rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  &__note span {
+    width: 0.3rem;
+    height: 0.3rem;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  &__lanes span:nth-child(2) {
+    margin-left: 3rem;
+    background: #ffffff0a;
+  }
+
+  &__lanes span:nth-child(3) {
+    margin-left: 6rem;
+  }
+}
+
+@media (width <= 60rem) {
+  .authentication-form {
+    grid-template-columns: 1fr;
+
+    &__story {
+      padding: 1.5rem 2rem;
+    }
+
+    &__message,
+    &__footnote {
+      display: none;
+    }
+
+    &__content {
+      padding: 2rem 1rem;
+    }
+
+    &__card {
+      padding: 2rem;
+    }
+  }
+}
+
+@media (width <= 30rem) {
+  .authentication-form {
+    &__story {
+      padding: 1.25rem;
+    }
+
+    &__content {
+      padding: 1rem;
+    }
+
+    &__card {
+      padding: 1.5rem;
+    }
+  }
 }

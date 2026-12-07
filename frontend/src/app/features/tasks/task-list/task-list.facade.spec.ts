@@ -37,6 +37,10 @@ describe('TaskListFacade', () => {
       tasksActions.saveRequested({ input: exampleInput, id: exampleTask.id }),
     );
   });
+  it('clears modal feedback', () => {
+    facade.clearFeedback();
+    expect(store.dispatch).toHaveBeenCalledWith(tasksActions.clearFeedback());
+  });
   it('dispatches delete', () => {
     facade.delete(exampleTask.id);
     expect(store.dispatch).toHaveBeenCalledWith(

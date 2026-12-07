@@ -1,53 +1,66 @@
-<section class="task-form">
-  <a routerLink="/tasks">Back to tasks</a>
-  <h1>{{ taskId ? 'Edit task' : 'Create task' }}</h1>
-  @if (taskListViewModel$ | async; as state) {
-    @if (state.loading) {
-      <p role="status">Loading task…</p>
+@if (taskListViewModel$ | async; as state) {
+  <p class="task-form__intro">
+    {{ task ? 'Keep the details up to date.' : 'Give your next step a name and a due date.' }}
+  </p>
+  @if (state.error) {
+    <p class="error" role="alert">{{ state.error }}</p>
+  }
+  <form class="task-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <label for="title">Title</label
+    ><input
+      id="title"
+      required
+      formControlName="title"
+      maxlength="200"
+      placeholder="What needs to get done?"
+      aria-describedby="title-help"
+      [attr.aria-invalid]="form.controls.title.touched && form.controls.title.invalid"
+    />
+    <p id="title-help" class="hint">Required, up to 200 characters.</p>
+    @if (form.controls.title.touched && form.controls.title.invalid) {
+      <p class="error" role="alert">Enter a title of 1 to 200 characters.</p>
     }
-    @if (state.error) {
-      <p class="error" role="alert">
-        {{ state.error }}
-        @if (taskId && !state.selected) {
-          <button (click)="retry()">Try again</button>
-        }
-      </p>
-    }
-    @if (!taskId || state.selected) {
-      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-        <label for="title">Title</label
-        ><input id="title" formControlName="title" maxlength="200" aria-describedby="title-help" />
-        <p id="title-help" class="hint">Required, up to 200 characters.</p>
-        @if (form.controls.title.touched && form.controls.title.invalid) {
-          <p class="error" role="alert">Enter a title of 1 to 200 characters.</p>
-        }
-        <label for="description">Description (optional)</label
-        ><textarea
-          id="description"
-          formControlName="description"
-          maxlength="2000"
-          rows="5"
-          aria-describedby="description-help"
-        ></textarea>
-        <p id="description-help" class="hint">Up to 2,000 characters.</p>
+    <label for="description">Description (optional)</label
+    ><textarea
+      id="description"
+      formControlName="description"
+      maxlength="2000"
+      rows="4"
+      placeholder="Add a little context…"
+      aria-describedby="description-help"
+    ></textarea>
+    <p id="description-help" class="hint">Up to 2,000 characters.</p>
+    <div class="task-form__row">
+      <div>
         <label for="due-date">Due date</label
-        ><input id="due-date" type="date" formControlName="dueDate" />
-        @if (form.controls.dueDate.touched && form.controls.dueDate.invalid) {
-          <p class="error" role="alert">Choose a due date.</p>
-        }
-        @if (taskId) {
+        ><input
+          id="due-date"
+          required
+          type="date"
+          formControlName="dueDate"
+          [attr.aria-invalid]="form.controls.dueDate.touched && form.controls.dueDate.invalid"
+        />
+      </div>
+      @if (task) {
+        <div>
           <label for="task-status">Status</label
           ><select id="task-status" formControlName="status">
             <option value="pending">Pending</option>
             <option value="inProgress">In progress</option>
             <option value="completed">Completed</option>
           </select>
-        }
-        <div class="actions">
-          <button type="submit" [disabled]="state.saving">
-            {{ state.saving ? 'Saving…' : 'Save task' }}</button><a routerLink="/tasks">Cancel</a>
         </div>
-      </form>
+      }
+    </div>
+    @if (form.controls.dueDate.touched && form.controls.dueDate.invalid) {
+      <p class="error" role="alert">Choose a due date.</p>
     }
-  }
-</section>
+    <div class="actions actions--end task-form__actions">
+      <button type="button" class="secondary" [disabled]="state.saving" (click)="canceled.emit()">
+        Cancel</button
+      ><button type="submit" [disabled]="state.saving">
+        {{ state.saving ? 'Saving…' : 'Save task' }}
+      </button>
+    </div>
+  </form>
+}

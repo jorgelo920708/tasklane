@@ -1,5 +1,4 @@
 import { Inject, Injectable } from '@angular/core';
-import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { authenticationActions } from '../../authentication/authentication.store';
 import { selectTasks } from './tasks.selectors';
@@ -13,7 +12,6 @@ import {
   of,
   switchMap,
   withLatestFrom,
-  tap,
   takeUntil,
 } from 'rxjs';
 import { dependencyNames } from '../../../core/dependency-names';
@@ -71,14 +69,6 @@ export class TasksEffects {
       ),
     ),
   );
-  readonly navigate$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(tasksActions.saved, tasksActions.deleted),
-        tap(() => void this.router.navigate(['/tasks'])),
-      ),
-    { dispatch: false },
-  );
   readonly refresh$ = createEffect(() =>
     this.actions$.pipe(
       ofType(tasksActions.saved, tasksActions.deleted),
@@ -90,7 +80,6 @@ export class TasksEffects {
     @Inject(Actions) private readonly actions$: Actions,
     @Inject(Store) private readonly store: Store,
     @Inject(dependencyNames.tasksService) private readonly tasksService: TasksService,
-    @Inject(Router) private readonly router: Router,
     @Inject(dependencyNames.tasksScheduler) private readonly tasksScheduler: SchedulerLike,
   ) {}
 }

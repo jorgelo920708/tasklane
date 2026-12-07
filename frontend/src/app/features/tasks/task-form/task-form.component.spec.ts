@@ -1,37 +1,26 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { dependencyNames } from '../../../core/dependency-names';
 import { TaskFormComponent } from './task-form.component';
 import { tasksInitialState } from '../store/tasks.state';
 import { exampleTask, exampleInput } from '../tasks-fixtures.spec';
 describe('TaskFormComponent', () => {
-  function setup(id?: string) {
+  function setup(edit = false) {
     const facade = {
-      taskListViewModel$: of({
-        ...tasksInitialState,
-        selected: { ...exampleTask, description: null },
-      }),
-      detail: jasmine.createSpy('detail'),
+      taskListViewModel$: of(tasksInitialState),
       save: jasmine.createSpy('save'),
       clearFeedback: jasmine.createSpy('clearFeedback'),
     };
     TestBed.configureTestingModule({
       imports: [TaskFormComponent],
-      providers: [
-        provideRouter([]),
-        {
-          provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: convertToParamMap(id ? { id } : {}) } },
-        },
-        { provide: dependencyNames.taskFormFacade, useValue: facade },
-      ],
+      providers: [{ provide: dependencyNames.taskFormFacade, useValue: facade }],
     });
     const fixture = TestBed.createComponent(TaskFormComponent);
+    fixture.componentRef.setInput('task', edit ? { ...exampleTask, description: null } : null);
     fixture.detectChanges();
     return { fixture, facade };
   }
-  it('rejects blank and whitespace-only titles and requires a date', () => {
+  it('rejects blank titles and requires a date', () => {
     const { fixture, facade } = setup();
     const component = fixture.componentInstance;
     component.submit();
@@ -41,15 +30,22 @@ describe('TaskFormComponent', () => {
     component.form.setValue(exampleInput);
     component.submit();
     expect(facade.save).toHaveBeenCalledWith(exampleInput, undefined);
-    component.retry();
   });
-  it('loads an edit form without shifting the date', () => {
-    const { fixture, facade } = setup(exampleTask.id);
+  it('prefills an edit without changing the calendar date and can cancel', () => {
+    const { fixture, facade } = setup(true);
     expect(fixture.componentInstance.form.controls.dueDate.value).toBe('2024-02-29');
     expect(fixture.componentInstance.form.controls.description.value).toBe('');
     fixture.componentInstance.submit();
-    expect(facade.save).toHaveBeenCalled();
-    fixture.componentInstance.retry();
-    expect(facade.detail).toHaveBeenCalledTimes(2);
+    expect(facade.save).toHaveBeenCalledWith({ ...exampleInput, description: '' }, exampleTask.id);
+    spyOn(fixture.componentInstance.canceled, 'emit');
+    fixture.nativeElement.querySelector('button[type=button]').click();
+    expect(fixture.componentInstance.canceled.emit).toHaveBeenCalled();
+  });
+  it('resets an existing task when switching to creation', () => {
+    const { fixture } = setup(true);
+    fixture.componentRef.setInput('task', null);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.form.controls.title.value).toBe('');
+    expect(fixture.componentInstance.form.controls.status.value).toBe('pending');
   });
 });

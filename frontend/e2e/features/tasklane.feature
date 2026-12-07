@@ -39,3 +39,6 @@ Feature: Personal task management
   Given I have registered an independent account
   When I create a calendar-dated task
   Then the row actions work with the keyboard
+
+ Scenario: Interactive API documentation supports JWT and writes
+  Then Swagger UI can authorize and execute a protected API request

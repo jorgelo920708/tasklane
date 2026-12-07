@@ -7,10 +7,43 @@ using Npgsql;
 using TaskLane.Application;
 using TaskLane.Api.Authentication;
 using TaskLane.Infrastructure;
+using Microsoft.OpenApi;
+using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers().ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = context => new BadRequestObjectResult(new ValidationProblemDetails(context.ModelState)));
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer((document, context, cancellationToken) =>
+    {
+        document.Info.Title = "TaskLane REST API";
+        document.Info.Description = "Register or log in, copy the accessToken, and select Authorize to explore protected task endpoints. Write requests require X-TaskLane-Request: 1.";
+        document.Servers = [new OpenApiServer { Url = "/" }];
+        document.Components ??= new OpenApiComponents();
+        document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+        document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+        {
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT",
+            Description = "Paste the accessToken returned by login or registration."
+        };
+        return Task.CompletedTask;
+    });
+    options.AddOperationTransformer((operation, context, cancellationToken) =>
+    {
+        var metadata = context.Description.ActionDescriptor.EndpointMetadata;
+        if (metadata.OfType<IAuthorizeData>().Any() && !metadata.OfType<IAllowAnonymous>().Any())
+        {
+            operation.Security ??= [];
+            operation.Security.Add(new OpenApiSecurityRequirement
+            {
+                [new OpenApiSecuritySchemeReference("Bearer", context.Document)] = []
+            });
+        }
+        return Task.CompletedTask;
+    });
+});
 builder.Services.AddProblemDetails();
 var signingKey = JwtTokenService.LoadSigningKey(builder.Configuration);
 builder.Services.AddSingleton(new JwtTokenService(signingKey));
@@ -76,6 +109,16 @@ app.UseStatusCodePages(async context => await Results.Problem(statusCode: contex
 app.UseAuthentication();
 app.UseAuthorization();
 
+if (builder.Configuration.GetValue<bool>("Demo:Enabled") || app.Environment.IsDevelopment())
+{
+    app.UseStaticFiles();
+    app.UseSwaggerUI(options =>
+    {
+        options.DocumentTitle = "TaskLane REST API";
+        options.SwaggerEndpoint("/openapi/v1.json", "TaskLane v1");
+        options.IndexStream = () => typeof(Program).Assembly.GetManifestResourceStream("TaskLane.Api.OpenApi.index.html")!;
+    });
+}
 app.MapOpenApi();
 app.MapControllers();
 app.MapGet("/api/health", async (NpgsqlDataSource dataSource, CancellationToken cancellationToken) =>

@@ -4,7 +4,7 @@ A personal task manager built for the Ballast Lane .NET technical exercise. User
 
 ## Live Demo
 
-**[Open TaskLane](https://frontend-production-4a07625f.up.railway.app)**
+**[Open TaskLane](https://frontend-production-4a07625f.up.railway.app)** · [Swagger UI](https://frontend-production-4a07625f.up.railway.app/swagger)
 
 | Email | Password |
 | --- | --- |
@@ -39,7 +39,7 @@ Once the services are healthy, open **[http://localhost:8080](http://localhost:8
 
 The database schema and demo records are initialized automatically. Each local installation has its own database. `docker compose down` stops the application without deleting records; `docker compose down --volumes` deliberately deletes local records and sessions.
 
-API documentation: [OpenAPI](http://localhost:8080/openapi/v1.json) · [Health check](http://localhost:8080/api/health). Account and task routes are under `/api/accounts` and `/api/tasks`. Login and registration return an `accessToken`. Send `Authorization: Bearer <token>` on protected requests; unsafe API requests also require `X-TaskLane-Request: 1`. The demo access token expires after 30 minutes. Sign in again after expiration.
+API documentation: [Swagger UI](http://localhost:8080/swagger) · [OpenAPI](http://localhost:8080/openapi/v1.json) · [Health check](http://localhost:8080/api/health). Account and task routes are under `/api/accounts` and `/api/tasks`. Login and registration return an `accessToken`. Send `Authorization: Bearer <token>` on protected requests; unsafe API requests also require `X-TaskLane-Request: 1`. The demo access token expires after 30 minutes. Sign in again after expiration. In Swagger, execute login or register, copy `accessToken`, click **Authorize**, and paste the token. Swagger adds the request-protection header automatically.
 
 ## Running Tests
 

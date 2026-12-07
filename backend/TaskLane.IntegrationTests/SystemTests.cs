@@ -114,6 +114,27 @@ public sealed class SystemTests(SystemFixture fixture) : IClassFixture<SystemFix
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/tasks")).StatusCode);
     }
     [Fact]
+    public async Task SwaggerDocumentsBearerAuthentication()
+    {
+        using var client = fixture.Client();
+        var page = await client.GetAsync("/swagger/index.html");
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        Assert.Contains("TaskLane REST API", await page.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/swagger/swagger-ui-bundle.js")).StatusCode);
+        var initializer = await client.GetAsync("/swagger/tasklane.js");
+        Assert.Equal(HttpStatusCode.OK, initializer.StatusCode);
+        Assert.Contains("X-TaskLane-Request", await initializer.Content.ReadAsStringAsync());
+        var document = await client.GetFromJsonAsync<JsonElement>("/openapi/v1.json");
+        var bearer = document.GetProperty("components").GetProperty("securitySchemes").GetProperty("Bearer");
+        Assert.Equal("bearer", bearer.GetProperty("scheme").GetString());
+        var paths = document.GetProperty("paths");
+        var tasks = paths.GetProperty("/api/tasks").GetProperty("get");
+        Assert.True(tasks.GetProperty("security")[0].TryGetProperty("Bearer", out _));
+        var login = paths.GetProperty("/api/accounts/login").GetProperty("post");
+        Assert.False(login.TryGetProperty("security", out var security) && security.GetArrayLength() > 0);
+    }
+
+    [Fact]
     public async Task CompleteCrudPreservesDatesAndIsolatesOwners()
     {
         using var owner = fixture.Client(); using var stranger = fixture.Client();

@@ -39,6 +39,8 @@ The arrows represent project references. Infrastructure implements interfaces de
 | Domain | Entities and business rules. |
 | Infrastructure | Npgsql repositories, SQL mapping, migrations, seed data and password hashing. |
 
+The REST API exposes generated OpenAPI documentation and a self-hosted Swagger UI in the demo environment. Swagger uses the same-origin API, supports JWT Bearer authorization and adds the required request-protection header without persisting tokens.
+
 Database operations use `async`/`await`, `CancellationToken`, parameterized SQL and disposable commands/readers. A singleton `NpgsqlDataSource` manages the connection pool. Repositories are scoped; concrete implementations are registered in the API composition root.
 
 ## Frontend
@@ -93,7 +95,7 @@ Browser session storage is accessible to JavaScript and therefore exposed to XSS
 | Local | Docker Compose runs Nginx/Angular, ASP.NET Core and PostgreSQL 17.7. Only the frontend is exposed on loopback port 8080. |
 | Railway | Public HTTPS frontend, private API and PostgreSQL 18 services, with separate persistent database and key volumes. |
 
-Nginx forwards `/api` and `/openapi` to the backend; the browser never connects to PostgreSQL. The API uses `Host=postgres` locally and Railway-managed credentials in the hosted environment. Both environments use the same migrations and seed logic.
+Nginx forwards `/api`, `/openapi` and `/swagger` to the backend; the browser never connects to PostgreSQL. The API uses `Host=postgres` locally and Railway-managed credentials in the hosted environment. Both environments use the same migrations and seed logic.
 
 Railway uses `API_UPSTREAM` for the private API hostname, with dynamic DNS resolution for redeployments. Both environments persist a cryptographically random demo signing key in the mounted `/keys` directory. The API reads `Authentication__JwtKeyDirectory` (or the existing deployment's `DataProtection__KeyDirectory` during migration). For a non-demo deployment, provide a base64-encoded signing secret of at least 256 bits via `Authentication__JwtSigningKey`; multiple API replicas must use the same secret. No signing key is committed. Database credentials are supplied through Railway service variable references. Both application services use `/api/health`. The API drops root privileges after preparing the mounted key directory.
 

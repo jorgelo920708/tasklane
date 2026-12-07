@@ -1,0 +1,50 @@
+name: Prepare Swagger UI
+on:
+  push:
+    branches: [feature/swagger-ui]
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore TaskLane.sln --force-evaluate
+      - run: dotnet format TaskLane.sln --no-restore
+      - name: Export lockfiles
+        run: |
+          python3 - <<'PY'
+          import pathlib, json
+          for path in ["backend/TaskLane.Api/packages.lock.json", "backend/TaskLane.IntegrationTests/packages.lock.json"]:
+              print("SWAGGER_LOCK " + json.dumps({"path": path, "content": pathlib.Path(path).read_text()}))
+          PY
+      - run: dotnet build TaskLane.sln --no-restore --configuration Release
+      - run: dotnet test TaskLane.sln --no-restore --configuration Release
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run format
+        working-directory: frontend
+      - name: Export formatted test
+        run: |
+          python3 - <<'PY'
+          import pathlib, json
+          path = "frontend/e2e/steps/tasklane.steps.ts"
+          print("SWAGGER_FORMAT " + json.dumps({"path": path, "content": pathlib.Path(path).read_text()}))
+          PY
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run validate
+        working-directory: frontend
+      - run: docker compose up --build --wait
+      - run: npm run test:e2e
+        working-directory: frontend
+      - if: always()
+        run: docker compose down

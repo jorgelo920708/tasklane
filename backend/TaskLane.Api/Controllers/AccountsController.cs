@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
@@ -8,11 +7,6 @@ using TaskLane.Api.Authentication;
 using TaskLane.Application;
 
 namespace TaskLane.Api.Controllers;
-
-public sealed record Registration([Required, StringLength(100)] string Name, [Required, StringLength(254)] string Email, [Required, StringLength(128, MinimumLength = 12)] string Password);
-public sealed record Login([Required, StringLength(254)] string Email, [Required, StringLength(128)] string Password);
-public sealed record AccountResponse(Guid Id, string Name, string Email);
-public sealed record AuthenticationResponse(AccountResponse Account, string AccessToken, string TokenType, int ExpiresIn);
 
 [ApiController, Route("api/accounts")]
 public sealed class AccountsController(AccountService accounts, AuthenticationSessionService sessions, JwtTokenService tokens, IConfiguration configuration) : ControllerBase

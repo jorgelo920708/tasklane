@@ -67,7 +67,7 @@ public async Task<ActionResult<TaskResponse>> Create(TaskWrite request, Cancella
 }
 ```
 
-From [Repositories.cs](backend/TaskLane.Infrastructure/Repositories.cs):
+From [TaskRepository.cs](backend/TaskLane.Infrastructure/Repositories/TaskRepository.cs):
 
 ```csharp
 public async Task<TaskItem?> GetAsync(Guid ownerId, Guid taskId, CancellationToken cancellationToken)

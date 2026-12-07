@@ -7,8 +7,6 @@ using TaskLane.Application;
 
 namespace TaskLane.Api.Authentication;
 
-public sealed record AccessGrant(string Token, int ExpiresIn);
-
 public sealed class JwtTokenService(SymmetricSecurityKey signingKey)
 {
     public const string Issuer = "TaskLane";

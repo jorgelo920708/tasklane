@@ -32,6 +32,15 @@ flowchart TD
 
 The arrows represent project references. Infrastructure implements interfaces defined by Application; Domain has no external project or package dependencies.
 
+```text
+TaskLane.Api/             Controllers, Dtos, Authentication, OpenApi
+TaskLane.Application/     Interfaces, Services, Models, Exceptions
+TaskLane.Domain/          Entities, Rules
+TaskLane.Infrastructure/  Repositories, Services, Persistence, Migrations
+```
+
+Each application type has its own named C# file. The folder structure separates responsibilities; project-level namespaces preserve existing type identities.
+
 | Layer | Responsibility |
 | --- | --- |
 | API | HTTP contracts, controllers, authentication, ProblemDetails and dependency registration. |

@@ -1,7 +1,5 @@
-using System.ComponentModel.DataAnnotations;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TaskLane.Application;
@@ -9,9 +7,6 @@ using TaskLane.Domain;
 
 namespace TaskLane.Api.Controllers;
 
-public sealed record TaskWrite([Required] string Title, string? Description, [property: JsonPropertyName("due_date")] DateOnly DueDate);
-public sealed record TaskUpdate([Required] string Title, string? Description, [Required] string Status, [property: JsonPropertyName("due_date")] DateOnly DueDate);
-public sealed record TaskResponse(Guid Id, Guid UserId, string Title, string? Description, string Status, [property: JsonPropertyName("due_date")] DateOnly DueDate, bool IsOverdue);
 [ApiController, Authorize, Route("api/tasks")]
 public sealed class TasksController(TaskService taskService) : ControllerBase
 {

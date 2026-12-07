@@ -112,11 +112,7 @@
     </div>
   </section>
   @if (modalMode) {
-    <app-dialog
-      [title]="modalTitles[modalMode]"
-      [busy]="state.saving"
-      (dismissed)="closeModal()"
-    >
+    <app-dialog [title]="modalTitles[modalMode]" [busy]="state.saving" (dismissed)="closeModal()">
       @if (modalMode === 'create' || modalMode === 'edit') {
         <app-task-form [task]="modalTask" (canceled)="closeModal()" />
       }

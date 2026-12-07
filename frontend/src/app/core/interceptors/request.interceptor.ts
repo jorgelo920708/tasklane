@@ -34,9 +34,11 @@ export class RequestInterceptor implements HttpInterceptor {
           return throwError(() => error);
         }
 
-        return this.sessionTokenService.refreshAfterRejection(accessToken, version).pipe(
-          switchMap((replacement) => this.retryRequest(authenticatedRequest, next, replacement)),
-        );
+        return this.sessionTokenService
+          .refreshAfterRejection(accessToken, version)
+          .pipe(
+            switchMap((replacement) => this.retryRequest(authenticatedRequest, next, replacement)),
+          );
       }),
     );
   }

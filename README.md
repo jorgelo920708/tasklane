@@ -4,6 +4,8 @@ TaskLane is a focused personal task manager for the Ballast Lane .NET technical 
 
 Implemented: registration/login/logout, authenticated profile, owner-scoped task list/details/create/edit/delete, completion and reopening, title search, status filtering, validation, loading/empty/error/success states, and a responsive Angular interface. Task creation, editing, details, and deletion confirmation open in accessible modals while the task list stays in place.
 
+The task table groups titles, status and readable due dates into compact rows. Use the checkbox to complete/reopen a task, its title to inspect details, and the three-dot actions to edit or delete. Search filters automatically; Clear filters resets search and status. On narrow screens, rows stack into compact cards.
+
 [GenAI development evidence](genAI.md) · [Architecture](ARCHITECTURE.md) · [Presentation outline](docs/presentation.md) · [Dependency audit](docs/dependency-audit.md)
 
 ## Run with Docker

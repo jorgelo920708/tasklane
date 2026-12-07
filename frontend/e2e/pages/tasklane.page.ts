@@ -35,9 +35,14 @@ export class TaskLanePage {
     await this.page.getByRole('button', { name: 'Log in', exact: true }).click();
     await this.page.waitForURL('**/tasks');
   }
+  async openActions(title: string) {
+    await this.taskRow(title)
+      .getByLabel('More actions for ' + title, { exact: true })
+      .click();
+  }
   taskRow(title: string) {
     return this.page
-      .locator('li')
+      .locator('tbody tr')
       .filter({ has: this.page.getByRole('button', { name: title, exact: true }) });
   }
 }

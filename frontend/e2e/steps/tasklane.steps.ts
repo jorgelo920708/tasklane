@@ -26,21 +26,25 @@ Then('I can view and edit the task', async function (this: TaskLaneWorld) {
 Then('I can complete and reopen it', async function (this: TaskLaneWorld) {
   await this.application
     .taskRow(this.title)
-    .getByRole('button', { name: 'Complete', exact: true })
+    .getByRole('checkbox', { name: 'Complete ' + this.title, exact: true })
     .click();
   await this.application.taskRow(this.title).getByText('Completed', { exact: true }).waitFor();
   await this.application
     .taskRow(this.title)
-    .getByRole('button', { name: 'Reopen', exact: true })
+    .getByRole('checkbox', { name: 'Reopen ' + this.title, exact: true })
     .click();
   await this.application.taskRow(this.title).getByText('Pending', { exact: true }).waitFor();
 });
 Then('reloading preserves the task', async function (this: TaskLaneWorld) {
   await this.page.reload();
   await this.application.taskRow(this.title).waitFor();
-  assert.match(await this.application.taskRow(this.title).innerText(), /2024-02-29/);
+  assert.equal(
+    await this.application.taskRow(this.title).locator('time').getAttribute('datetime'),
+    '2024-02-29',
+  );
 });
 Then('canceling deletion preserves it', async function (this: TaskLaneWorld) {
+  await this.application.openActions(this.title);
   await this.application
     .taskRow(this.title)
     .getByRole('button', { name: 'Delete', exact: true })
@@ -49,6 +53,7 @@ Then('canceling deletion preserves it', async function (this: TaskLaneWorld) {
   assert.equal(await this.application.taskRow(this.title).count(), 1);
 });
 Then('confirming deletion removes it', async function (this: TaskLaneWorld) {
+  await this.application.openActions(this.title);
   await this.application
     .taskRow(this.title)
     .getByRole('button', { name: 'Delete', exact: true })
@@ -153,4 +158,30 @@ Then('Escape closes it and restores focus', async function (this: TaskLaneWorld)
       .evaluate((element) => element === document.activeElement),
     true,
   );
+});
+
+Then('the row actions work with the keyboard', async function (this: TaskLaneWorld) {
+  const summary = this.application
+    .taskRow(this.title)
+    .getByLabel('More actions for ' + this.title, { exact: true });
+  await summary.focus();
+  await this.page.keyboard.press('Enter');
+  await this.application
+    .taskRow(this.title)
+    .getByRole('button', { name: 'Edit', exact: true })
+    .waitFor();
+  await this.page.keyboard.press('Escape');
+  assert.equal(
+    await this.application.taskRow(this.title).locator('details').getAttribute('open'),
+    null,
+  );
+  assert.equal(await summary.evaluate((element) => element === document.activeElement), true);
+  await summary.click();
+  await this.application
+    .taskRow(this.title)
+    .getByRole('button', { name: 'Edit', exact: true })
+    .click();
+  await this.page.getByRole('dialog', { name: 'Edit task', exact: true }).waitFor();
+  await this.page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  assert.equal(this.page.url(), this.application.baseUrl + '/tasks');
 });

@@ -34,3 +34,8 @@ Feature: Personal task management
   Given I have registered an independent account
   When I open the task creation dialog
   Then Escape closes it and restores focus
+
+ Scenario: Intuitive row controls remain keyboard accessible
+  Given I have registered an independent account
+  When I create a calendar-dated task
+  Then the row actions work with the keyboard

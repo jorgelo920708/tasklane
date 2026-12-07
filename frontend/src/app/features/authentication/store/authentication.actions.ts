@@ -1,5 +1,5 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
-import { Account, Credentials } from '../models/authentication.models';
+import { Account, Credentials } from '../authentication.models';
 
 export const authenticationActions = createActionGroup({
   source: 'Authentication',

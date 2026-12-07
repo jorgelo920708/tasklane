@@ -54,7 +54,7 @@ Database operations use `async`/`await`, `CancellationToken`, parameterized SQL 
 
 ## Frontend
 
-Features are organized under `core/`, `shared/`, `layouts/` and `features/`. Core separates dependency names, interceptors, session services, models and utilities. Both authentication and tasks organize NgRx actions, effects, reducers, selectors and state into separate files. Feature services, guards, models and facades have named files; tests are colocated. Standalone components use OnPush and Reactive Forms. The task list coordinates filters and dialogs, while the task table owns row presentation and keyboard interaction. The session service and interceptor use named methods for refresh and retry.
+Features are organized under `core/`, `shared/`, `layouts/` and `features/`. Core separates dependency names, interceptors, session services, models and utilities. Both authentication and tasks organize NgRx actions, effects, reducers, selectors and state into separate files. Each feature has one facade, one HTTP service and one NgRx store, with models, guards and provider configuration at the feature root. Standalone components use OnPush, Reactive Forms and colocated tests. The task list renders its table directly and coordinates filters and dialogs; the shared task facade dispatches task operations, including completion and reopening. The session service and interceptor use named methods for refresh and retry.
 
 ```mermaid
 flowchart LR

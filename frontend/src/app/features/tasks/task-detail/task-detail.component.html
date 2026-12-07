@@ -1,4 +1,4 @@
-@if (taskListViewModel$ | async; as state) {
+@if (tasksViewModel$ | async; as state) {
   @if (state.loading) {
     <p role="status">Loading task…</p>
   }

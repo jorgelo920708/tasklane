@@ -1,4 +1,4 @@
-@if (taskListViewModel$ | async; as state) {
+@if (tasksViewModel$ | async; as state) {
   <section class="task-list" aria-labelledby="tasks-title">
     <div class="task-list__heading">
       <div>
@@ -95,15 +95,143 @@
           <button class="secondary" (click)="openModal('create')">Create a task</button>
         </div>
       } @else if (state.items.length > 0) {
-        <app-task-table
-          [items]="state.items"
-          [loading]="state.loading"
-          [saving]="state.saving"
-          (taskSelected)="openModal('detail', $event)"
-          (editRequested)="openModal('edit', $event)"
-          (deleteRequested)="openModal('delete', $event)"
-          (completionToggled)="changeStatus($event)"
-        />
+        <table class="task-list__table" [attr.aria-busy]="state.loading">
+          <caption class="visually-hidden">
+            Your tasks, status, due dates, and actions
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Task</th>
+              <th scope="col" class="task-list__status-cell">Status</th>
+              <th scope="col" class="task-list__due-cell">Due date</th>
+              <th scope="col" class="task-list__actions-cell">
+                <span class="visually-hidden">Actions</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (task of state.items; track task.id) {
+              <tr
+                class="task-list__item"
+                [class.task-list__item--completed]="task.status === 'completed'"
+                [attr.data-task-id]="task.id"
+              >
+                <td class="task-list__task-cell">
+                  <div class="task-list__task">
+                    <input
+                      class="check-control"
+                      type="checkbox"
+                      [checked]="task.status === 'completed'"
+                      [disabled]="state.saving"
+                      [attr.aria-label]="
+                        (task.status === 'completed' ? 'Reopen ' : 'Complete ') + task.title
+                      "
+                      (change)="toggleCompletion(task, $event)"
+                    />
+                    <div class="task-list__information">
+                      <button
+                        class="task-list__title"
+                        [disabled]="state.saving"
+                        (click)="openModal('detail', task)"
+                      >
+                        {{ task.title }}
+                      </button>
+                      @if (task.description) {
+                        <p class="task-list__description">{{ task.description }}</p>
+                      }
+                    </div>
+                  </div>
+                </td>
+                <td class="task-list__status-cell">
+                  <span
+                    class="status-pill"
+                    [class.status-pill--progress]="task.status === 'inProgress'"
+                    [class.status-pill--completed]="task.status === 'completed'"
+                    ><span aria-hidden="true"></span>{{ taskStatusLabels[task.status] }}</span
+                  >
+                </td>
+                <td class="task-list__due-cell">
+                  <div class="task-list__date" [class.task-list__date--overdue]="task.isOverdue">
+                    <time [attr.datetime]="task.dueDate">{{
+                      formatTaskDueDate(task.dueDate)
+                    }}</time>
+                    @if (task.isOverdue) {
+                      <span class="task-list__overdue">Overdue</span>
+                    }
+                  </div>
+                </td>
+                <td class="task-list__actions-cell">
+                  <details
+                    class="row-actions"
+                    [attr.inert]="state.saving ? '' : null"
+                    (toggle)="onActionsToggle($event)"
+                  >
+                    <summary
+                      class="row-actions__trigger"
+                      [attr.aria-label]="'More actions for ' + task.title"
+                      title="More actions"
+                    >
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <circle cx="5" cy="12" r="1.7" />
+                        <circle cx="12" cy="12" r="1.7" />
+                        <circle cx="19" cy="12" r="1.7" />
+                      </svg>
+                    </summary>
+                    <div
+                      class="row-actions__menu"
+                      role="group"
+                      [attr.aria-label]="'Actions for ' + task.title"
+                    >
+                      <button type="button" (click)="openModal('edit', task)">
+                        <svg
+                          width="17"
+                          height="17"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="m14 5 5 5M4 20l5-1 12-12a2 2 0 0 0-5-5L4 15v5Z"
+                            stroke="currentColor"
+                            stroke-width="1.6"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          /></svg
+                        >Edit</button
+                      ><button
+                        type="button"
+                        class="row-actions__delete"
+                        (click)="openModal('delete', task)"
+                      >
+                        <svg
+                          width="17"
+                          height="17"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"
+                            stroke="currentColor"
+                            stroke-width="1.6"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          /></svg
+                        >Delete
+                      </button>
+                    </div>
+                  </details>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
         <footer class="task-list__footer">
           <span>{{ state.items.length }} {{ state.items.length === 1 ? 'task' : 'tasks' }}</span
           ><span>Click a task for details</span>
@@ -112,7 +240,11 @@
     </div>
   </section>
   @if (modalMode) {
-    <app-dialog [title]="modalTitles[modalMode]" [busy]="state.saving" (dismissed)="closeModal()">
+    <app-dialog
+      [title]="modalTitles[modalMode]"
+      [busy]="state.saving"
+      (dismissed)="closeModal()"
+    >
       @if (modalMode === 'create' || modalMode === 'edit') {
         <app-task-form [task]="modalTask" (canceled)="closeModal()" />
       }

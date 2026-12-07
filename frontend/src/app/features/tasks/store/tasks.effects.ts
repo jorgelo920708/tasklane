@@ -16,7 +16,7 @@ import {
 } from 'rxjs';
 import { dependencyNames } from '../../../core/di/dependency-names';
 import { errorMessage } from '../../../core/utils/error-message';
-import { TasksService } from '../services/tasks.service';
+import { TasksService } from '../tasks.service';
 import { tasksActions } from './tasks.actions';
 @Injectable()
 export class TasksEffects {

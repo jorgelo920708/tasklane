@@ -9,8 +9,8 @@ import {
 } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { dependencyNames } from '../../../core/di/dependency-names';
-import { TaskDetailFacade } from './task-detail.facade';
-import { TaskItem, taskStatusLabels } from '../models/tasks.models';
+import { TasksFacade } from '../tasks.facade';
+import { TaskItem, taskStatusLabels } from '../tasks.models';
 @Component({
   selector: 'app-task-detail',
   imports: [AsyncPipe],
@@ -22,15 +22,15 @@ export class TaskDetailComponent implements OnChanges {
   @Input({ required: true }) taskId = '';
   @Output() readonly editRequested = new EventEmitter<TaskItem>();
   @Output() readonly canceled = new EventEmitter<void>();
-  readonly taskListViewModel$ = this.taskDetailFacade.taskListViewModel$;
+  readonly tasksViewModel$ = this.tasksFacade.tasksViewModel$;
   readonly taskStatusLabels = taskStatusLabels;
   constructor(
-    @Inject(dependencyNames.taskDetailFacade) private readonly taskDetailFacade: TaskDetailFacade,
+    @Inject(dependencyNames.tasksFacade) private readonly tasksFacade: TasksFacade,
   ) {}
   ngOnChanges() {
-    this.taskDetailFacade.detail(this.taskId);
+    this.tasksFacade.detail(this.taskId);
   }
   retry() {
-    this.taskDetailFacade.detail(this.taskId);
+    this.tasksFacade.detail(this.taskId);
   }
 }

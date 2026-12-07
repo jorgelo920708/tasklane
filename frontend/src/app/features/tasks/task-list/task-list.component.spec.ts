@@ -8,27 +8,19 @@ describe('TaskListComponent', () => {
   function setup(initial: Partial<TasksState> = {}) {
     const changes = new Subject<TasksState>();
     const state = { ...tasksInitialState, items: [exampleTask], ...initial };
-    const taskListViewModel$ = changes.pipe(startWith(state));
+    const tasksViewModel$ = changes.pipe(startWith(state));
     const facade = {
-      taskListViewModel$,
+      tasksViewModel$,
       load: jasmine.createSpy('load'),
       save: jasmine.createSpy('save'),
       delete: jasmine.createSpy('delete'),
       clearFeedback: jasmine.createSpy('clearFeedback'),
+      detail: jasmine.createSpy('detail'),
+      toggleCompletion: jasmine.createSpy('toggleCompletion'),
     };
-    const formFacade = {
-      taskListViewModel$,
-      save: jasmine.createSpy('form save'),
-      clearFeedback: jasmine.createSpy('clear form'),
-    };
-    const detailFacade = { taskListViewModel$, detail: jasmine.createSpy('detail') };
     TestBed.configureTestingModule({
       imports: [TaskListComponent],
-      providers: [
-        { provide: dependencyNames.taskListFacade, useValue: facade },
-        { provide: dependencyNames.taskFormFacade, useValue: formFacade },
-        { provide: dependencyNames.taskDetailFacade, useValue: detailFacade },
-      ],
+      providers: [{ provide: dependencyNames.tasksFacade, useValue: facade }],
     });
     const fixture = TestBed.createComponent(TaskListComponent);
     fixture.detectChanges();
@@ -37,21 +29,21 @@ describe('TaskListComponent', () => {
   it('renders tasks and applies filters without a page change', () => {
     const { fixture, facade } = setup();
     expect(fixture.nativeElement.textContent).toContain(exampleTask.title);
+    expect(fixture.nativeElement.querySelector('tbody tr').getAttribute('data-task-id')).toBe(
+      exampleTask.id,
+    );
     expect(facade.load).toHaveBeenCalled();
     fixture.componentInstance.filters.setValue({ search: 'Read', status: 'pending' });
     fixture.componentInstance.search();
     expect(facade.load).toHaveBeenCalledWith({ search: 'Read', status: 'pending' });
   });
-  it('completes and reopens tasks', () => {
+  it('delegates completion and reopening to the feature facade', () => {
     const { fixture, facade } = setup();
-    fixture.componentInstance.changeStatus(exampleTask);
-    expect(facade.save.calls.mostRecent().args[0].status).toBe('completed');
-    fixture.componentInstance.changeStatus({
-      ...exampleTask,
-      status: 'completed',
-      description: null,
-    });
-    expect(facade.save.calls.mostRecent().args[0].status).toBe('pending');
+    fixture.componentInstance.toggleCompletion(exampleTask, new Event('change'));
+    expect(facade.toggleCompletion).toHaveBeenCalledWith(exampleTask);
+    const completed = { ...exampleTask, status: 'completed' as const, description: null };
+    fixture.componentInstance.toggleCompletion(completed, new Event('change'));
+    expect(facade.toggleCompletion).toHaveBeenCalledWith(completed);
   });
   it('opens creation and closes only after a successful save', async () => {
     const { fixture, changes, state } = setup();
@@ -128,7 +120,7 @@ describe('TaskListComponent', () => {
     const { fixture, facade, changes, state } = setup();
     const checkbox: HTMLInputElement = fixture.nativeElement.querySelector('input[type=checkbox]');
     checkbox.click();
-    expect(facade.save).toHaveBeenCalled();
+    expect(facade.toggleCompletion).toHaveBeenCalledWith(exampleTask);
     expect(checkbox.checked).toBeFalse();
     changes.next({ ...state, error: 'Offline' });
     await fixture.whenStable();

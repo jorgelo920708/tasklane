@@ -3,9 +3,9 @@ import {
   ChangeDetectorRef,
   Component,
   DestroyRef,
+  ElementRef,
   Inject,
   OnInit,
-  ViewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AsyncPipe } from '@angular/common';
@@ -13,13 +13,13 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { distinctUntilChanged, filter, map } from 'rxjs';
 import { dependencyNames } from '../../../core/di/dependency-names';
 import { DialogComponent } from '../../../shared/dialog/dialog.component';
-import { TaskListFacade } from './task-list.facade';
+import { TasksFacade } from '../tasks.facade';
 import { TaskFormComponent } from '../task-form/task-form.component';
 import { TaskDetailComponent } from '../task-detail/task-detail.component';
-import { TaskItem } from '../models/tasks.models';
-import { TaskTableComponent } from '../task-table/task-table.component';
-
+import { formatTaskDueDate } from '../task-dates';
+import { TaskItem, taskStatusLabels } from '../tasks.models';
 type TaskDialogMode = 'create' | 'edit' | 'detail' | 'delete';
+
 @Component({
   selector: 'app-task-list',
   imports: [
@@ -28,15 +28,19 @@ type TaskDialogMode = 'create' | 'edit' | 'detail' | 'delete';
     DialogComponent,
     TaskFormComponent,
     TaskDetailComponent,
-    TaskTableComponent,
   ],
   templateUrl: './task-list.component.html',
   styleUrl: './task-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:click)': 'dismissOtherActionMenus($event)',
+    '(document:keydown.escape)': 'closeActionMenus(true)',
+  },
 })
 export class TaskListComponent implements OnInit {
-  readonly taskListViewModel$ = this.taskListFacade.taskListViewModel$;
-  @ViewChild(TaskTableComponent) private taskTable?: TaskTableComponent;
+  readonly tasksViewModel$ = this.tasksFacade.tasksViewModel$;
+  readonly taskStatusLabels = taskStatusLabels;
+  readonly formatTaskDueDate = formatTaskDueDate;
   readonly modalTitles: Record<TaskDialogMode, string> = {
     create: 'Create task',
     edit: 'Edit task',
@@ -51,14 +55,15 @@ export class TaskListComponent implements OnInit {
   modalTask: TaskItem | null = null;
 
   constructor(
-    @Inject(dependencyNames.taskListFacade) private readonly taskListFacade: TaskListFacade,
+    @Inject(dependencyNames.tasksFacade) private readonly tasksFacade: TasksFacade,
+    @Inject(ElementRef) private readonly elementRef: ElementRef<HTMLElement>,
     @Inject(DestroyRef) private readonly destroyRef: DestroyRef,
     @Inject(ChangeDetectorRef) private readonly changeDetectorRef: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
-    this.taskListFacade.load();
-    this.taskListViewModel$
+    this.tasksFacade.load();
+    this.tasksViewModel$
       .pipe(
         map((state) => state.success),
         distinctUntilChanged(),
@@ -76,13 +81,43 @@ export class TaskListComponent implements OnInit {
     this.search();
   }
 
+  toggleCompletion(task: TaskItem, event: Event) {
+    if (event.target instanceof HTMLInputElement)
+      event.target.checked = task.status === 'completed';
+    this.tasksFacade.toggleCompletion(task);
+  }
+
+  dismissOtherActionMenus(event: Event) {
+    const target = event.target;
+    for (const menu of this.elementRef.nativeElement.querySelectorAll<HTMLDetailsElement>(
+      'details[open]',
+    )) {
+      if (!(target instanceof Node) || !menu.contains(target)) menu.open = false;
+    }
+  }
+
+  onActionsToggle(event: Event) {
+    if (event.target instanceof HTMLDetailsElement && event.target.open)
+      this.dismissOtherActionMenus(event);
+  }
+
+  closeActionMenus(restoreFocus = false) {
+    for (const menu of this.elementRef.nativeElement.querySelectorAll<HTMLDetailsElement>(
+      'details[open]',
+    )) {
+      const restore = restoreFocus && menu.contains(menu.ownerDocument.activeElement);
+      menu.open = false;
+      if (restore) menu.querySelector<HTMLElement>('summary')?.focus();
+    }
+  }
+
   search() {
-    this.taskListFacade.load(this.filters.getRawValue());
+    this.tasksFacade.load(this.filters.getRawValue());
   }
 
   openModal(mode: TaskDialogMode, task: TaskItem | null = null) {
-    this.taskTable?.closeActionMenus(true);
-    this.taskListFacade.clearFeedback();
+    this.closeActionMenus(true);
+    this.tasksFacade.clearFeedback();
     this.modalTask = task;
     this.modalMode = mode;
   }
@@ -92,19 +127,7 @@ export class TaskListComponent implements OnInit {
     this.modalTask = null;
   }
 
-  changeStatus(task: TaskItem) {
-    this.taskListFacade.save(
-      {
-        title: task.title,
-        description: task.description ?? '',
-        dueDate: task.dueDate,
-        status: task.status === 'completed' ? 'pending' : 'completed',
-      },
-      task.id,
-    );
-  }
-
   confirmDelete() {
-    if (this.modalTask) this.taskListFacade.delete(this.modalTask.id);
+    if (this.modalTask) this.tasksFacade.delete(this.modalTask.id);
   }
 }

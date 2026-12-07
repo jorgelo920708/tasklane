@@ -1,4 +1,4 @@
-import { Account } from '../models/authentication.models';
+import { Account } from '../authentication.models';
 
 export interface AuthenticationState {
   account: Account | null;

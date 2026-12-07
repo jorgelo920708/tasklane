@@ -11,8 +11,8 @@ import {
 import { AsyncPipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { dependencyNames } from '../../../core/di/dependency-names';
-import { TaskFormFacade } from './task-form.facade';
-import { TaskItem, TaskStatus } from '../models/tasks.models';
+import { TasksFacade } from '../tasks.facade';
+import { TaskItem, TaskStatus } from '../tasks.models';
 @Component({
   selector: 'app-task-form',
   imports: [AsyncPipe, ReactiveFormsModule],
@@ -23,7 +23,7 @@ import { TaskItem, TaskStatus } from '../models/tasks.models';
 export class TaskFormComponent implements OnInit, OnChanges {
   @Input() task: TaskItem | null = null;
   @Output() readonly canceled = new EventEmitter<void>();
-  readonly taskListViewModel$ = this.taskFormFacade.taskListViewModel$;
+  readonly tasksViewModel$ = this.tasksFacade.tasksViewModel$;
   readonly form = new FormGroup({
     title: new FormControl('', {
       nonNullable: true,
@@ -40,10 +40,10 @@ export class TaskFormComponent implements OnInit, OnChanges {
     status: new FormControl<TaskStatus>('pending', { nonNullable: true }),
   });
   constructor(
-    @Inject(dependencyNames.taskFormFacade) private readonly taskFormFacade: TaskFormFacade,
+    @Inject(dependencyNames.tasksFacade) private readonly tasksFacade: TasksFacade,
   ) {}
   ngOnInit() {
-    this.taskFormFacade.clearFeedback();
+    this.tasksFacade.clearFeedback();
   }
   ngOnChanges() {
     this.form.reset(
@@ -59,6 +59,6 @@ export class TaskFormComponent implements OnInit, OnChanges {
   }
   submit() {
     this.form.markAllAsTouched();
-    if (this.form.valid) this.taskFormFacade.save(this.form.getRawValue(), this.task?.id);
+    if (this.form.valid) this.tasksFacade.save(this.form.getRawValue(), this.task?.id);
   }
 }

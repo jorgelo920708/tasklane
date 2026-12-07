@@ -1,4 +1,4 @@
-import { AuthenticationService } from './services/authentication.service';
+import { AuthenticationService } from './authentication.service';
 import { AuthenticationFacade } from './authentication.facade';
 import { dependencyNames } from '../../core/di/dependency-names';
 export const authenticationProviders = [

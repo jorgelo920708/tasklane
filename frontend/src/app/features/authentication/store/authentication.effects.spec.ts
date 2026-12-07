@@ -7,7 +7,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Subject, Observable, defer, of, throwError } from 'rxjs';
 import { dependencyNames } from '../../../core/di/dependency-names';
 import { SessionTokenService } from '../../../core/services/session-token.service';
-import { AuthenticationService } from '../services/authentication.service';
+import { AuthenticationService } from '../authentication.service';
 import { authenticationActions } from './authentication.actions';
 import { AuthenticationEffects } from './authentication.effects';
 

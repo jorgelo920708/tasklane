@@ -7,13 +7,13 @@ import { exampleTask, exampleInput } from '../tasks-fixtures.spec';
 describe('TaskFormComponent', () => {
   function setup(edit = false) {
     const facade = {
-      taskListViewModel$: of(tasksInitialState),
+      tasksViewModel$: of(tasksInitialState),
       save: jasmine.createSpy('save'),
       clearFeedback: jasmine.createSpy('clearFeedback'),
     };
     TestBed.configureTestingModule({
       imports: [TaskFormComponent],
-      providers: [{ provide: dependencyNames.taskFormFacade, useValue: facade }],
+      providers: [{ provide: dependencyNames.tasksFacade, useValue: facade }],
     });
     const fixture = TestBed.createComponent(TaskFormComponent);
     fixture.componentRef.setInput('task', edit ? { ...exampleTask, description: null } : null);

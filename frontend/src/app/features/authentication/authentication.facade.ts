@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { Credentials } from './models/authentication.models';
+import { Credentials } from './authentication.models';
 import { authenticationActions } from './store/authentication.actions';
 import { selectAccount, selectAuthentication } from './store/authentication.selectors';
 

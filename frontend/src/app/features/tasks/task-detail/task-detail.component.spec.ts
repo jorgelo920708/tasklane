@@ -7,12 +7,12 @@ import { exampleTask } from '../tasks-fixtures.spec';
 describe('TaskDetailComponent', () => {
   it('loads the modal details, retries, and emits edit/close events', () => {
     const facade = {
-      taskListViewModel$: of({ ...tasksInitialState, selected: exampleTask }),
+      tasksViewModel$: of({ ...tasksInitialState, selected: exampleTask }),
       detail: jasmine.createSpy('detail'),
     };
     TestBed.configureTestingModule({
       imports: [TaskDetailComponent],
-      providers: [{ provide: dependencyNames.taskDetailFacade, useValue: facade }],
+      providers: [{ provide: dependencyNames.tasksFacade, useValue: facade }],
     });
     const fixture = TestBed.createComponent(TaskDetailComponent);
     fixture.componentRef.setInput('taskId', exampleTask.id);

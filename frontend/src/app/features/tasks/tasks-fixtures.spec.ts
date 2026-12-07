@@ -1,4 +1,4 @@
-import { TaskItem } from './models/tasks.models';
+import { TaskItem } from './tasks.models';
 export const exampleTask: TaskItem = {
   id: 'task-1',
   userId: 'owner-1',

@@ -1,10 +1,10 @@
 import { Inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, tap } from 'rxjs';
-import { dependencyNames } from '../../../core/di/dependency-names';
-import { SessionLockService } from '../../../core/services/session-lock.service';
-import { SessionTokenService } from '../../../core/services/session-token.service';
-import { AuthenticationResponse, Credentials } from '../models/authentication.models';
+import { dependencyNames } from '../../core/di/dependency-names';
+import { SessionLockService } from '../../core/services/session-lock.service';
+import { SessionTokenService } from '../../core/services/session-token.service';
+import { AuthenticationResponse, Credentials } from './authentication.models';
 
 @Injectable()
 export class AuthenticationService {

@@ -1,5 +1,5 @@
 import { createActionGroup, props, emptyProps } from '@ngrx/store';
-import { TaskItem, TaskInput, TaskFilters } from '../models/tasks.models';
+import { TaskItem, TaskInput, TaskFilters } from '../tasks.models';
 export const tasksActions = createActionGroup({
   source: 'Tasks',
   events: {

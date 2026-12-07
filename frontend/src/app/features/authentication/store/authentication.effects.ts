@@ -5,7 +5,7 @@ import { catchError, exhaustMap, map, of, tap } from 'rxjs';
 import { dependencyNames } from '../../../core/di/dependency-names';
 import { errorMessage } from '../../../core/utils/error-message';
 import { SessionTokenService } from '../../../core/services/session-token.service';
-import { AuthenticationService } from '../services/authentication.service';
+import { AuthenticationService } from '../authentication.service';
 import { authenticationActions } from './authentication.actions';
 
 @Injectable()

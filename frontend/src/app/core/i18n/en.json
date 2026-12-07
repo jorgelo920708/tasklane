@@ -1,0 +1,130 @@
+{
+  "common": {
+    "appName": "TaskLane",
+    "cancel": "Cancel",
+    "close": "Close",
+    "delete": "Delete",
+    "edit": "Edit",
+    "tryAgain": "Try again",
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "title": "Title",
+    "description": "Description",
+    "descriptionOptional": "Description (optional)",
+    "dueDate": "Due date",
+    "status": "Status",
+    "actions": "Actions",
+    "overdue": "Overdue",
+    "logIn": "Log in",
+    "logOut": "Log out",
+    "register": "Register",
+    "createAccount": "Create an account",
+    "pleaseWait": "Please wait…",
+    "errors": {
+      "network": "Unable to reach TaskLane. Check your connection and try again.",
+      "requestFailed": "The request failed. Please try again."
+    }
+  },
+  "authentication": {
+    "brand": {
+      "eyebrow": "A LITTLE SPACE TO FOCUS",
+      "headlineFirstLine": "Make room for",
+      "headlineSecondLine": "your next move.",
+      "descriptionFirstLine": "A simple place for your tasks.",
+      "descriptionSecondLine": "A clearer path through your day.",
+      "footnote": "One task at a time.",
+      "workspace": "YOUR PERSONAL WORKSPACE",
+      "note": "A calmer way to keep things moving."
+    },
+    "login": {
+      "title": "Welcome back.",
+      "intro": "Log in and pick up where you left off.",
+      "switchPrompt": "New to TaskLane?",
+      "invalidForm": "Enter a valid email and password."
+    },
+    "registration": {
+      "title": "A fresh start.",
+      "intro": "Create an account and find your focus.",
+      "switchPrompt": "Already have an account?",
+      "passwordHint": "Use 12 to 128 characters.",
+      "invalidForm": "Enter a valid email and a name and a password of at least 12 characters."
+    },
+    "placeholders": {
+      "name": "Your name",
+      "email": "you@example.com",
+      "password": "Enter your password"
+    }
+  },
+  "tasks": {
+    "status": {
+      "pending": "Pending",
+      "inProgress": "In progress",
+      "completed": "Completed"
+    },
+    "createTask": "Create task",
+    "editTask": "Edit task",
+    "saveTask": "Save task",
+    "deleteTask": "Delete task?",
+    "detailTitle": "Task details",
+    "feedback": {
+      "saved": "Task saved.",
+      "deleted": "Task deleted."
+    },
+    "list": {
+      "eyebrow": "YOUR WORKSPACE",
+      "title": "My tasks",
+      "headingDot": ".",
+      "subtitle": "A clear view of what needs your attention.",
+      "searchTitle": "Search title",
+      "searchPlaceholder": "Search your tasks…",
+      "allStatuses": "All statuses",
+      "clearFilters": "Clear filters",
+      "updating": "Updating tasks…",
+      "loading": "Loading tasks…",
+      "emptyTitle": "No tasks found",
+      "emptyDescription": "Create your first task or adjust your filters.",
+      "emptyAction": "Create a task",
+      "tableCaption": "Your tasks, status, due dates, and actions",
+      "taskColumn": "Task",
+      "completeTask": "Complete {title}",
+      "reopenTask": "Reopen {title}",
+      "moreActions": "More actions",
+      "moreActionsForTask": "More actions for {title}",
+      "actionsForTask": "Actions for {title}",
+      "singleTaskCount": "{count} task",
+      "multipleTaskCount": "{count} tasks",
+      "footerHint": "Click a task for details"
+    },
+    "form": {
+      "editIntro": "Keep the details up to date.",
+      "createIntro": "Give your next step a name and a due date.",
+      "titlePlaceholder": "What needs to get done?",
+      "titleHint": "Required, up to 200 characters.",
+      "invalidTitle": "Enter a title of 1 to 200 characters.",
+      "descriptionPlaceholder": "Add a little context…",
+      "descriptionHint": "Up to 2,000 characters.",
+      "invalidDueDate": "Choose a due date.",
+      "saving": "Saving…"
+    },
+    "detail": {
+      "loading": "Loading task…",
+      "noDescription": "No description provided."
+    },
+    "deletion": {
+      "warningPrefix": "You're about to permanently delete",
+      "quotedTitle": "“{title}”.",
+      "warningSuffix": "This action cannot be undone.",
+      "deleting": "Deleting…",
+      "confirm": "Delete permanently"
+    }
+  },
+  "layout": {
+    "skipToContent": "Skip to content",
+    "workspace": "Personal workspace",
+    "loggingOut": "Logging out…"
+  },
+  "dialog": {
+    "closeLabel": "Close dialog"
+  }
+}

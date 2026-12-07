@@ -4,9 +4,11 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { dependencyNames } from '../../../core/di/dependency-names';
 import { AuthenticationFacade } from '../authentication.facade';
+import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
+
 @Component({
   selector: 'app-authentication-form',
-  imports: [AsyncPipe, ReactiveFormsModule, RouterLink],
+  imports: [AsyncPipe, ReactiveFormsModule, RouterLink, TranslatePipe],
   templateUrl: './authentication-form.component.html',
   styleUrl: './authentication-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

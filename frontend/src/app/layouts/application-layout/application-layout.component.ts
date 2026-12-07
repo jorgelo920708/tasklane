@@ -4,9 +4,11 @@ import { AsyncPipe } from '@angular/common';
 import { Router, RouterLink, RouterOutlet, NavigationEnd } from '@angular/router';
 import { dependencyNames } from '../../core/di/dependency-names';
 import { AuthenticationFacade } from '../../features/authentication/authentication.facade';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+
 @Component({
   selector: 'app-application-layout',
-  imports: [AsyncPipe, RouterLink, RouterOutlet],
+  imports: [AsyncPipe, RouterLink, RouterOutlet, TranslatePipe],
   templateUrl: './application-layout.component.html',
   styleUrl: './application-layout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

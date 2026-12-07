@@ -1,10 +1,10 @@
 @if (tasksViewModel$ | async; as state) {
   @if (state.loading) {
-    <p role="status">Loading task…</p>
+    <p role="status">{{ 'tasks.detail.loading' | translate }}</p>
   }
   @if (state.error) {
     <p class="error" role="alert">
-      {{ state.error }} <button class="secondary" (click)="retry()">Try again</button>
+      {{ state.error }} <button class="secondary" (click)="retry()">{{ 'common.tryAgain' | translate }}</button>
     </p>
   }
   @if (state.selected; as task) {
@@ -12,26 +12,26 @@
       <h3>{{ task.title }}</h3>
       <dl class="task-detail__metadata">
         <div>
-          <dt>Status</dt>
+          <dt>{{ 'common.status' | translate }}</dt>
           <dd>
-            <span class="badge">{{ taskStatusLabels[task.status] }}</span>
+            <span class="badge">{{ taskStatusKeys[task.status] | translate }}</span>
           </dd>
         </div>
         <div>
-          <dt>Due date</dt>
+          <dt>{{ 'common.dueDate' | translate }}</dt>
           <dd>
             <time [attr.datetime]="task.dueDate">{{ task.dueDate | calendarDate }}</time>
             @if (task.isOverdue) {
-              <span class="error">Overdue</span>
+              <span class="error">{{ 'common.overdue' | translate }}</span>
             }
           </dd>
         </div>
       </dl>
-      <h4>Description</h4>
-      <p class="task-detail__description">{{ task.description || 'No description provided.' }}</p>
+      <h4>{{ 'common.description' | translate }}</h4>
+      <p class="task-detail__description">{{ task.description || ('tasks.detail.noDescription' | translate) }}</p>
       <div class="actions actions--end">
-        <button class="secondary" (click)="canceled.emit()">Close</button
-        ><button (click)="editRequested.emit(task)">Edit task</button>
+        <button class="secondary" (click)="canceled.emit()">{{ 'common.close' | translate }}</button
+        ><button (click)="editRequested.emit(task)">{{ 'tasks.editTask' | translate }}</button>
       </div>
     </article>
   }

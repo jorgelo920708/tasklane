@@ -9,9 +9,13 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
+import { UpperCasePipe } from '@angular/common';
+import { TranslatePipe } from '../pipes/translate.pipe';
+
 @Component({
   selector: 'app-dialog',
   standalone: true,
+  imports: [TranslatePipe, UpperCasePipe],
   templateUrl: './dialog.component.html',
   styleUrl: './dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

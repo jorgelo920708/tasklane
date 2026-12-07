@@ -1,4 +1,4 @@
-<a class="skip-link" href="#main-content">Skip to content</a>
+<a class="skip-link" href="#main-content">{{ 'layout.skipToContent' | translate }}</a>
 @if ((authenticationPage$ | async) === false) {
   <header class="application-layout__header">
     <a routerLink="/tasks" class="application-layout__brand"
@@ -8,9 +8,9 @@
         alt=""
         width="36"
         height="36"
-      /><span>TaskLane</span></a
+      /><span>{{ 'common.appName' | translate }}</span></a
     ><span class="application-layout__divider"></span
-    ><span class="application-layout__workspace">Personal workspace</span>
+    ><span class="application-layout__workspace">{{ 'layout.workspace' | translate }}</span>
     @if (authenticationViewModel$ | async; as state) {
       @if (state.account; as account) {
         <div class="application-layout__account">
@@ -22,7 +22,7 @@
             [disabled]="state.loading"
             (click)="logout()"
           >
-            {{ state.loading ? 'Logging out…' : 'Log out' }}
+            {{ (state.loading ? 'layout.loggingOut' : 'common.logOut') | translate }}
           </button>
         </div>
       }

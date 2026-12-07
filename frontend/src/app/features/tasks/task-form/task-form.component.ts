@@ -13,9 +13,11 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { dependencyNames } from '../../../core/di/dependency-names';
 import { TasksFacade } from '../tasks.facade';
 import { TaskItem, TaskStatus } from '../tasks.models';
+import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
+
 @Component({
   selector: 'app-task-form',
-  imports: [AsyncPipe, ReactiveFormsModule],
+  imports: [AsyncPipe, ReactiveFormsModule, TranslatePipe],
   templateUrl: './task-form.component.html',
   styleUrl: './task-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

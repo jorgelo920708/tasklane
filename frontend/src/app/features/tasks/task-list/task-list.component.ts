@@ -17,14 +17,17 @@ import { TasksFacade } from '../tasks.facade';
 import { TaskFormComponent } from '../task-form/task-form.component';
 import { TaskDetailComponent } from '../task-detail/task-detail.component';
 import { CalendarDatePipe } from '../../../shared/pipes/calendar-date.pipe';
-import { TaskItem, taskStatusLabels } from '../tasks.models';
+import { TaskItem, taskStatusKeys } from '../tasks.models';
 type TaskDialogMode = 'create' | 'edit' | 'detail' | 'delete';
+
+import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-task-list',
   imports: [
     AsyncPipe,
     CalendarDatePipe,
+    TranslatePipe,
     ReactiveFormsModule,
     DialogComponent,
     TaskFormComponent,
@@ -40,12 +43,12 @@ type TaskDialogMode = 'create' | 'edit' | 'detail' | 'delete';
 })
 export class TaskListComponent implements OnInit {
   readonly tasksViewModel$ = this.tasksFacade.tasksViewModel$;
-  readonly taskStatusLabels = taskStatusLabels;
-  readonly modalTitles: Record<TaskDialogMode, string> = {
-    create: 'Create task',
-    edit: 'Edit task',
-    detail: 'Task details',
-    delete: 'Delete task?',
+  readonly taskStatusKeys = taskStatusKeys;
+  readonly modalTitleKeys: Record<TaskDialogMode, string> = {
+    create: 'tasks.createTask',
+    edit: 'tasks.editTask',
+    detail: 'tasks.detailTitle',
+    delete: 'tasks.deleteTask',
   };
   readonly filters = new FormGroup({
     search: new FormControl('', { nonNullable: true }),

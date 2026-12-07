@@ -2,6 +2,8 @@ import { createReducer, on } from '@ngrx/store';
 import { authenticationActions } from '../../authentication/store/authentication.actions';
 import { tasksActions } from './tasks.actions';
 import { tasksInitialState } from './tasks.state';
+import { translate } from '../../../core/i18n/translate';
+
 export const tasksReducer = createReducer(
   tasksInitialState,
   on(tasksActions.listRequested, (state, { filters }) => ({
@@ -36,14 +38,14 @@ export const tasksReducer = createReducer(
       ? state.items.map((item) => (item.id === task.id ? task : item))
       : [...state.items, task],
     saving: false,
-    success: 'Task saved.',
+    success: translate('tasks.feedback.saved'),
   })),
   on(tasksActions.deleted, (state, { id }) => ({
     ...state,
     items: state.items.filter((item) => item.id !== id),
     selected: state.selected?.id === id ? null : state.selected,
     saving: false,
-    success: 'Task deleted.',
+    success: translate('tasks.feedback.deleted'),
   })),
   on(tasksActions.failed, (state, { error }) => ({
     ...state,

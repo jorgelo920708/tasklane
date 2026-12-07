@@ -21,8 +21,8 @@ export interface TaskFilters {
   search: string;
   status: string;
 }
-export const taskStatusLabels: Record<TaskStatus, string> = {
-  pending: 'Pending',
-  inProgress: 'In progress',
-  completed: 'Completed',
+export const taskStatusKeys: Record<TaskStatus, string> = {
+  pending: 'tasks.status.pending',
+  inProgress: 'tasks.status.inProgress',
+  completed: 'tasks.status.completed',
 };

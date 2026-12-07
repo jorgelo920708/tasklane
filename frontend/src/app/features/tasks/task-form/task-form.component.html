@@ -1,38 +1,38 @@
 @if (tasksViewModel$ | async; as state) {
   <p class="task-form__intro">
-    {{ task ? 'Keep the details up to date.' : 'Give your next step a name and a due date.' }}
+    {{ (task ? 'tasks.form.editIntro' : 'tasks.form.createIntro') | translate }}
   </p>
   @if (state.error) {
     <p class="error" role="alert">{{ state.error }}</p>
   }
   <form class="task-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-    <label for="title">Title</label
+    <label for="title">{{ 'common.title' | translate }}</label
     ><input
       id="title"
       required
       formControlName="title"
       maxlength="200"
-      placeholder="What needs to get done?"
+      [placeholder]="'tasks.form.titlePlaceholder' | translate"
       aria-describedby="title-help"
       [attr.aria-invalid]="form.controls.title.touched && form.controls.title.invalid"
     />
-    <p id="title-help" class="hint">Required, up to 200 characters.</p>
+    <p id="title-help" class="hint">{{ 'tasks.form.titleHint' | translate }}</p>
     @if (form.controls.title.touched && form.controls.title.invalid) {
-      <p class="error" role="alert">Enter a title of 1 to 200 characters.</p>
+      <p class="error" role="alert">{{ 'tasks.form.invalidTitle' | translate }}</p>
     }
-    <label for="description">Description (optional)</label
+    <label for="description">{{ 'common.descriptionOptional' | translate }}</label
     ><textarea
       id="description"
       formControlName="description"
       maxlength="2000"
       rows="4"
-      placeholder="Add a little context…"
+      [placeholder]="'tasks.form.descriptionPlaceholder' | translate"
       aria-describedby="description-help"
     ></textarea>
-    <p id="description-help" class="hint">Up to 2,000 characters.</p>
+    <p id="description-help" class="hint">{{ 'tasks.form.descriptionHint' | translate }}</p>
     <div class="task-form__row">
       <div>
-        <label for="due-date">Due date</label
+        <label for="due-date">{{ 'common.dueDate' | translate }}</label
         ><input
           id="due-date"
           required
@@ -43,23 +43,23 @@
       </div>
       @if (task) {
         <div>
-          <label for="task-status">Status</label
+          <label for="task-status">{{ 'common.status' | translate }}</label
           ><select id="task-status" formControlName="status">
-            <option value="pending">Pending</option>
-            <option value="inProgress">In progress</option>
-            <option value="completed">Completed</option>
+            <option value="pending">{{ 'tasks.status.pending' | translate }}</option>
+            <option value="inProgress">{{ 'tasks.status.inProgress' | translate }}</option>
+            <option value="completed">{{ 'tasks.status.completed' | translate }}</option>
           </select>
         </div>
       }
     </div>
     @if (form.controls.dueDate.touched && form.controls.dueDate.invalid) {
-      <p class="error" role="alert">Choose a due date.</p>
+      <p class="error" role="alert">{{ 'tasks.form.invalidDueDate' | translate }}</p>
     }
     <div class="actions actions--end task-form__actions">
       <button type="button" class="secondary" [disabled]="state.saving" (click)="canceled.emit()">
-        Cancel</button
+        {{ 'common.cancel' | translate }}</button
       ><button type="submit" [disabled]="state.saving">
-        {{ state.saving ? 'Saving…' : 'Save task' }}
+        {{ (state.saving ? 'tasks.form.saving' : 'tasks.saveTask') | translate }}
       </button>
     </div>
   </form>

@@ -24,9 +24,7 @@ export class TaskDetailComponent implements OnChanges {
   @Output() readonly canceled = new EventEmitter<void>();
   readonly tasksViewModel$ = this.tasksFacade.tasksViewModel$;
   readonly taskStatusLabels = taskStatusLabels;
-  constructor(
-    @Inject(dependencyNames.tasksFacade) private readonly tasksFacade: TasksFacade,
-  ) {}
+  constructor(@Inject(dependencyNames.tasksFacade) private readonly tasksFacade: TasksFacade) {}
   ngOnChanges() {
     this.tasksFacade.detail(this.taskId);
   }

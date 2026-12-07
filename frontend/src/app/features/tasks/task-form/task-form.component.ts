@@ -39,9 +39,7 @@ export class TaskFormComponent implements OnInit, OnChanges {
     }),
     status: new FormControl<TaskStatus>('pending', { nonNullable: true }),
   });
-  constructor(
-    @Inject(dependencyNames.tasksFacade) private readonly tasksFacade: TasksFacade,
-  ) {}
+  constructor(@Inject(dependencyNames.tasksFacade) private readonly tasksFacade: TasksFacade) {}
   ngOnInit() {
     this.tasksFacade.clearFeedback();
   }

@@ -1,3 +1,5 @@
+Editorial note: Personal local filesystem paths have been redacted. The technical content and recorded results are unchanged.
+
 Task-table follow-up — actual local verification logs
 
 Frontend validation before the final decorative CSS budget adjustment
@@ -28,7 +30,7 @@ All matched files use Prettier code style!
 > frontend@0.0.0 test:coverage
 > node scripts/test-unit.cjs --coverage
 
-Using Karma configuration file: /Users/jorge/git/tasklane/frontend/karma.conf.cjs
+Using Karma configuration file: <repository-root>/frontend/karma.conf.cjs
 ❯ Building...
 ✔ Building...
 Initial chunk files                                                                        | Names                                                                                   |  Raw size
@@ -202,7 +204,7 @@ Application bundle generation complete. [1.551 seconds] - 2026-12-07T06:42:06.87
 ▲ [WARNING] src/app/features/tasks/task-list/task-list.component.scss exceeded maximum budget. Budget 4.00 kB was not met by 24 bytes with a total of 4.02 kB.
 
 
-Output location: /Users/jorge/git/tasklane/frontend/dist/frontend
+Output location: <repository-root>/frontend/dist/frontend
 
 Final styles check
 ==================
@@ -235,7 +237,7 @@ chunk-D44VIC4H.js   | authentication-routes         | 168 bytes |               
 
 Application bundle generation complete. [1.659 seconds] - 2026-12-07T06:44:18.508Z
 
-Output location: /Users/jorge/git/tasklane/frontend/dist/frontend
+Output location: <repository-root>/frontend/dist/frontend
 
 Final formatting check after the E2E selector correction
 ========================================================

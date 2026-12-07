@@ -1,3 +1,5 @@
+Editorial note: Personal local filesystem paths have been redacted. The technical content and recorded results are unchanged.
+
 
 > frontend@0.0.0 test:e2e
 > TS_NODE_PROJECT=e2e/tsconfig.json cucumber-js --config cucumber.cjs
@@ -11,7 +13,7 @@ Failures:
    ✔ Given I have registered an independent account # e2e/steps/tasklane.steps.ts:5
    ✖ When I create a calendar-dated task # e2e/steps/tasklane.steps.ts:9
        Error: function timed out, ensure the promise resolves within 30000 milliseconds
-           at Timeout.<anonymous> (/Users/jorge/git/tasklane/frontend/node_modules/@cucumber/cucumber/src/time.ts:52:14)
+           at Timeout.<anonymous> (<repository-root>/frontend/node_modules/@cucumber/cucumber/src/time.ts:52:14)
            at listOnTimeout (node:internal/timers:605:17)
            at processTimers (node:internal/timers:541:7)
    - Then I can view and edit the task # e2e/steps/tasklane.steps.ts:14
@@ -28,7 +30,7 @@ Failures:
    ✔ Given I have registered an independent account # e2e/steps/tasklane.steps.ts:5
    ✖ When I create a calendar-dated task # e2e/steps/tasklane.steps.ts:9
        Error: function timed out, ensure the promise resolves within 30000 milliseconds
-           at Timeout.<anonymous> (/Users/jorge/git/tasklane/frontend/node_modules/@cucumber/cucumber/src/time.ts:52:14)
+           at Timeout.<anonymous> (<repository-root>/frontend/node_modules/@cucumber/cucumber/src/time.ts:52:14)
            at listOnTimeout (node:internal/timers:605:17)
            at processTimers (node:internal/timers:541:7)
    - Then another user cannot read or mutate it # e2e/steps/tasklane.steps.ts:80
@@ -41,7 +43,7 @@ Failures:
    ✔ When I use a narrow screen # e2e/steps/tasklane.steps.ts:115
    ✖ And I create a calendar-dated task # e2e/steps/tasklane.steps.ts:9
        Error: function timed out, ensure the promise resolves within 30000 milliseconds
-           at Timeout.<anonymous> (/Users/jorge/git/tasklane/frontend/node_modules/@cucumber/cucumber/src/time.ts:52:14)
+           at Timeout.<anonymous> (<repository-root>/frontend/node_modules/@cucumber/cucumber/src/time.ts:52:14)
            at listOnTimeout (node:internal/timers:605:17)
            at processTimers (node:internal/timers:541:7)
    - Then the page fits without horizontal scrolling # e2e/steps/tasklane.steps.ts:118
@@ -53,7 +55,7 @@ Failures:
    ✔ Given I have registered an independent account # e2e/steps/tasklane.steps.ts:5
    ✖ When I create a calendar-dated task # e2e/steps/tasklane.steps.ts:9
        Error: function timed out, ensure the promise resolves within 30000 milliseconds
-           at Timeout.<anonymous> (/Users/jorge/git/tasklane/frontend/node_modules/@cucumber/cucumber/src/time.ts:52:14)
+           at Timeout.<anonymous> (<repository-root>/frontend/node_modules/@cucumber/cucumber/src/time.ts:52:14)
            at listOnTimeout (node:internal/timers:605:17)
            at processTimers (node:internal/timers:541:7)
    - Then search and status filters show the matching tasks # e2e/steps/tasklane.steps.ts:125
@@ -74,7 +76,7 @@ Failures:
            -false
            +true
 
-           at TaskLaneWorld.<anonymous> (/Users/jorge/git/tasklane/frontend/e2e/steps/tasklane.steps.ts:146:10)
+           at TaskLaneWorld.<anonymous> (<repository-root>/frontend/e2e/steps/tasklane.steps.ts:146:10)
    ✔ After # e2e/support/world.ts:33
        Attachment (image/png)
 

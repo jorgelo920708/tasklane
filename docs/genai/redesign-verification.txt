@@ -1,3 +1,5 @@
+Editorial note: Personal local filesystem paths have been redacted. The technical content and recorded results are unchanged.
+
 === work/redesign-validate.log ===
 
 > frontend@0.0.0 validate
@@ -26,7 +28,7 @@ All matched files use Prettier code style!
 > frontend@0.0.0 test:coverage
 > node scripts/test-unit.cjs --coverage
 
-Using Karma configuration file: /Users/jorge/git/tasklane/frontend/karma.conf.cjs
+Using Karma configuration file: <repository-root>/frontend/karma.conf.cjs
 ❯ Building...
 ✔ Building...
 Initial chunk files                                                                        | Names                                                                                   |  Raw size
@@ -189,7 +191,7 @@ chunk-R247BTFM.js   | authentication-routes         | 168 bytes |               
 
 Application bundle generation complete. [1.537 seconds] - 2026-12-07T05:28:12.279Z
 
-Output location: /Users/jorge/git/tasklane/frontend/dist/frontend
+Output location: <repository-root>/frontend/dist/frontend
 
 
 

@@ -1,13 +1,15 @@
+Editorial note: Personal local filesystem paths have been redacted. The technical content and recorded results are unchanged.
+
 === work/final-backend.log ===
-  TaskLane.Domain -> /Users/jorge/git/tasklane/backend/TaskLane.Domain/bin/Release/net10.0/TaskLane.Domain.dll
-  TaskLane.Application -> /Users/jorge/git/tasklane/backend/TaskLane.Application/bin/Release/net10.0/TaskLane.Application.dll
-  TaskLane.Infrastructure -> /Users/jorge/git/tasklane/backend/TaskLane.Infrastructure/bin/Release/net10.0/TaskLane.Infrastructure.dll
-  TaskLane.Domain.Tests -> /Users/jorge/git/tasklane/backend/TaskLane.Domain.Tests/bin/Release/net10.0/TaskLane.Domain.Tests.dll
-Test run for /Users/jorge/git/tasklane/backend/TaskLane.Domain.Tests/bin/Release/net10.0/TaskLane.Domain.Tests.dll (.NETCoreApp,Version=v10.0)
+  TaskLane.Domain -> <repository-root>/backend/TaskLane.Domain/bin/Release/net10.0/TaskLane.Domain.dll
+  TaskLane.Application -> <repository-root>/backend/TaskLane.Application/bin/Release/net10.0/TaskLane.Application.dll
+  TaskLane.Infrastructure -> <repository-root>/backend/TaskLane.Infrastructure/bin/Release/net10.0/TaskLane.Infrastructure.dll
+  TaskLane.Domain.Tests -> <repository-root>/backend/TaskLane.Domain.Tests/bin/Release/net10.0/TaskLane.Domain.Tests.dll
+Test run for <repository-root>/backend/TaskLane.Domain.Tests/bin/Release/net10.0/TaskLane.Domain.Tests.dll (.NETCoreApp,Version=v10.0)
 A total of 1 test files matched the specified pattern.
-  TaskLane.Api -> /Users/jorge/git/tasklane/backend/TaskLane.Api/bin/Release/net10.0/TaskLane.Api.dll
-  TaskLane.IntegrationTests -> /Users/jorge/git/tasklane/backend/TaskLane.IntegrationTests/bin/Release/net10.0/TaskLane.IntegrationTests.dll
-Test run for /Users/jorge/git/tasklane/backend/TaskLane.IntegrationTests/bin/Release/net10.0/TaskLane.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+  TaskLane.Api -> <repository-root>/backend/TaskLane.Api/bin/Release/net10.0/TaskLane.Api.dll
+  TaskLane.IntegrationTests -> <repository-root>/backend/TaskLane.IntegrationTests/bin/Release/net10.0/TaskLane.IntegrationTests.dll
+Test run for <repository-root>/backend/TaskLane.IntegrationTests/bin/Release/net10.0/TaskLane.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
 A total of 1 test files matched the specified pattern.
 
 Passed!  - Failed:     0, Passed:    15, Skipped:     0, Total:    15, Duration: 30 ms - TaskLane.Domain.Tests.dll (net10.0)
@@ -46,7 +48,7 @@ All matched files use Prettier code style!
 > frontend@0.0.0 test:coverage
 > node scripts/test-unit.cjs --coverage
 
-Using Karma configuration file: /Users/jorge/git/tasklane/frontend/karma.conf.cjs
+Using Karma configuration file: <repository-root>/frontend/karma.conf.cjs
 ❯ Building...
 ✔ Building...
 Initial chunk files                                                                        | Names                                                                                   |  Raw size
@@ -196,7 +198,7 @@ chunk-72CB2QDI.js   | -                             |  89 bytes |               
 
 Application bundle generation complete. [1.560 seconds] - 2026-12-07T02:07:08.812Z
 
-Output location: /Users/jorge/git/tasklane/frontend/dist/frontend
+Output location: <repository-root>/frontend/dist/frontend
 
 
 

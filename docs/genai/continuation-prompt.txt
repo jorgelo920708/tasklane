@@ -1,9 +1,11 @@
+Editorial note: Personal local filesystem paths have been redacted. The technical content and recorded results are unchanged.
+
 Continue implementing TaskLane from the existing checkpoint.
 
 The previous response describes an unfinished application. Resume the
 work in:
 
-/Users/jorge/git/tasklane
+<repository-root>
 
 Do not create another project, regenerate the scaffolds, reset the
 repository, or discard existing changes.
@@ -266,7 +268,7 @@ resolve all development-dependency findings.
 
 Update the exact root file:
 
-/Users/jorge/git/tasklane/genAI.md
+<repository-root>/genAI.md
 
 Record:
 

@@ -1,102 +1,145 @@
-# GenAI development record — TaskLane
+# Generative AI — TaskLane
 
-## Objective and authentic prompts
-Use GenAI to develop a task-management API with title, description, status, due_date and an associated user, and critically review its correctness, security and integration. TaskLane itself does not invoke an AI model and needs no provider subscription or API key.
+## 1. Objective
 
-The tool used was Codex. The initial turn's exact model identifier was unavailable. The continuation environment identifies its model as **gpt-6.1-sol**. We do not infer a more specific initial model.
+Use generative AI to develop a RESTful task-management API with a title, description, status, due date and associated user. The exercise is intended to demonstrate effective prompting, critical evaluation of generated code and verification against functional and security requirements.
 
-The actual API-generation prompt is the user's [complete original request](docs/genai/original-prompt.txt), beginning “Build and fully implement TaskLane, a full-stack application for the ‘Ballast Lane — .NET Technical Interview Exercise — V5’.” It explicitly specifies the API contract fields and PostgreSQL/Npgsql, registration/login, owner authorization and validation. This was a development prompt, not a runtime API prompt. The actual [continuation prompt](docs/genai/continuation-prompt.txt) asked to resume the existing checkpoint, preserve the rejected weather-sample deletion, complete the application, and verify it end to end. These files preserve the real supplied text rather than reconstructed prompts.
+TaskLane uses ASP.NET Core, PostgreSQL with Npgsql/ADO.NET, and an Angular frontend. Codex was used as a development tool; the application itself has no runtime AI dependency. The exact model used in the initial session was not recorded.
 
-## Initial generated output and TDD evidence
-The [checkpoint record](docs/genai/checkpoint-record.md) was created before implementation. It records the initial red/green runs: TaskRules tests first failed to compile because TaskRules did not exist, then seven tests passed; initial TaskService tests also failed before implementation, followed by nine passing tests. The retained [TaskRules source](backend/TaskLane.Domain/TaskRules.cs) is a representative sample of that initial generated implementation, subsequently formatted. There is no untouched initial-output snapshot or initial commit; we do not claim one exists.
+## 2. Prompt strategy
 
-Initial code example retained in the domain implementation:
+The implementation was guided by a detailed prompt defining the product requirements, architectural boundaries, prohibited libraries, authentication, persistence, testing conventions and acceptance criteria. It specified observable behavior rather than leaving implementation and security decisions entirely to the model.
 
-```csharp
-public static bool IsOverdue(DateOnly dueDate, string status, DateOnly today) => dueDate < today && status != "completed";
+### Representative excerpts from the actual initial prompt
+
+**Ownership and authorization**
+
+```text
+- Every task belongs to its authenticated owner.
+- Determine ownership from the authenticated server-side identity.
+- Do not trust a client-supplied userId as the authority for ownership.
+- Enforce ownership in every task read and mutation.
+- Changing a task identifier must not grant access to another user's task.
 ```
 
-The continuation inspected source/dependencies/tests before adding to them. No Git metadata or project ARCHITECTURE.md existed at that checkpoint; Git was initialized without resetting existing files. The continuation implemented larger portions before adding their regression/integration tests. The whole project is not claimed to have been developed through an uninterrupted test-first process.
+**Persistence**
 
-## Rejected action
-Automatic approval review rejected the earlier command containing `rm -f` that attempted to remove generated weather files. Its stated reason was “rm -f style commands are not permitted. Use a safer approach”. The user then explicitly required keeping the samples and not retrying deletion using another command/tool. The files remain in place. No deletion workaround was attempted. Later formatting normalized line endings while preserving the files and their behavior. This limited rejection did not block authentication, persistence, task functionality or testing.
+```text
+Use PostgreSQL with Npgsql and ADO.NET.
 
-## Implementation and critical review
+Implement:
 
-- **Architecture:** retained Angular 21/NgRx 21 and .NET 10 dependencies, completing the clean monolith rather than regenerating scaffolds. TaskItem moved to Domain. Application exposes explicit use cases and repository/password interfaces; infrastructure provides Npgsql and PasswordHasher. No EF, Dapper or mediator was introduced.
-- **Persistence:** parameterized SQL with explicit mapping and owner predicates; versioned embedded migration, schema_migrations record, transaction/advisory lock and idempotent demo seed. Seeded tasks are inserted only when a demo user is newly created, preserving evaluator edits and deletions on later startups.
-- **Authentication/authorization:** established ASP.NET Core cookie authentication and Identity PasswordHasher. The protected server identity supplies ownership; changing task IDs or submitting userId cannot grant access. Tests exercise foreign-owner read/update/delete failures, unauthenticated rejection, duplicate normalized email, wrong password, logout and profile behavior. Password hashes do not appear in API responses.
-- **Validation/dates:** trim required titles, enforce title/description limits and the three statuses; creation defaults to pending. Calendar dates map from PostgreSQL date through DateOnly and due_date JSON to string dueDate without JavaScript Date conversion. UTC calendar date defines overdue; due today/completed cases are unit-tested. Leap-day preservation, missing/invalid dates and past-date behavior are tested in the API and browser flow.
-- **Frontend:** external component templates/SCSS and colocated specs, OnPush, reactive forms, facades, NgRx and injected schedulers. Debounce/switchMap handles searches; exhaustMap prevents repeated mutation clicks. Inner catchError preserves effects after failures. In-flight task requests cancel on logout, and mutations refresh the current list filters.
-- **API interpretation:** accounts/tasks are two API areas in one executable. The exercise's “second API” wording remains ambiguous; no claim of Ballast Lane confirmation is made.
+- Parameterized SQL.
+- Explicit result mapping.
+- Versioned SQL migration scripts.
+- A record of applied migrations.
+- Transactions when required.
+- Database integrity constraints.
+- Unique email addresses with a documented normalization policy.
+- A relationship between users and their tasks.
+- Concrete repositories for meaningful data-access boundaries.
+```
 
-## Actual problems and corrections
+The original prompt also specified Clean Architecture, separate accounts/tasks API areas, the `due_date` contract, server-side validation, Jasmine, RxJS TestScheduler, real PostgreSQL integration tests and Cucumber E2E scenarios.
 
-1. The first Angular application build failed on constructor-dependent field initialization and an unknown reducer-state type. Explicit constructor injection was preserved, TypeScript useDefineForClassFields was set false, and the reducer wrapper received explicit state/action types. Subsequent builds passed.
-2. The first Testcontainers 4.8.1 restore failed because its SSH.NET dependency had high-severity advisories. Testcontainers was updated within major 4 to 4.17.0. Compilation then found an obsolete PostgreSqlBuilder constructor; using the supported image constructor fixed it. The real database tests passed afterwards.
-3. The initial custom Karma configuration omitted the Jasmine framework registration, causing “describe is not defined”. Explicit Jasmine framework/plugins were configured. A delete-confirmation component test also failed because it changed an OnPush field outside its event flow; it was corrected to click the actual Delete and Cancel controls and await Angular stability. The UI behavior is additionally tested by Cucumber.
-4. ESLint, Stylelint and formatting checks found an unused test import, compact SCSS formatting and an empty root stylesheet. Imports and styles were corrected. ESLint 9's unsupported-version warning led to ESLint 10 with a compatible RxJS plugin and explicit @eslint/js dependency; peer requirements were checked.
-5. Integrated-browser visual inspection found partially unstyled controls despite passing functional tests. Angular's critical CSS optimization had emitted a stylesheet with media=print and an inline onload handler blocked by CSP. Critical CSS inlining was disabled, preserving the CSP. Reload confirmed that full styling applied.
-6. Final lifetime review changed NpgsqlDataSource registration to a singleton factory, so the service provider owns and disposes the connection pool.
-7. A later format verification found CRLF/encoding inconsistencies in generated C# sample files after EditorConfig was introduced. dotnet format normalized them; the weather sample was preserved.
-8. npm audit originally reported 15 moderate and one high finding. Added development tooling changed the full graph to 18 moderate and one high. Compatible `npm audit fix` did not eliminate them. No `--force` or unverified transitive major override was used. [Audit review](docs/dependency-audit.md), [raw audit](docs/dependency-audit.json), and [dependency paths](docs/dependency-paths.txt) identify affected packages, ranges and proposed incompatible changes. Production-only audit is clean; that does not resolve development-tooling risks.
+A subsequent prompt directed the tool to complete the missing implementation, verify database initialization, exercise actual user flows and report failures rather than treating a successful scaffold build as a completed application.
 
-## Executed verification
+Source prompts: [Initial implementation prompt](docs/genai/original-prompt.txt) · [Continuation prompt](docs/genai/continuation-prompt.txt). The excerpts above are verbatim; the continuation copy redacts personal filesystem paths.
 
-Commands were run locally in the actual repository. The task-local .NET SDK was used because the system SDK was .NET 9. Colima was started and Docker Compose installed to enable integrated execution. Tests used Playwright's owned Chromium, not Jorge's personal Chrome or an Android emulator.
+## 3. Representative generated code
 
-- `dotnet restore TaskLane.sln --locked-mode`: passed.
-- `dotnet build TaskLane.sln --no-restore --configuration Release`: passed, zero warnings/errors, analyzers enabled.
-- `dotnet format TaskLane.sln --no-restore --verify-no-changes`: passed after line-ending normalization.
-- `dotnet test TaskLane.sln --no-restore --configuration Release`: 15 unit tests and four real PostgreSQL/API integration tests passed.
-- `npm ci`: completed using the committed lockfile.
-- `npm run lint`, `lint:styles`, `format:check`, `typecheck`, `test:coverage`, `build` and combined `validate`: executed. Final results are recorded in [verification evidence](docs/genai/verification.txt).
-- `docker compose up --build`: completed from new named database/key volumes; PostgreSQL, API and frontend became healthy. API preparation ran before HTTP serving. Subsequent rebuilt startup was also exercised.
-- `npm run test:e2e`: five Cucumber scenarios and 21 steps passed against Compose. They cover registration/login/logout, CRUD/detail/edit, completion/reopening, reload persistence, canceled/confirmed deletion, invalid forms, failed-request recovery, foreign-user isolation and narrow-screen layout, search and status filtering.
-- `python3 scripts/verify-lifecycle.py`: passed. A task, leap-day calendar date, session and demo counts (two users/six tasks) survived restart and normal Compose down/up. The verification record is retained. Integration tests separately ran migration/seed preparation twice, verified no duplicates and preserved edits, and reopened database connections to verify storage.
-- Integrated browser: demo login and task rendering inspected; corrected stylesheet verified; 375px viewport reported scrollWidth=innerWidth=375. Viewport override was reset.
-- Registry manifests: selected postgres, node, nginx, .NET SDK and ASP.NET images contain both amd64 and arm64 variants. Actual execution was on Apple Silicon.
+The earliest retained implementation covers task validation and overdue calculation. The initial test runs failed before those rules existed, then passed after their implementation. The following rule remains in the [domain source](backend/TaskLane.Domain/TaskRules.cs):
 
-## Remaining limits
-The full development dependency audit remains unresolved as documented. Before initial repository publication, verification was local and x86_64 execution had not been tested. Hosted verification results are available in [GitHub Actions](https://github.com/jorgelo920708/tasklane/actions). Local demo HTTP, secrets and key-ring storage need deployment-specific configuration/hardening; the Railway demonstration's configuration is described below. There is no distributed logout/revocation, password reset, email verification, pagination or edit-conflict protection. The generated weather endpoint remains intentionally. Initial implementation followed the supplied requirements; the original interview PDF was subsequently retrieved from the exercise email and reviewed, including its three rendered pages. The interpretation of separate accounts/tasks API areas remains an assumption.
+```csharp
+public static bool IsOverdue(DateOnly dueDate, string status, DateOnly today) =>
+    dueDate < today && status != "completed";
+```
 
-## Unintended tooling side effect
-An early continuation npm command ran from the repository root instead of frontend. npm resolved the existing parent project and refreshed `/Users/jorge/package-lock.json`; `/Users/jorge/package.json` was unchanged. No original snapshot or parent Git repository was available, so it was not overwritten with a guessed restoration. The user was notified. Subsequent npm calls use frontend explicitly.
+An untouched snapshot of the initial complete API output was not retained. The following excerpts are from the resulting, reviewed AI-assisted implementation, not a reconstruction of the original output.
 
-## Branding and modal UI follow-up
-The user first requested a TaskLane logo and favicon, then asked: “con ese logo rediseña la pagina pls el login y el dashboard y pon un pinchi modal en vez de pasar a otra pagina”. The existing implementation and working changes were preserved.
+### Owner-scoped task retrieval
 
-Codex authored an editable TL monogram in SVG using the existing #3154be accent. rsvg-convert rasterized that SVG and Pillow packaged the ICO (16/32/48 pixels) and 180px touch icon. No ImageGen API or runtime AI dependency was used. The SVG, ICO and touch icon returned HTTP 200 with their expected MIME types after the frontend rebuild. The first Prettier exec used paths relative to the wrong working directory and matched no files; running it from frontend corrected this without changing unrelated package files.
+The [TasksController](backend/TaskLane.Api/Controllers/TasksController.cs) is protected by `[Authorize]`. Its `OwnerId` comes from the authenticated identity, rather than from an arbitrary user ID supplied in the request.
 
-The login/registration view now uses a split desktop layout and a compact mobile layout. The workspace uses an aligned task list with responsive cards. Task creation, editing, details and deletion confirmation now use a shared native dialog. Task mutation effects refresh state without route navigation; task form/detail components use inputs and events while retaining their feature facades. Successful mutations close the dialog; validation/HTTP failures keep it open. Dismissal is blocked while saving/deleting. Keyboard focus is contained and restored when the dialog closes.
+```csharp
+private Guid OwnerId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-Actual issues found during implementation: an overly broad import edit placed Router/NavigationEnd in component imports (fixed to retain them only as TypeScript dependencies); lint found a negated AsyncPipe expression and SCSS selector ordering (corrected); the first integrated Cucumber run could not match required labels containing decorative asterisks (labels were kept plain and native required attributes added); native dialog Tab could move focus to browser chrome (explicit Tab/Shift+Tab containment added on a focusable content group). The mobile task rows were adjusted to give titles the full card width. These are observed corrections, not claimed successes from the initial failing run.
+[HttpGet("{id:guid}")]
+public async Task<ActionResult<TaskResponse>> Get(Guid id, CancellationToken cancellationToken)
+{
+    var item = await taskService.GetAsync(OwnerId, id, cancellationToken);
+    return item is null ? NotFound() : Map(item);
+}
+```
 
-The subsequent integrated run passed all CRUD/filter/mobile scenarios but exposed focus restoration after Escape: the dialog was gone before focus returned to the opening control. The dialog now records the opening element and restores focus in a microtask after Angular removes the dialog view. A dedicated component regression test was added. This correction uses no real-time sleep and preserves native modal behavior.
+The [repository](backend/TaskLane.Infrastructure/Repositories.cs) enforces the same ownership boundary directly in its parameterized SQL. Both the owner and task identifiers are required for a match.
 
-Final follow-up verification: `npm run validate` passed (ESLint/architecture, Stylelint, Prettier, strict application/spec/E2E TypeScript, 63 Jasmine tests, and production build). Coverage: statements 93.04%, lines 97.48%, functions 91.81%, branches 87.98%. The rebuilt Compose frontend became healthy. `npm run test:e2e` then passed all six Cucumber scenarios and 24 steps, including unchanged task-list URLs for modal workflows, CRUD, filtering, mobile layout, keyboard containment, Escape and opening-control focus restoration. [Final logs](docs/genai/redesign-verification.txt) and [initial failing E2E run](docs/genai/redesign-initial-e2e.txt) preserve actual evidence.
+```csharp
+public async Task<TaskItem?> GetAsync(Guid ownerId, Guid taskId, CancellationToken cancellationToken)
+{
+    await using var command = dataSource.CreateCommand("SELECT id,owner_id,title,description,status,due_date FROM tasks WHERE owner_id=$1 AND id=$2");
+    command.Parameters.AddWithValue(ownerId); command.Parameters.AddWithValue(taskId);
+    await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+    return await reader.ReadAsync(cancellationToken) ? Map(reader) : null;
+}
+```
 
-## Task-table usability follow-up
-The user supplied a screenshot and requested: “rediseña la tabla hazla mas intuitiva”. The resulting semantic table uses compact rows, a completion checkbox, title buttons for details, readable calendar dates and a three-dot disclosure containing Edit/Delete. Empty descriptions are omitted, search applies automatically, and Clear filters resets both controls. Existing rows remain present during refresh. Mobile rows retain a full-width title and place status/date below it. Existing modal workflows are preserved.
+This prevents a foreign task ID from granting access to another user's data. Update and delete queries use the same ownership constraint; the integration suite verifies that unauthorized access returns 404.
 
-The checkbox resets its immediate native toggle and waits for the server-confirmed store result, so failed requests cannot leave a false completed state. The native disclosure supports keyboard activation, Escape, outside clicks and opening-control focus restoration. The first Cucumber run failed two scenarios because its role-based selector did not resolve the native summary element in Playwright. Actual integrated-browser inspection showed a working disclosure; using its accessible label corrected the test selector without adding redundant ARIA behavior. Shared controls were extracted into a reusable stylesheet, and a decorative shadow was removed to keep the existing component CSS budget without raising it.
+## 4. Critical review and improvements
 
-Verification: frontend lint/architecture, styles, formatting and strict TypeScript passed; 69 Jasmine tests passed with coverage of 93.49% statements, 89.61% branches, 93.25% functions and 97.16% lines. A final production build passed without budget warnings, the rebuilt Compose frontend became healthy, and seven Cucumber scenarios / 27 steps passed. Integrated-browser inspection confirmed the desktop table, Edit modal, mobile layout at 375px with no horizontal overflow, and an unclipped last-row actions disclosure. The viewport override was reset. [Verification logs](docs/genai/table-verification.txt) preserve the executed results. Backend code was unchanged, so its earlier test results were not rerun or represented as new results.
+Generated code was evaluated against the exercise constraints, source inspection, build diagnostics, dependency advisories and automated test results. The following are concrete decisions and observed corrections, rather than hypothetical examples.
 
-The user also requested no tool branding in code or branch names. Inspection found none in application source, scripts, configuration or branch names; the only branch is main. The existing authentic GenAI evidence remains documentation, separate from application code. At that checkpoint no remote publication or email submission had been performed.
+| Finding or design concern | Decision or correction | Validation |
+| --- | --- | --- |
+| Initial application logic did not yet provide authentication or persistent, owner-scoped CRUD. | Completed the API, application services and Npgsql repositories with authenticated ownership enforced at the database boundary. | Integration tests exercise foreign-owner reads, updates and deletes. |
+| Constructor-dependent Angular initialization and reducer typing caused compilation failures. | Preserved constructor injection, corrected class field initialization settings and added explicit reducer types. | Strict type checks and production build passed. |
+| The initial Testcontainers dependency introduced high-severity SSH.NET advisories. | Updated Testcontainers within its major version and replaced an obsolete constructor with the supported image-based constructor. | Restore and real PostgreSQL integration tests passed. |
+| Npgsql connection-pool ownership needed clarification. | Registered `NpgsqlDataSource` through a singleton factory so the service provider manages its lifetime. | Build, integration tests and database lifecycle checks passed. |
+| A generated critical-CSS loading strategy conflicted with the Content Security Policy. | Disabled critical CSS inlining rather than weakening the CSP. | Browser inspection confirmed correctly styled controls; integrated tests passed. |
+| A static reverse-proxy upstream could become stale after an API redeployment. | Configured Nginx to resolve the private API hostname dynamically. | An existing authenticated session and stored task survived an actual hosted API redeployment. |
 
-## Filename and publication follow-up
-The user subsequently requested: “cambia el archivo a GENAI.md como pide el correo y súbelo a un solo repo público en GitHub porfa”. This supersedes the original prompt's filename capitalization. The root file is now GENAI.md and current README/presentation references use that name. Preserved prompt files remain unchanged as historical evidence. Git records the capitalization change through an intermediate rename so Linux checkouts receive the correct filename.
+## 5. Security and edge cases
 
-The selected public repository is [jorgelo920708/tasklane](https://github.com/jorgelo920708/tasklane), containing the frontend, backend, Compose configuration, tests and documentation together on main. Publication is separate from sending the interview submission email. This documentation change does not alter application behavior or introduce a runtime AI dependency; the previously recorded application tests were not rerun for the filename change. Tracked-path and documentation-link checks verify the renamed file and current references.
+| Concern | Implemented behavior |
+| --- | --- |
+| Authentication | ASP.NET Core cookie authentication; HTTP-only, SameSite=Strict cookies and Secure cookies for the HTTPS deployment. |
+| Password storage | ASP.NET Core Identity PasswordHasher with salted PBKDF2 hashes; hashes are not returned by the API. |
+| Authorization | Owner identity comes from the authenticated claim. Client-supplied user IDs cannot override it. |
+| SQL injection | Request values are passed as Npgsql parameters rather than interpolated into SQL. |
+| Invalid input | Blank or oversized titles, oversized descriptions, invalid statuses and missing/invalid due dates are rejected. |
+| Calendar dates | `DateOnly`, PostgreSQL `date` and string-based frontend dates preserve calendar values; overdue is derived from the UTC date. |
+| Database initialization | Versioned transactional migrations and idempotent demo seeds preserve existing records and edits. |
+| Request failures | NgRx effects handle failures within the request stream so subsequent actions can still execute. |
 
-## Railway deployment follow-up
-The user then requested: “levantalo en railway we”. The repository was published as a single public GitHub repository. Its [first hosted verification run](https://github.com/jorgelo920708/tasklane/actions/runs/47769242543) completed successfully on ubuntu-24.04, covering backend tests, frontend checks/coverage/build, Compose startup and Cucumber. This adds actual Linux/x86_64 execution evidence to the earlier Apple Silicon checks.
+## 6. Testing and validation
 
-Railway provisioning creates separate frontend, API and PostgreSQL services. Database credentials are generated by Railway and injected through variable references, not copied from Compose. The PostgreSQL template currently uses version 18; local Compose remains on 17.7. Nginx now accepts API_UPSTREAM through its standard environment template with api:8080 as its local default. The hosted API requires Secure cookies behind the TLS-terminating edge. A dedicated API/PostgreSQL test checks Secure, HttpOnly and SameSite=Strict cookie flags with this option enabled. The key volume is initialized as root, then gosu immediately starts the application as the app user; a disposable root-owned tmpfs check verified the privilege drop and write permission without touching existing data.
+The following results come from the recorded implementation and deployment runs. The initial domain and application-service tests used a red/green approach; later features also received regression and integration tests. The entire application is not claimed to have been developed exclusively test-first.
 
-Before deployment, 15 backend unit tests and five real PostgreSQL/API integration tests passed, dotnet format verification passed, and rebuilt local Compose services became healthy. The seven Cucumber scenarios / 27 steps passed against the rebuilt local stack. Documentation at docs/railway.md records service setup and the public demo address. These local results are distinct from the hosted smoke checks performed after deployment.
+| Verification | Recorded result |
+| --- | --- |
+| Backend unit tests (xUnit) | 15 passed |
+| API/PostgreSQL integration tests (Testcontainers) | 5 passed |
+| Frontend unit tests (Jasmine) | 69 passed |
+| Cucumber + Playwright E2E | 7 scenarios / 27 steps passed, locally and against the hosted application |
+| Static checks | ESLint, Stylelint, Prettier, strict TypeScript and .NET formatting passed |
+| Build and startup | .NET and Angular builds passed; Docker Compose initialized a fresh database and healthy services |
+| Persistence | Tasks, calendar dates, session and seed counts survived a normal restart; hosted session and data survived API redeployment |
+| CI | Successful GitHub Actions verification on Ubuntu/x86_64 |
 
-Deployment review identified that a statically resolved Nginx upstream could retain an old API address after redeployment. Nginx 1.28's [documented upstream resolver](https://nginx.org/en/docs/http/ngx_http_upstream_module.html) and the official image's local-resolver helper now refresh the private hostname through the container DNS servers. The corrected frontend passed local Compose health/Cucumber checks and deployed successfully. A dedicated hosted account/session and calendar-dated task were created before redeploying the API's successful build; afterwards, the same session and stored task remained accessible without restarting the frontend. The integrated browser also retained Alex's session and task list after reload. This verifies the mounted key ring, database persistence and frontend reconnection across an actual API redeployment.
+Frontend coverage from the final task-table verification:
 
-Final hosted results: all three Railway services reported SUCCESS; HTTPS health, SPA deep links, favicon, OpenAPI, unauthenticated 401 rejection, authenticated profile/tasks, logout, HSTS/CSP and Secure/HttpOnly/SameSite=Strict cookie checks passed. Seven Cucumber scenarios / 27 steps passed again against the final hosted frontend, covering registration/login/logout, CRUD, filters, user isolation, mobile layout and keyboard/modal behavior. The [verification workflow for the deployed frontend change](https://github.com/jorgelo920708/tasklane/actions/runs/47771351091) also completed successfully. [Actual verification logs](docs/genai/railway-verification.txt) retain results without credential/cookie values. Public anonymous access to the single repository and root GENAI.md was verified. The exercise submission email has not been sent.
+| Statements | Branches | Functions | Lines |
+| ---: | ---: | ---: | ---: |
+| 93.49% | 89.61% | 93.25% | 97.16% |
+
+**Evidence:** [Initial test checkpoint](docs/genai/checkpoint-record.md), [integration test source](backend/TaskLane.IntegrationTests/SystemTests.cs), [local verification](docs/genai/verification.txt), [frontend coverage and E2E logs](docs/genai/table-verification.txt), [deployment verification](docs/genai/railway-verification.txt), and [successful CI run](https://github.com/jorgelo920708/tasklane/actions/runs/47771351091). See the [README](README.md) for reproducible commands.
+
+## 7. Limitations and lessons learned
+
+- The recorded full npm audit contains 18 moderate and one high development-tooling finding; the production-only audit reported none. A compatible audit fix did not resolve the remaining findings. See the [dependency audit](docs/dependency-audit.md).
+- The exercise's reference to a second API was interpreted as separate accounts and tasks API areas in one executable. This assumption has not been confirmed by Ballast Lane.
+- Production hardening remains outside the exercise scope, including login abuse controls, distributed session revocation, encrypted key-ring storage, pagination and concurrent edit protection.
+- An unused generated weather sample remains in the repository; it is unrelated to TaskLane's core behavior.
+
+The central lesson is that generated code is a starting point, not proof of correctness. Explicit requirements, clear ownership boundaries, dependency review, realistic database tests and end-to-end verification are necessary to establish confidence in the implementation.

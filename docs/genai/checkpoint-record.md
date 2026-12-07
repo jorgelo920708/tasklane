@@ -1,26 +1,20 @@
-# GenAI development record
+# Initial development checkpoint
 
-## Objective
-Use generative AI to develop and critically review a task-management API as part of the Ballast Lane exercise.
+This is a concise record of the initial development checkpoint, before the complete API and frontend were implemented. It preserves the actual reported test sequence and its limitations.
 
-## Tool and prompt
-The tool is Codex. The exact model identifier is not available in this record. The user supplied the complete TaskLane request in the attached `Pasted text.txt`; it asks: “Build and fully implement TaskLane, a full-stack application for the ‘Ballast Lane — .NET Technical Interview Exercise — V5’.” It specifies an ASP.NET Core task-management API with title, description, status, due_date and an associated user, PostgreSQL, authentication, owner authorization, validation, and tests. The full prompt is preserved in the conversation attachment, outside this repository.
+## Test-first development
 
-## Development evidence
-This record was created before implementation. Results, review, and verification will be recorded as work proceeds; missing evidence will not be invented.
+1. Initial `dotnet test backend/TaskLane.Domain.Tests --nologo` failed to compile because `TaskRules` did not exist.
+2. The implementation added title trimming and length limits, description limits, the three allowed statuses, and an overdue rule accepting an explicit calendar date. Seven tests then passed.
+3. The first `TaskService` tests failed to compile before the service existed. After its initial implementation, nine tests passed in total.
+4. `dotnet build TaskLane.sln --nologo` passed with no warnings or errors. The generated Angular scaffold also built successfully.
 
-## Initial output and review
-The first task-rule tests were written before the implementation. The initial `dotnet test backend/TaskLane.Domain.Tests --nologo` failed to compile because `TaskRules` did not exist. `TaskRules` was then added with title trimming, a 200-character title limit, a 2,000-character description limit, the three allowed statuses, and a derived overdue check that accepts an explicit calendar date. The same command passed seven tests. The initial `TaskService` tests likewise failed to compile before its implementation, then passed with the domain tests: nine tests total. The service currently supports only creation and lookup through an abstract repository; authorization must still be enforced at the API and persistence boundaries. Date policy has not yet been integrated into an API or UI.
+## Scope at the checkpoint
 
-The Angular CLI 21 scaffold generated a welcome page and a sample ASP.NET weather endpoint; neither is the requested application. The generator and npm installed dependencies; `npm audit` reported 15 moderate and one high finding including development dependencies. `npm audit --omit=dev` reported zero findings. These findings require review and may change over time.
+The task service initially supported creation and lookup through an abstract repository. Authentication, owner-scoped API/persistence enforcement, migrations, seed data, the task UI, integration tests and Docker Compose verification were not yet complete. Successful scaffold builds did not establish that those features worked.
 
-## Limitations
-No authentication, database implementation, migrations, seed data, task API, application UI, integration tests, or Docker Compose deployment exists yet. No claims of verification of these features can be made. No initial output beyond the files and test failures described above was preserved as a separate snapshot.
+The initial npm audit reported 15 moderate and one high finding in the full dependency graph; `npm audit --omit=dev` reported zero. See the later [dependency audit](../dependency-audit.md) for the subsequent assessment.
 
-## Additional checks
-`dotnet build TaskLane.sln --nologo` succeeded with zero warnings and errors. `npm run build` succeeded for the generated Angular scaffold; that does not verify the requested UI. Docker Compose was not run: the CLI plugin is unavailable. Colima was started for investigation and stopped again. No end-to-end, persistence, authentication, accessibility, lint, format, or coverage checks have been completed.
+No untouched initial code snapshot or initial commit was retained. The current [TaskRules source](../../backend/TaskLane.Domain/TaskRules.cs) is a representative retained implementation, subsequently formatted. The exact initial model identifier was unavailable; the continuation record identified its model as `gpt-6.1-sol`.
 
-## Continuation checkpoint
-The user requested continuing the existing implementation without regeneration or reset. The reported nine-test checkpoint was inspected. No .git directory or project ARCHITECTURE.md existed. Implementation checklist: persistence/migrations/seed; authentication and owner-scoped CRUD; Angular feature/store/facade UI; Compose; integration and E2E tests; quality checks and documentation.
-
-Automatic approval review rejected the previous command containing `rm -f` to delete the generated weather example, stating “rm -f style commands are not permitted. Use a safer approach”. The user explicitly instructed preserving it and not retrying deletion through another tool. The sample files remain in place; independent implementation continues. The current continuation model is identified by the environment as gpt-6.1-sol.
+The continuation inspected and preserved existing work before implementing the missing application behavior. Subsequent work combined implementation, regression tests, integration tests and E2E verification; it is not described as an exclusively test-first process. See [GENAI.md](../../GENAI.md) for the final assessment.

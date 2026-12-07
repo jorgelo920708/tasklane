@@ -1,0 +1,90 @@
+Railway follow-up — actual verification logs
+
+Backend unit and PostgreSQL/API integration tests
+=================================================
+TaskLane.Domain -> /Users/jorge/git/tasklane/backend/TaskLane.Domain/bin/Release/net10.0/TaskLane.Domain.dll
+  TaskLane.Application -> /Users/jorge/git/tasklane/backend/TaskLane.Application/bin/Release/net10.0/TaskLane.Application.dll
+  TaskLane.Domain.Tests -> /Users/jorge/git/tasklane/backend/TaskLane.Domain.Tests/bin/Release/net10.0/TaskLane.Domain.Tests.dll
+  TaskLane.Infrastructure -> /Users/jorge/git/tasklane/backend/TaskLane.Infrastructure/bin/Release/net10.0/TaskLane.Infrastructure.dll
+Test run for /Users/jorge/git/tasklane/backend/TaskLane.Domain.Tests/bin/Release/net10.0/TaskLane.Domain.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    15, Skipped:     0, Total:    15, Duration: 43 ms - TaskLane.Domain.Tests.dll (net10.0)
+  TaskLane.Api -> /Users/jorge/git/tasklane/backend/TaskLane.Api/bin/Release/net10.0/TaskLane.Api.dll
+  TaskLane.IntegrationTests -> /Users/jorge/git/tasklane/backend/TaskLane.IntegrationTests/bin/Release/net10.0/TaskLane.IntegrationTests.dll
+Test run for /Users/jorge/git/tasklane/backend/TaskLane.IntegrationTests/bin/Release/net10.0/TaskLane.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     5, Skipped:     0, Total:     5, Duration: 1 s - TaskLane.IntegrationTests.dll (net10.0)
+
+Root-owned volume initialization and privilege drop
+===================================================
+Volume initialization succeeded; application UID=1654
+
+Initial local rebuilt Compose Cucumber flow
+===========================================
+> frontend@0.0.0 test:e2e
+> TS_NODE_PROJECT=e2e/tsconfig.json cucumber-js --config cucumber.cjs
+
+.........................................
+
+7 scenarios (7 passed)
+27 steps (27 passed)
+0m09.824s (executing steps: 0m09.809s)
+
+Initial hosted HTTPS/API checks
+===============================
+SPA deep link, HSTS and CSP: passed.
+Favicon: passed.
+OpenAPI: passed.
+Unauthenticated tasks: HTTP 401.
+HTTPS login and Secure/HttpOnly/SameSite=Strict cookie: passed (value not recorded).
+Authenticated profile and owner task list: passed.
+Logout: passed.
+
+Initial hosted Cucumber flow
+============================
+> frontend@0.0.0 test:e2e
+> TS_NODE_PROJECT=e2e/tsconfig.json cucumber-js --config cucumber.cjs
+
+.........................................
+
+7 scenarios (7 passed)
+27 steps (27 passed)
+0m38.303s (executing steps: 0m38.286s)
+
+Local Cucumber after dynamic DNS configuration
+==============================================
+> frontend@0.0.0 test:e2e
+> TS_NODE_PROJECT=e2e/tsconfig.json cucumber-js --config cucumber.cjs
+
+.........................................
+
+7 scenarios (7 passed)
+27 steps (27 passed)
+0m09.157s (executing steps: 0m09.137s)
+
+Hosted session and data across API redeployment
+===============================================
+READY: independent account, session and calendar-dated task created; credential/cookie values were not recorded.
+PASS: the existing authenticated session and stored task survived an API redeployment without restarting the frontend.
+
+Final hosted Cucumber flow after DNS change and API redeployment
+================================================================
+> frontend@0.0.0 test:e2e
+> TS_NODE_PROJECT=e2e/tsconfig.json cucumber-js --config cucumber.cjs
+
+.........................................
+
+7 scenarios (7 passed)
+27 steps (27 passed)
+0m34.583s (executing steps: 0m34.564s)
+
+GitHub Actions for the deployed frontend change
+=============================================
+{
+  "conclusion": "success",
+  "headSha": "0954f3a9ecae136d7bb7d349f684c68c73f4ac06",
+  "status": "completed",
+  "url": "https://github.com/jorgelo920708/tasklane/actions/runs/47771351091"
+}

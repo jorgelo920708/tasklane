@@ -54,7 +54,7 @@ Database operations use `async`/`await`, `CancellationToken`, parameterized SQL 
 
 ## Frontend
 
-UI copy is centralized in `frontend/src/app/core/i18n/en.json`, with reusable `common` keys and feature-specific sections. A pure translation pipe resolves nested keys and named parameters; English is the bundled language. Additional locale dictionaries can be integrated through the same lookup without rewriting templates. Server messages and user-entered content remain data, not translation keys.
+UI copy is centralized in `frontend/src/app/core/languages/en.json`, with reusable `common` keys and feature-specific sections. A pure translation pipe resolves nested keys and named parameters; English is the bundled language. Additional locale dictionaries can be integrated through the same lookup without rewriting templates. Server messages and user-entered content remain data, not translation keys.
 
 Features are organized under `core/`, `shared/`, `layouts/` and `features/`. Core separates dependency names, interceptors, session services, models and utilities. Both authentication and tasks organize NgRx actions, effects, reducers, selectors and state into separate files. Each feature has one facade, one HTTP service and one NgRx store, with models, guards and provider configuration at the feature root. Standalone components use OnPush, Reactive Forms and colocated tests. The task list renders its table directly and coordinates filters and dialogs; the shared task facade dispatches task operations, including completion and reopening. The session service and interceptor use named methods for refresh and retry.
 

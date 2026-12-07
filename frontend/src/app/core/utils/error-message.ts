@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { translate } from '../i18n/translate';
+import { translate } from '../languages/translate';
 
 export function errorMessage(error: unknown): string {
   if (error instanceof HttpErrorResponse) {

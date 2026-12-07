@@ -2,7 +2,7 @@ import { createReducer, on } from '@ngrx/store';
 import { authenticationActions } from '../../authentication/store/authentication.actions';
 import { tasksActions } from './tasks.actions';
 import { tasksInitialState } from './tasks.state';
-import { translate } from '../../../core/i18n/translate';
+import { translate } from '../../../core/languages/translate';
 
 export const tasksReducer = createReducer(
   tasksInitialState,

@@ -20,7 +20,7 @@
         <div>
           <dt>Due date</dt>
           <dd>
-            {{ task.dueDate }}
+            <time [attr.datetime]="task.dueDate">{{ task.dueDate | calendarDate }}</time>
             @if (task.isOverdue) {
               <span class="error">Overdue</span>
             }

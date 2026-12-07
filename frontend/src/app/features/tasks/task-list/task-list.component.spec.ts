@@ -29,6 +29,7 @@ describe('TaskListComponent', () => {
   it('renders tasks and applies filters without a page change', () => {
     const { fixture, facade } = setup();
     expect(fixture.nativeElement.textContent).toContain(exampleTask.title);
+    expect(fixture.nativeElement.querySelector('time').textContent).toBe('Feb 29, 2024');
     expect(fixture.nativeElement.querySelector('tbody tr').getAttribute('data-task-id')).toBe(
       exampleTask.id,
     );

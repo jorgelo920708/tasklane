@@ -14,7 +14,9 @@ When('I create a calendar-dated task', async function (this: TaskLaneWorld) {
 Then('I can view and edit the task', async function (this: TaskLaneWorld) {
   await this.page.getByRole('button', { name: this.title, exact: true }).click();
   await this.page.getByRole('heading', { name: this.title, exact: true }).waitFor();
-  assert.match(await this.page.locator('main').innerText(), /2024-02-29/);
+  const dueDate = this.page.getByRole('dialog').locator('time');
+  assert.equal(await dueDate.innerText(), 'Feb 29, 2024');
+  assert.equal(await dueDate.getAttribute('datetime'), '2024-02-29');
   await this.page.getByRole('button', { name: 'Edit task', exact: true }).click();
   this.title += ' edited';
   await this.page.getByLabel('Title', { exact: true }).fill(this.title);

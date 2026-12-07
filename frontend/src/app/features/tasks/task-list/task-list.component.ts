@@ -16,7 +16,7 @@ import { DialogComponent } from '../../../shared/dialog/dialog.component';
 import { TasksFacade } from '../tasks.facade';
 import { TaskFormComponent } from '../task-form/task-form.component';
 import { TaskDetailComponent } from '../task-detail/task-detail.component';
-import { formatTaskDueDate } from '../task-dates';
+import { CalendarDatePipe } from '../../../shared/pipes/calendar-date.pipe';
 import { TaskItem, taskStatusLabels } from '../tasks.models';
 type TaskDialogMode = 'create' | 'edit' | 'detail' | 'delete';
 
@@ -24,6 +24,7 @@ type TaskDialogMode = 'create' | 'edit' | 'detail' | 'delete';
   selector: 'app-task-list',
   imports: [
     AsyncPipe,
+    CalendarDatePipe,
     ReactiveFormsModule,
     DialogComponent,
     TaskFormComponent,
@@ -40,7 +41,6 @@ type TaskDialogMode = 'create' | 'edit' | 'detail' | 'delete';
 export class TaskListComponent implements OnInit {
   readonly tasksViewModel$ = this.tasksFacade.tasksViewModel$;
   readonly taskStatusLabels = taskStatusLabels;
-  readonly formatTaskDueDate = formatTaskDueDate;
   readonly modalTitles: Record<TaskDialogMode, string> = {
     create: 'Create task',
     edit: 'Edit task',

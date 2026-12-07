@@ -70,6 +70,8 @@ flowchart LR
 - Constructor injection uses explicit `@Inject()` and centralized `dependencyNames` strings. Identifiers use descriptive camelCase; Observables end in `$`.
 - All application routes are defined in `app.routes.ts`. Lazy-loaded components, guards and a request interceptor support navigation, session restoration and consistent API requests.
 
+A shared pure `CalendarDatePipe` formats calendar dates consistently in the task list and detail without time-zone conversion.
+
 The UI uses a responsive task list with dialogs for creation, editing, details and deletion confirmation. Keyboard focus, validation, loading and error states are handled. Mutations refresh the current list, and unsuccessful operations leave forms open for correction.
 
 ## Data and Business Rules

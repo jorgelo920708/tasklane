@@ -18,6 +18,8 @@ describe('TaskDetailComponent', () => {
     fixture.componentRef.setInput('taskId', exampleTask.id);
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Notes');
+    expect(fixture.nativeElement.querySelector('time').textContent).toBe('Feb 29, 2024');
+    expect(fixture.nativeElement.querySelector('time').getAttribute('datetime')).toBe('2024-02-29');
     expect(facade.detail).toHaveBeenCalledWith(exampleTask.id);
     fixture.componentInstance.retry();
     expect(facade.detail).toHaveBeenCalledTimes(2);

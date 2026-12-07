@@ -152,9 +152,7 @@
                 </td>
                 <td class="task-list__due-cell">
                   <div class="task-list__date" [class.task-list__date--overdue]="task.isOverdue">
-                    <time [attr.datetime]="task.dueDate">{{
-                      formatTaskDueDate(task.dueDate)
-                    }}</time>
+                    <time [attr.datetime]="task.dueDate">{{ task.dueDate | calendarDate }}</time>
                     @if (task.isOverdue) {
                       <span class="task-list__overdue">Overdue</span>
                     }

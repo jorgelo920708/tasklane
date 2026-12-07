@@ -8,12 +8,13 @@ import {
   Output,
 } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
+import { CalendarDatePipe } from '../../../shared/pipes/calendar-date.pipe';
 import { dependencyNames } from '../../../core/di/dependency-names';
 import { TasksFacade } from '../tasks.facade';
 import { TaskItem, taskStatusLabels } from '../tasks.models';
 @Component({
   selector: 'app-task-detail',
-  imports: [AsyncPipe],
+  imports: [AsyncPipe, CalendarDatePipe],
   templateUrl: './task-detail.component.html',
   styleUrl: './task-detail.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

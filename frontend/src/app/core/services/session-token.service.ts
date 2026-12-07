@@ -13,9 +13,9 @@ import {
   tap,
   throwError,
 } from 'rxjs';
-import { dependencyNames } from './dependency-names';
+import { dependencyNames } from '../di/dependency-names';
 import { SessionLockService } from './session-lock.service';
-import { AuthenticationResponse } from './session.models';
+import { AuthenticationResponse } from '../models/session.models';
 
 @Injectable()
 export class SessionTokenService {
@@ -71,41 +71,7 @@ export class SessionTokenService {
       if (this.refreshRequest$) return this.refreshRequest$;
 
       const request$: Observable<AuthenticationResponse> = this.sessionLock
-        .run(() => {
-          if (expectedVersion !== this.version)
-            return throwError(() => new Error('Session changed.'));
-          return this.httpClient
-            .post<AuthenticationResponse>(
-              '/api/accounts/refresh',
-              {},
-              {
-                headers: { 'X-TaskLane-Request': '1' },
-              },
-            )
-            .pipe(
-              map((response) => {
-                if (expectedVersion !== this.version) throw new Error('Session changed.');
-                if (this.access && this.access.accountId !== response.account.id) {
-                  this.invalidate(this.access.token);
-                  throw new Error('The browser account changed. Sign in again.');
-                }
-                this.accept(response);
-                return response;
-              }),
-              catchError((error: unknown) => {
-                const token = this.getAccessToken();
-                if (
-                  expectedVersion === this.version &&
-                  token &&
-                  error instanceof HttpErrorResponse &&
-                  (error.status === 401 || error.status === 403)
-                ) {
-                  this.invalidate(token);
-                }
-                return throwError(() => error);
-              }),
-            );
-        })
+        .run(() => this.requestRefresh(expectedVersion))
         .pipe(
           finalize(() => {
             if (this.refreshRequest$ === request$) this.refreshRequest$ = null;
@@ -138,6 +104,52 @@ export class SessionTokenService {
         .post<void>('/api/accounts/logout', {}, { headers })
         .pipe(tap(() => this.clear()));
     });
+  }
+
+  private requestRefresh(expectedVersion: number): Observable<AuthenticationResponse> {
+    if (expectedVersion !== this.version) {
+      return throwError(() => new Error('Session changed.'));
+    }
+
+    return this.httpClient
+      .post<AuthenticationResponse>(
+        '/api/accounts/refresh',
+        {},
+        { headers: { 'X-TaskLane-Request': '1' } },
+      )
+      .pipe(
+        map((response) => this.acceptRefreshResponse(response, expectedVersion)),
+        catchError((error: unknown) => this.handleRefreshError(error, expectedVersion)),
+      );
+  }
+
+  private acceptRefreshResponse(
+    response: AuthenticationResponse,
+    expectedVersion: number,
+  ): AuthenticationResponse {
+    if (expectedVersion !== this.version) {
+      throw new Error('Session changed.');
+    }
+
+    if (this.access && this.access.accountId !== response.account.id) {
+      this.invalidate(this.access.token);
+      throw new Error('The browser account changed. Sign in again.');
+    }
+
+    this.accept(response);
+    return response;
+  }
+
+  private handleRefreshError(error: unknown, expectedVersion: number): Observable<never> {
+    const token = this.getAccessToken();
+    const credentialsRejected =
+      error instanceof HttpErrorResponse && (error.status === 401 || error.status === 403);
+
+    if (expectedVersion === this.version && token && credentialsRejected) {
+      this.invalidate(token);
+    }
+
+    return throwError(() => error);
   }
 
   private accept(response: AuthenticationResponse): void {

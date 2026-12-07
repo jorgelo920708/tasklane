@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
-import { dependencyNames } from '../../../core/dependency-names';
+import { dependencyNames } from '../../../core/di/dependency-names';
 import { AuthenticationFormComponent } from './authentication-form.component';
-import { authenticationInitialState } from '../authentication.store';
+import { authenticationInitialState } from '../store/authentication.state';
 describe('AuthenticationFormComponent', () => {
   for (const register of [false, true])
     it('validates and submits ' + (register ? 'registration' : 'login'), () => {

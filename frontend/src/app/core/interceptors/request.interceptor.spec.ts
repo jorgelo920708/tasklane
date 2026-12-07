@@ -7,10 +7,10 @@ import {
 } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { Observable, defer } from 'rxjs';
-import { AuthenticationResponse } from './session.models';
-import { dependencyNames } from './dependency-names';
+import { AuthenticationResponse } from '../models/session.models';
+import { dependencyNames } from '../di/dependency-names';
 import { RequestInterceptor } from './request.interceptor';
-import { SessionTokenService } from './session-token.service';
+import { SessionTokenService } from '../services/session-token.service';
 
 describe('RequestInterceptor', () => {
   let httpClient: HttpClient;

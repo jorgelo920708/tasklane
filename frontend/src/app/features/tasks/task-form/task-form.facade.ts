@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { tasksActions } from '../store/tasks.actions';
 import { selectTaskListViewModel } from '../store/tasks.selectors';
-import { TaskInput } from '../tasks.models';
+import { TaskInput } from '../models/tasks.models';
 @Injectable()
 export class TaskFormFacade {
   readonly taskListViewModel$ = this.store.select(selectTaskListViewModel);

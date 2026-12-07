@@ -1,4 +1,5 @@
 import { createReducer, on } from '@ngrx/store';
+import { authenticationActions } from '../../authentication/store/authentication.actions';
 import { tasksActions } from './tasks.actions';
 import { tasksInitialState } from './tasks.state';
 export const tasksReducer = createReducer(
@@ -51,5 +52,10 @@ export const tasksReducer = createReducer(
     error,
   })),
   on(tasksActions.clearFeedback, (state) => ({ ...state, error: null, success: null })),
-  on(tasksActions.reset, () => tasksInitialState),
+  on(
+    tasksActions.reset,
+    authenticationActions.loggedOut,
+    authenticationActions.authenticated,
+    () => tasksInitialState,
+  ),
 );

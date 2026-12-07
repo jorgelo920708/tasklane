@@ -10,9 +10,9 @@ import {
 } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { dependencyNames } from '../../../core/dependency-names';
+import { dependencyNames } from '../../../core/di/dependency-names';
 import { TaskFormFacade } from './task-form.facade';
-import { TaskItem, TaskStatus } from '../tasks.models';
+import { TaskItem, TaskStatus } from '../models/tasks.models';
 @Component({
   selector: 'app-task-form',
   imports: [AsyncPipe, ReactiveFormsModule],

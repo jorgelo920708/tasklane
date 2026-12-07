@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { ApplicationLayoutComponent } from './application-layout.component';
-import { dependencyNames } from '../../core/dependency-names';
+import { dependencyNames } from '../../core/di/dependency-names';
 describe('ApplicationLayoutComponent', () => {
   it('shows the account and logs out', () => {
     const facade = {

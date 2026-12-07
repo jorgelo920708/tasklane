@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { Observable, defer } from 'rxjs';
-import { dependencyNames } from './dependency-names';
+import { dependencyNames } from '../di/dependency-names';
 import { SessionTokenService } from './session-token.service';
-import { AuthenticationResponse } from './session.models';
+import { AuthenticationResponse } from '../models/session.models';
 
 describe('SessionTokenService', () => {
   let service: SessionTokenService;

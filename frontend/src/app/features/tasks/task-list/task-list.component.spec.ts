@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Subject, startWith } from 'rxjs';
-import { dependencyNames } from '../../../core/dependency-names';
+import { dependencyNames } from '../../../core/di/dependency-names';
 import { TaskListComponent } from './task-list.component';
 import { tasksInitialState, TasksState } from '../store/tasks.state';
 import { exampleTask } from '../tasks-fixtures.spec';
@@ -180,9 +180,8 @@ describe('TaskListComponent', () => {
     menus[1]!.dispatchEvent(new Event('toggle'));
     expect(menus[0]!.open).toBeFalse();
     expect(menus[1]!.open).toBeTrue();
-    fixture.componentInstance.dismissOtherActionMenus(new Event('click'));
+    document.dispatchEvent(new Event('click'));
     expect(menus[1]!.open).toBeFalse();
-    fixture.componentInstance.onActionsToggle(new Event('toggle'));
     changes.next({ ...state, loading: true });
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(2);

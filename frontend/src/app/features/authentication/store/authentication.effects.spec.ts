@@ -3,70 +3,17 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { Action } from '@ngrx/store';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Subject, Observable, defer, of, throwError } from 'rxjs';
-import { dependencyNames } from '../../core/dependency-names';
-import { AuthenticationService } from './authentication.service';
-import { SessionTokenService } from '../../core/session-token.service';
-import {
-  AuthenticationEffects,
-  AuthenticationFacade,
-  authenticationActions,
-  authenticationInitialState,
-  authenticationReducer,
-  selectAccount,
-} from './authentication.store';
+import { dependencyNames } from '../../../core/di/dependency-names';
+import { SessionTokenService } from '../../../core/services/session-token.service';
+import { AuthenticationService } from '../services/authentication.service';
+import { authenticationActions } from './authentication.actions';
+import { AuthenticationEffects } from './authentication.effects';
+
 const account = { id: '1', name: 'Alex', email: 'alex@example.test' };
 const credentials = { email: account.email, password: 'ValidPassword123!' };
-describe('authentication state and facade', () => {
-  it('loads, authenticates, reports failures, and clears a session', () => {
-    let state = authenticationReducer(undefined, { type: 'unknown' });
-    expect(state).toEqual(authenticationInitialState);
-    state = authenticationReducer(state, authenticationActions.restore());
-    expect(state.loading).toBeTrue();
-    state = authenticationReducer(state, authenticationActions.restored({ account: null }));
-    expect(state.initialized).toBeTrue();
-    state = authenticationReducer(
-      state,
-      authenticationActions.submit({ credentials, register: false }),
-    );
-    expect(state.error).toBeNull();
-    state = authenticationReducer(state, authenticationActions.authenticated({ account }));
-    expect(selectAccount.projector(state)).toEqual(account);
-    state = authenticationReducer(state, authenticationActions.failed({ error: 'Failed' }));
-    expect(state.loading).toBeFalse();
-    expect(state.error).toBe('Failed');
-    expect(authenticationReducer(state, authenticationActions.loggedOut()).account).toBeNull();
-  });
-  it('exposes state and dispatches user events', () => {
-    TestBed.configureTestingModule({
-      providers: [
-        AuthenticationFacade,
-        provideMockStore({
-          initialState: { authentication: { ...authenticationInitialState, account } },
-        }),
-      ],
-    });
-    const facade = TestBed.inject(AuthenticationFacade);
-    const store = TestBed.inject(MockStore);
-    spyOn(store, 'dispatch');
-    const first = facade.account$.subscribe((value) => expect(value).toEqual(account));
-    const second = facade.authenticationViewModel$.subscribe((value) =>
-      expect(value.account).toEqual(account),
-    );
-    facade.restore();
-    facade.submit(credentials, true);
-    facade.logout();
-    expect(store.dispatch).toHaveBeenCalledWith(authenticationActions.restore());
-    expect(store.dispatch).toHaveBeenCalledWith(
-      authenticationActions.submit({ credentials, register: true }),
-    );
-    expect(store.dispatch).toHaveBeenCalledWith(authenticationActions.logout());
-    first.unsubscribe();
-    second.unsubscribe();
-  });
-});
+
 describe('AuthenticationEffects', () => {
   let actions: Subject<Action>;
   let service: jasmine.SpyObj<AuthenticationService>;

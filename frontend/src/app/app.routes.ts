@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { ApplicationLayoutComponent } from './layouts/application-layout/application-layout.component';
-import { AuthenticationGuard } from './features/authentication/authentication.guard';
+import { AuthenticationGuard } from './features/authentication/guards/authentication.guard';
 export const routes: Routes = [
   {
     path: '',

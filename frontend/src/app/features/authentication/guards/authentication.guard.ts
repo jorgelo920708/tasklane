@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@angular/core';
 import { CanActivate, Router } from '@angular/router';
 import { filter, map, take, tap } from 'rxjs';
-import { dependencyNames } from '../../core/dependency-names';
-import { AuthenticationFacade } from './authentication.store';
+import { dependencyNames } from '../../../core/di/dependency-names';
+import { AuthenticationFacade } from '../authentication.facade';
 @Injectable({ providedIn: 'root' })
 export class AuthenticationGuard implements CanActivate {
   constructor(

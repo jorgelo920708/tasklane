@@ -54,7 +54,7 @@ Database operations use `async`/`await`, `CancellationToken`, parameterized SQL 
 
 ## Frontend
 
-Features are organized under `core/`, `shared/`, `layouts/` and `features/`. Authentication and tasks each contain their own components, services, providers, routes and relevant state. Standalone components use OnPush, Reactive Forms, separate HTML/SCSS files, descriptive names and colocated Jasmine specs.
+Features are organized under `core/`, `shared/`, `layouts/` and `features/`. Core separates dependency names, interceptors, session services, models and utilities. Both authentication and tasks organize NgRx actions, effects, reducers, selectors and state into separate files. Feature services, guards, models and facades have named files; tests are colocated. Standalone components use OnPush and Reactive Forms. The task list coordinates filters and dialogs, while the task table owns row presentation and keyboard interaction. The session service and interceptor use named methods for refresh and retry.
 
 ```mermaid
 flowchart LR

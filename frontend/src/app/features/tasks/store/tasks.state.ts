@@ -1,4 +1,4 @@
-import { TaskFilters, TaskItem } from '../tasks.models';
+import { TaskFilters, TaskItem } from '../models/tasks.models';
 export interface TasksState {
   items: TaskItem[];
   selected: TaskItem | null;

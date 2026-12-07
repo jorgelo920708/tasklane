@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
-import { dependencyNames } from '../../core/dependency-names';
+import { dependencyNames } from '../../../core/di/dependency-names';
 import { AuthenticationGuard } from './authentication.guard';
-import { authenticationInitialState } from './authentication.store';
+import { authenticationInitialState } from '../store/authentication.state';
 describe('AuthenticationGuard', () => {
   it('restores an uninitialized session and waits for a result', () => {
     const facade = {

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { dependencyNames } from '../../../core/dependency-names';
+import { dependencyNames } from '../../../core/di/dependency-names';
 import { TaskFormComponent } from './task-form.component';
 import { tasksInitialState } from '../store/tasks.state';
 import { exampleTask, exampleInput } from '../tasks-fixtures.spec';

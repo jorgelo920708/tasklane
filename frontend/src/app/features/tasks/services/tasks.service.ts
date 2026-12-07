@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { map } from 'rxjs';
-import { TaskContract, TaskFilters, TaskInput, TaskItem } from './tasks.models';
+import { TaskContract, TaskFilters, TaskInput, TaskItem } from '../models/tasks.models';
 export function mapTask(task: TaskContract): TaskItem {
   const { due_date: dueDate, ...properties } = task;
   return { ...properties, dueDate };

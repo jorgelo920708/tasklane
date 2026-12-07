@@ -8,9 +8,9 @@ import {
   Output,
 } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
-import { dependencyNames } from '../../../core/dependency-names';
+import { dependencyNames } from '../../../core/di/dependency-names';
 import { TaskDetailFacade } from './task-detail.facade';
-import { TaskItem, taskStatusLabels } from '../tasks.models';
+import { TaskItem, taskStatusLabels } from '../models/tasks.models';
 @Component({
   selector: 'app-task-detail',
   imports: [AsyncPipe],

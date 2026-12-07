@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, Inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { dependencyNames } from '../../../core/dependency-names';
-import { AuthenticationFacade } from '../authentication.store';
+import { dependencyNames } from '../../../core/di/dependency-names';
+import { AuthenticationFacade } from '../authentication.facade';
 @Component({
   selector: 'app-authentication-form',
   imports: [AsyncPipe, ReactiveFormsModule, RouterLink],

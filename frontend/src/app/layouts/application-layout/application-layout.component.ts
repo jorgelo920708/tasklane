@@ -2,8 +2,8 @@ import { filter, map, startWith, distinctUntilChanged } from 'rxjs';
 import { ChangeDetectionStrategy, Component, Inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { Router, RouterLink, RouterOutlet, NavigationEnd } from '@angular/router';
-import { dependencyNames } from '../../core/dependency-names';
-import { AuthenticationFacade } from '../../features/authentication/authentication.store';
+import { dependencyNames } from '../../core/di/dependency-names';
+import { AuthenticationFacade } from '../../features/authentication/authentication.facade';
 @Component({
   selector: 'app-application-layout',
   imports: [AsyncPipe, RouterLink, RouterOutlet],

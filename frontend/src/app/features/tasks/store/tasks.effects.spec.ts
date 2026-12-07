@@ -1,4 +1,4 @@
-import { authenticationActions } from '../../authentication/authentication.store';
+import { authenticationActions } from '../../authentication/store/authentication.actions';
 import { TestBed } from '@angular/core/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -6,8 +6,8 @@ import { tasksInitialState } from './tasks.state';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, Subject, of, throwError } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
-import { dependencyNames } from '../../../core/dependency-names';
-import { TasksService } from '../tasks.service';
+import { dependencyNames } from '../../../core/di/dependency-names';
+import { TasksService } from '../services/tasks.service';
 import { TasksEffects } from './tasks.effects';
 import { tasksActions } from './tasks.actions';
 import { exampleTask, exampleInput } from '../tasks-fixtures.spec';

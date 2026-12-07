@@ -1,7 +1,18 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpBackend, HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { Observable, Subject, catchError, defer, finalize, map, of, shareReplay, tap, throwError } from 'rxjs';
+import {
+  Observable,
+  Subject,
+  catchError,
+  defer,
+  finalize,
+  map,
+  of,
+  shareReplay,
+  tap,
+  throwError,
+} from 'rxjs';
 import { dependencyNames } from './dependency-names';
 import { SessionLockService } from './session-lock.service';
 import { AuthenticationResponse } from './session.models';
@@ -64,9 +75,13 @@ export class SessionTokenService {
           if (expectedVersion !== this.version)
             return throwError(() => new Error('Session changed.'));
           return this.httpClient
-            .post<AuthenticationResponse>('/api/accounts/refresh', {}, {
-              headers: { 'X-TaskLane-Request': '1' },
-            })
+            .post<AuthenticationResponse>(
+              '/api/accounts/refresh',
+              {},
+              {
+                headers: { 'X-TaskLane-Request': '1' },
+              },
+            )
             .pipe(
               map((response) => {
                 if (expectedVersion !== this.version) throw new Error('Session changed.');
@@ -119,9 +134,9 @@ export class SessionTokenService {
       const token = this.getAccessToken();
       const headers: Record<string, string> = { 'X-TaskLane-Request': '1' };
       if (token) headers['Authorization'] = 'Bearer ' + token;
-      return this.httpClient.post<void>('/api/accounts/logout', {}, { headers }).pipe(
-        tap(() => this.clear()),
-      );
+      return this.httpClient
+        .post<void>('/api/accounts/logout', {}, { headers })
+        .pipe(tap(() => this.clear()));
     });
   }
 

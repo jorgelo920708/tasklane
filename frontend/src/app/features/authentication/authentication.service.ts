@@ -23,7 +23,10 @@ export class AuthenticationService {
   authenticate(credentials: Credentials, register: boolean) {
     return this.sessionLock.run(() =>
       this.httpClient
-        .post<AuthenticationResponse>(`/api/accounts/${register ? 'register' : 'login'}`, credentials)
+        .post<AuthenticationResponse>(
+          `/api/accounts/${register ? 'register' : 'login'}`,
+          credentials,
+        )
         .pipe(
           tap((response) => this.sessionTokenService.acceptLogin(response)),
           map((response) => response.account),

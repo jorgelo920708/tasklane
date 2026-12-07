@@ -23,7 +23,10 @@ describe('SessionTokenService', () => {
         SessionTokenService,
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: dependencyNames.sessionLockService, useValue: { run: (operation: () => Observable<unknown>) => defer(operation) } },
+        {
+          provide: dependencyNames.sessionLockService,
+          useValue: { run: (operation: () => Observable<unknown>) => defer(operation) },
+        },
       ],
     });
     service = TestBed.inject(SessionTokenService);

@@ -18,7 +18,9 @@ describe('RequestInterceptor', () => {
   let sessionTokenService: SessionTokenService;
   const response: AuthenticationResponse = {
     account: { id: '1', name: 'Alex', email: 'alex@example.test' },
-    accessToken: 'test-token', tokenType: 'Bearer', expiresIn: 900,
+    accessToken: 'test-token',
+    tokenType: 'Bearer',
+    expiresIn: 900,
   };
 
   beforeEach(() => {
@@ -27,7 +29,10 @@ describe('RequestInterceptor', () => {
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),
         SessionTokenService,
-        { provide: dependencyNames.sessionLockService, useValue: { run: (operation: () => Observable<unknown>) => defer(operation) } },
+        {
+          provide: dependencyNames.sessionLockService,
+          useValue: { run: (operation: () => Observable<unknown>) => defer(operation) },
+        },
         { provide: dependencyNames.sessionTokenService, useExisting: SessionTokenService },
         { provide: HTTP_INTERCEPTORS, useClass: RequestInterceptor, multi: true },
       ],
@@ -91,7 +96,9 @@ describe('RequestInterceptor', () => {
     const subscription = sessionTokenService.accessTokenInvalidated$.subscribe(invalidated);
     httpClient.get('/api/tasks').subscribe({ error: () => undefined });
     requests.expectOne('/api/tasks').flush({}, { status: 401, statusText: 'Unauthorized' });
-    requests.expectOne('/api/accounts/refresh').flush({}, { status: 401, statusText: 'Unauthorized' });
+    requests
+      .expectOne('/api/accounts/refresh')
+      .flush({}, { status: 401, statusText: 'Unauthorized' });
     expect(sessionTokenService.getAccessToken()).toBeNull();
     expect(invalidated).toHaveBeenCalledTimes(1);
     subscription.unsubscribe();

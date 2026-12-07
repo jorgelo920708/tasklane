@@ -20,9 +20,8 @@ export class RequestInterceptor implements HttpInterceptor {
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
     if (!request.url.startsWith('/api/')) return next.handle(request);
 
-    const isAuthenticationRequest = /^\/api\/accounts\/(login|register|refresh|logout)(?:[?#]|$)/.test(
-      request.url,
-    );
+    const isAuthenticationRequest =
+      /^\/api\/accounts\/(login|register|refresh|logout)(?:[?#]|$)/.test(request.url);
     const accessToken = isAuthenticationRequest ? null : this.sessionTokenService.getAccessToken();
     const version = this.sessionTokenService.getVersion();
     const headers: Record<string, string> = { 'X-TaskLane-Request': '1' };
@@ -36,15 +35,19 @@ export class RequestInterceptor implements HttpInterceptor {
 
         return this.sessionTokenService.refreshAfterRejection(accessToken, version).pipe(
           switchMap((replacement) =>
-            next.handle(authenticatedRequest.clone({
-              setHeaders: { Authorization: 'Bearer ' + replacement },
-            })).pipe(
-              catchError((retryError: unknown) => {
-                if (retryError instanceof HttpErrorResponse && retryError.status === 401)
-                  this.sessionTokenService.invalidate(replacement);
-                return throwError(() => retryError);
-              }),
-            ),
+            next
+              .handle(
+                authenticatedRequest.clone({
+                  setHeaders: { Authorization: 'Bearer ' + replacement },
+                }),
+              )
+              .pipe(
+                catchError((retryError: unknown) => {
+                  if (retryError instanceof HttpErrorResponse && retryError.status === 401)
+                    this.sessionTokenService.invalidate(replacement);
+                  return throwError(() => retryError);
+                }),
+              ),
           ),
         );
       }),

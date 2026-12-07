@@ -87,7 +87,10 @@ describe('AuthenticationEffects', () => {
         SessionTokenService,
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: dependencyNames.sessionLockService, useValue: { run: (operation: () => Observable<unknown>) => defer(operation) } },
+        {
+          provide: dependencyNames.sessionLockService,
+          useValue: { run: (operation: () => Observable<unknown>) => defer(operation) },
+        },
         { provide: dependencyNames.sessionTokenService, useExisting: SessionTokenService },
         provideMockActions(() => actions),
         { provide: dependencyNames.authenticationService, useValue: service },
@@ -150,7 +153,12 @@ describe('AuthenticationEffects', () => {
   it('logs out when the current access token is rejected', () => {
     const results: Action[] = [];
     const subscription = effects.sessionExpired$.subscribe((action) => results.push(action));
-    sessionTokenService.acceptLogin({ account, accessToken: 'expired-token', tokenType: 'Bearer', expiresIn: 900 });
+    sessionTokenService.acceptLogin({
+      account,
+      accessToken: 'expired-token',
+      tokenType: 'Bearer',
+      expiresIn: 900,
+    });
     sessionTokenService.invalidate('expired-token');
     expect(results).toEqual([authenticationActions.loggedOut()]);
     subscription.unsubscribe();

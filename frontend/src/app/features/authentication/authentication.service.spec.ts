@@ -18,7 +18,10 @@ describe('AuthenticationService', () => {
       providers: [
         AuthenticationService,
         SessionTokenService,
-        { provide: dependencyNames.sessionLockService, useValue: { run: (operation: () => Observable<unknown>) => defer(operation) } },
+        {
+          provide: dependencyNames.sessionLockService,
+          useValue: { run: (operation: () => Observable<unknown>) => defer(operation) },
+        },
         { provide: dependencyNames.sessionTokenService, useExisting: SessionTokenService },
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -37,7 +40,9 @@ describe('AuthenticationService', () => {
 
   it('restores the session through the refresh cookie', () => {
     service.restoreSession().subscribe((result) => expect(result).toEqual(account));
-    requests.expectOne('/api/accounts/refresh').flush({ account, accessToken: 'restored', tokenType: 'Bearer', expiresIn: 900 });
+    requests
+      .expectOne('/api/accounts/refresh')
+      .flush({ account, accessToken: 'restored', tokenType: 'Bearer', expiresIn: 900 });
     expect(sessionTokenService.getAccessToken()).toBe('restored');
   });
 
@@ -57,7 +62,12 @@ describe('AuthenticationService', () => {
   });
 
   it('revokes the server-side session and clears the in-memory token', () => {
-    sessionTokenService.acceptLogin({ account, accessToken: 'test-token', tokenType: 'Bearer', expiresIn: 900 });
+    sessionTokenService.acceptLogin({
+      account,
+      accessToken: 'test-token',
+      tokenType: 'Bearer',
+      expiresIn: 900,
+    });
     service.logout().subscribe();
     requests.expectOne('/api/accounts/logout').flush(null);
     expect(sessionTokenService.getAccessToken()).toBeNull();

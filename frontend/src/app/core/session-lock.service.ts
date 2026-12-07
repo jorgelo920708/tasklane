@@ -10,9 +10,10 @@ export class SessionLockService {
     return defer(() => {
       // Serialize cookie-changing requests across tabs when Web Locks are available.
       const locks = this.document.defaultView?.navigator.locks;
-      return locks
-        ? from(locks.request('tasklane-auth-session', () => firstValueFrom(operation())))
-        : operation();
+      if (!locks) return operation();
+      // Web Locks resolves with the awaited callback result, not the callback's Promise.
+      const result = locks.request('tasklane-auth-session', () => firstValueFrom(operation()));
+      return from(result as Promise<T>);
     });
   }
 }

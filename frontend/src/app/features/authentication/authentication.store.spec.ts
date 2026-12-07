@@ -1,9 +1,11 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { Action } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Subject, of, throwError } from 'rxjs';
+import { Subject, Observable, defer, of, throwError } from 'rxjs';
 import { dependencyNames } from '../../core/dependency-names';
 import { AuthenticationService } from './authentication.service';
 import { SessionTokenService } from '../../core/session-token.service';
@@ -74,7 +76,7 @@ describe('AuthenticationEffects', () => {
   beforeEach(() => {
     actions = new Subject();
     service = jasmine.createSpyObj<AuthenticationService>('AuthenticationService', [
-      'me',
+      'restoreSession',
       'authenticate',
       'logout',
     ]);
@@ -83,6 +85,9 @@ describe('AuthenticationEffects', () => {
       providers: [
         AuthenticationEffects,
         SessionTokenService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: dependencyNames.sessionLockService, useValue: { run: (operation: () => Observable<unknown>) => defer(operation) } },
         { provide: dependencyNames.sessionTokenService, useExisting: SessionTokenService },
         provideMockActions(() => actions),
         { provide: dependencyNames.authenticationService, useValue: service },
@@ -98,7 +103,7 @@ describe('AuthenticationEffects', () => {
     sessionTokenService.clear();
   });
   it('restores an account and handles absent sessions', () => {
-    service.me.and.returnValues(
+    service.restoreSession.and.returnValues(
       throwError(() => new Error()),
       of(account),
     );
@@ -145,7 +150,7 @@ describe('AuthenticationEffects', () => {
   it('logs out when the current access token is rejected', () => {
     const results: Action[] = [];
     const subscription = effects.sessionExpired$.subscribe((action) => results.push(action));
-    sessionTokenService.setAccessToken('expired-token');
+    sessionTokenService.acceptLogin({ account, accessToken: 'expired-token', tokenType: 'Bearer', expiresIn: 900 });
     sessionTokenService.invalidate('expired-token');
     expect(results).toEqual([authenticationActions.loggedOut()]);
     subscription.unsubscribe();

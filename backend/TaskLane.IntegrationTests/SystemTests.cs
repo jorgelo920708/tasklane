@@ -53,8 +53,21 @@ public sealed class SystemTests(SystemFixture fixture) : IClassFixture<SystemFix
         Assert.Equal(JwtTokenService.LifetimeSeconds, payload.GetProperty("expiresIn").GetInt32());
         var accessToken = payload.GetProperty("accessToken").GetString();
         Assert.False(string.IsNullOrWhiteSpace(accessToken));
-        Assert.False(response.Headers.Contains("Set-Cookie"));
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        Assert.False(payload.TryGetProperty("refreshToken", out _));
+        _ = ReadRefreshCookie(response);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+    }
+
+    private static string ReadRefreshCookie(HttpResponseMessage response)
+    {
+        var cookie = Assert.Single(response.Headers.GetValues("Set-Cookie"));
+        Assert.StartsWith("tasklane_refresh=", cookie, StringComparison.Ordinal);
+        Assert.Contains("httponly", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("secure", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("samesite=strict", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("path=/api/accounts", cookie, StringComparison.OrdinalIgnoreCase);
+        return cookie.Split(';')[0];
     }
 
     [Fact]
@@ -67,6 +80,7 @@ public sealed class SystemTests(SystemFixture fixture) : IClassFixture<SystemFix
         Assert.Equal(email.ToLowerInvariant(), me.GetProperty("email").GetString());
         Assert.False(me.TryGetProperty("passwordHash", out _));
         Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsJsonAsync("/api/accounts/logout", new { })).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/accounts/me")).StatusCode);
         client.DefaultRequestHeaders.Authorization = null;
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/accounts/me")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsJsonAsync("/api/accounts/login", new { email, password = "wrong" })).StatusCode);
@@ -81,6 +95,7 @@ public sealed class SystemTests(SystemFixture fixture) : IClassFixture<SystemFix
         var validToken = client.DefaultRequestHeaders.Authorization!.Parameter!;
         var parsedToken = new JwtSecurityTokenHandler().ReadJwtToken(validToken);
         var subject = parsedToken.Subject;
+        var sessionId = parsedToken.Claims.Single(claim => claim.Type == "sid").Value;
         Assert.True(Guid.TryParse(subject, out _));
         Assert.Equal(JwtTokenService.Issuer, parsedToken.Issuer);
         Assert.Contains(JwtTokenService.Audience, parsedToken.Audiences);
@@ -91,7 +106,7 @@ public sealed class SystemTests(SystemFixture fixture) : IClassFixture<SystemFix
         string CreateToken(string issuer, string audience, string owner, DateTime expires, SymmetricSecurityKey key)
         {
             var token = new JwtSecurityToken(issuer, audience,
-                [new Claim(JwtRegisteredClaimNames.Sub, owner)],
+                [new Claim(JwtRegisteredClaimNames.Sub, owner), new Claim("sid", sessionId)],
                 now.AddMinutes(-5), expires, new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
@@ -99,6 +114,7 @@ public sealed class SystemTests(SystemFixture fixture) : IClassFixture<SystemFix
         var invalidTokens = new[]
         {
             "not-a-jwt",
+            CreateToken(JwtTokenService.Issuer, JwtTokenService.Audience, Guid.NewGuid().ToString(), now.AddMinutes(5), signingKey),
             CreateToken(JwtTokenService.Issuer, JwtTokenService.Audience, subject, now.AddMinutes(5), new SymmetricSecurityKey(RandomNumberGenerator.GetBytes(32))),
             CreateToken(JwtTokenService.Issuer, JwtTokenService.Audience, subject, now.AddMinutes(-1), signingKey),
             CreateToken("another-issuer", JwtTokenService.Audience, subject, now.AddMinutes(5), signingKey),
@@ -113,6 +129,79 @@ public sealed class SystemTests(SystemFixture fixture) : IClassFixture<SystemFix
         client.DefaultRequestHeaders.Authorization = null;
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/tasks")).StatusCode);
     }
+    [Fact]
+    public async Task RefreshRotatesHashedTokensAndReplayRevokesTheSession()
+    {
+        using var client = fixture.Client();
+        var registration = await client.PostAsJsonAsync("/api/accounts/register", new
+        {
+            name = "Rotation Test",
+            email = $"rotation-{Guid.NewGuid()}@example.test",
+            password = "ValidPassword123!"
+        });
+        await Authorize(client, registration, HttpStatusCode.Created);
+        var firstCookie = ReadRefreshCookie(registration);
+        var rawRefresh = firstCookie[(firstCookie.IndexOf('=') + 1)..];
+        var hash = Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(rawRefresh)));
+        await using var database = NpgsqlDataSource.Create(fixture.Database.GetConnectionString());
+        await using var lookup = database.CreateCommand("SELECT token_hash FROM auth_refresh_tokens WHERE token_hash=$1");
+        lookup.Parameters.AddWithValue(hash);
+        Assert.Equal(hash, await lookup.ExecuteScalarAsync());
+
+        client.DefaultRequestHeaders.Authorization = null;
+        client.DefaultRequestHeaders.Add("Cookie", firstCookie);
+        var refreshed = await client.PostAsJsonAsync("/api/accounts/refresh", new { });
+        await Authorize(client, refreshed, HttpStatusCode.OK);
+        var secondCookie = ReadRefreshCookie(refreshed);
+        Assert.NotEqual(firstCookie, secondCookie);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/tasks")).StatusCode);
+
+        // The first cookie is still present on this manual HTTP client.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsJsonAsync("/api/accounts/refresh", new { })).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/tasks")).StatusCode);
+        client.DefaultRequestHeaders.Authorization = null;
+        client.DefaultRequestHeaders.Remove("Cookie");
+        client.DefaultRequestHeaders.Add("Cookie", secondCookie);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsJsonAsync("/api/accounts/refresh", new { })).StatusCode);
+    }
+
+    [Fact]
+    public async Task LogoutWithOnlyRefreshCookieRevokesAccessToken()
+    {
+        using var client = fixture.Client();
+        var registration = await client.PostAsJsonAsync("/api/accounts/register", new
+        {
+            name = "Logout Test",
+            email = $"logout-{Guid.NewGuid()}@example.test",
+            password = "ValidPassword123!"
+        });
+        await Authorize(client, registration, HttpStatusCode.Created);
+        var bearer = client.DefaultRequestHeaders.Authorization;
+        client.DefaultRequestHeaders.Authorization = null;
+        client.DefaultRequestHeaders.Add("Cookie", ReadRefreshCookie(registration));
+        var logout = await client.PostAsJsonAsync("/api/accounts/logout", new { });
+        Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);
+        Assert.Contains("expires=", Assert.Single(logout.Headers.GetValues("Set-Cookie")), StringComparison.OrdinalIgnoreCase);
+        client.DefaultRequestHeaders.Authorization = bearer;
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/tasks")).StatusCode);
+        client.DefaultRequestHeaders.Authorization = null;
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsJsonAsync("/api/accounts/refresh", new { })).StatusCode);
+    }
+
+    [Fact]
+    public async Task LoginAttemptsAreLimitedAcrossNormalizedEmailVariants()
+    {
+        using var client = fixture.Client();
+        var email = $"throttle-{Guid.NewGuid()}@example.test";
+        for (var attempt = 0; attempt < 10; attempt++)
+        {
+            var rejected = await client.PostAsJsonAsync("/api/accounts/login", new { email = attempt % 2 == 0 ? email : email.ToUpperInvariant(), password = "wrong" });
+            Assert.Equal(HttpStatusCode.Unauthorized, rejected.StatusCode);
+        }
+        var limited = await client.PostAsJsonAsync("/api/accounts/login", new { email, password = "wrong" });
+        Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
+    }
+
     [Fact]
     public async Task SwaggerDocumentsBearerAuthentication()
     {

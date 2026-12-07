@@ -32,6 +32,7 @@ public class AccountServiceTests
     {
         public string Hash(string password) => "hashed:" + password;
         public bool Verify(string hash, string password) => hash == Hash(password);
+        public void VerifyUnknownAccount(string password) => _ = Verify("dummy", password);
     }
     private sealed class AccountStub : IAccountRepository
     {

@@ -21,6 +21,7 @@ services:
       ConnectionStrings__Database: Host=postgres;Database=tasklane;Username=tasklane;Password=tasklane_local_demo
       Demo__Enabled: "true"
       Authentication__JwtKeyDirectory: /keys
+      Authentication__AllowInsecureRefreshCookie: "true"
     volumes: [keys:/keys]
     depends_on:
       postgres:

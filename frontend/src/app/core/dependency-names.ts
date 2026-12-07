@@ -1,4 +1,5 @@
 export const dependencyNames = {
+  sessionLockService: 'session_lock_service',
   sessionTokenService: 'session_token_service',
   authenticationService: 'authentication_service',
   authenticationFacade: 'authentication_facade',

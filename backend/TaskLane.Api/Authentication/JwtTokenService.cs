@@ -7,24 +7,27 @@ using TaskLane.Application;
 
 namespace TaskLane.Api.Authentication;
 
+public sealed record AccessGrant(string Token, int ExpiresIn);
+
 public sealed class JwtTokenService(SymmetricSecurityKey signingKey)
 {
     public const string Issuer = "TaskLane";
     public const string Audience = "TaskLane.Api";
-    public const int LifetimeSeconds = 1800;
+    public const int LifetimeSeconds = 900;
 
-    public string Issue(Account account)
+    public AccessGrant Issue(AuthenticationSession session)
     {
         var now = DateTime.UtcNow;
         var claims = new[]
         {
-            new Claim(JwtRegisteredClaimNames.Sub, account.Id.ToString()),
-            new Claim(JwtRegisteredClaimNames.Name, account.Name),
+            new Claim(JwtRegisteredClaimNames.Sub, session.UserId.ToString()),
+            new Claim("sid", session.Id.ToString()),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new Claim(JwtRegisteredClaimNames.Iat, new DateTimeOffset(now).ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture), ClaimValueTypes.Integer64)
         };
-        var token = new JwtSecurityToken(Issuer, Audience, claims, now, now.AddSeconds(LifetimeSeconds), new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256));
-        return new JwtSecurityTokenHandler().WriteToken(token);
+        var expiry = session.ExpiresAt < now.AddSeconds(LifetimeSeconds) ? session.ExpiresAt : now.AddSeconds(LifetimeSeconds);
+        var token = new JwtSecurityToken(Issuer, Audience, claims, now, expiry, new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256));
+        return new AccessGrant(new JwtSecurityTokenHandler().WriteToken(token), Math.Max(0, (int)(expiry - now).TotalSeconds));
     }
 
     public static SymmetricSecurityKey LoadSigningKey(IConfiguration configuration)

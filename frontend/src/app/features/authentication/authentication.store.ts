@@ -77,7 +77,7 @@ export class AuthenticationEffects {
     this.actions$.pipe(
       ofType(authenticationActions.restore),
       exhaustMap(() =>
-        this.authenticationService.me().pipe(
+        this.authenticationService.restoreSession().pipe(
           map((account) => authenticationActions.restored({ account })),
           catchError(() => of(authenticationActions.restored({ account: null }))),
         ),

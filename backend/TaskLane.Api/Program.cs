@@ -1,4 +1,6 @@
 using System.IdentityModel.Tokens.Jwt;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Diagnostics;
@@ -17,7 +19,7 @@ builder.Services.AddOpenApi(options =>
     options.AddDocumentTransformer((document, context, cancellationToken) =>
     {
         document.Info.Title = "TaskLane REST API";
-        document.Info.Description = "Register or log in, copy the accessToken, and select Authorize to explore protected task endpoints. Write requests require X-TaskLane-Request: 1.";
+        document.Info.Description = "Register or log in, copy the accessToken, and select Authorize to explore protected task endpoints. Write requests require X-TaskLane-Request: 1. Refresh and logout use the HttpOnly refresh cookie.";
         document.Servers = [new OpenApiServer { Url = "/" }];
         document.Components ??= new OpenApiComponents();
         document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
@@ -65,19 +67,41 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
         RequireExpirationTime = true,
         ValidateLifetime = true,
         ClockSkew = TimeSpan.Zero,
-        NameClaimType = JwtRegisteredClaimNames.Name
+        NameClaimType = JwtRegisteredClaimNames.Sub
     };
     options.Events = new JwtBearerEvents
     {
-        OnTokenValidated = context =>
+        OnTokenValidated = async context =>
         {
-            if (!Guid.TryParse(context.Principal?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value, out var ownerId) || ownerId == Guid.Empty)
-                context.Fail("Invalid subject.");
-            return Task.CompletedTask;
+            if (!Guid.TryParse(context.Principal?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value, out var ownerId) || ownerId == Guid.Empty ||
+                !Guid.TryParse(context.Principal?.FindFirst("sid")?.Value, out var sessionId) || sessionId == Guid.Empty)
+            {
+                context.Fail("Invalid session claims.");
+                return;
+            }
+            var sessions = context.HttpContext.RequestServices.GetRequiredService<AuthenticationSessionService>();
+            if (!await sessions.IsActiveAsync(sessionId, ownerId, context.HttpContext.RequestAborted))
+                context.Fail("Inactive session.");
         }
     };
 });
 builder.Services.AddAuthorization();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddFixedWindowLimiter("credentials", limiter =>
+    {
+        limiter.PermitLimit = 120;
+        limiter.Window = TimeSpan.FromMinutes(1);
+        limiter.QueueLimit = 0;
+    });
+    options.AddFixedWindowLimiter("refresh", limiter =>
+    {
+        limiter.PermitLimit = 240;
+        limiter.Window = TimeSpan.FromMinutes(1);
+        limiter.QueueLimit = 0;
+    });
+});
 var connectionString = builder.Configuration.GetConnectionString("Database") ?? throw new InvalidOperationException("ConnectionStrings:Database must be configured.");
 builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
 builder.Services.AddScoped<ITaskRepository, TaskRepository>();
@@ -85,12 +109,16 @@ builder.Services.AddScoped<IAccountRepository, AccountRepository>();
 builder.Services.AddSingleton<IPasswordService, PasswordService>();
 builder.Services.AddScoped<TaskService>();
 builder.Services.AddScoped<AccountService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<IAuthenticationSessionRepository, AuthenticationSessionRepository>();
+builder.Services.AddScoped<ILoginAttemptRepository, LoginAttemptRepository>();
+builder.Services.AddScoped<AuthenticationSessionService>();
 var app = builder.Build();
 app.UseExceptionHandler(error => error.Run(async context =>
 {
     var exception = context.Features.Get<IExceptionHandlerFeature>()?.Error;
-    var status = exception switch { ArgumentException => 400, DuplicateEmailException => 409, _ => 500 };
-    await Results.Problem(statusCode: status, title: status switch { 400 => "Validation failed", 409 => "Email already registered", _ => "An unexpected error occurred" }, detail: status == 400 ? exception?.Message : null).ExecuteAsync(context);
+    var status = exception switch { ArgumentException => 400, DuplicateEmailException => 409, LoginRateLimitException => 429, _ => 500 };
+    await Results.Problem(statusCode: status, title: status switch { 400 => "Validation failed", 409 => "Email already registered", 429 => "Too many login attempts. Try again later.", _ => "An unexpected error occurred" }, detail: status == 400 ? exception?.Message : null).ExecuteAsync(context);
 }));
 // A non-simple header prevents browser CSRF; no cross-origin policy is enabled.
 app.Use(async (context, next) =>
@@ -106,6 +134,8 @@ app.Use(async (context, next) =>
     await next(context);
 });
 app.UseStatusCodePages(async context => await Results.Problem(statusCode: context.HttpContext.Response.StatusCode).ExecuteAsync(context.HttpContext));
+app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

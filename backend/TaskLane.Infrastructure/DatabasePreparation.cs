@@ -40,6 +40,7 @@ public static class DatabasePreparation
             record.Parameters.AddWithValue(resource);
             await record.ExecuteNonQueryAsync(cancellationToken);
         }
+        await ExecuteAsync("DELETE FROM auth_sessions WHERE expires_at <= now(); DELETE FROM auth_login_attempts WHERE window_ends_at <= now()", connection, transaction, cancellationToken);
         if (seedDemo)
         {
             var passwords = new PasswordService();

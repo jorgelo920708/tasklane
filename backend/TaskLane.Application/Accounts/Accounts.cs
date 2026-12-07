@@ -13,6 +13,7 @@ public interface IPasswordService
 {
     string Hash(string password);
     bool Verify(string hash, string password);
+    void VerifyUnknownAccount(string password);
 }
 public sealed class AccountService(IAccountRepository repository, IPasswordService passwords)
 {
@@ -32,10 +33,17 @@ public sealed class AccountService(IAccountRepository repository, IPasswordServi
         if (!await repository.CreateAsync(account, cancellationToken)) throw new DuplicateEmailException();
         return account;
     }
+    public Task<Account?> GetAsync(Guid id, CancellationToken cancellationToken) => repository.FindByIdAsync(id, cancellationToken);
     public async Task<Account?> LoginAsync(string email, string password, CancellationToken cancellationToken)
     {
         var account = await repository.FindByEmailAsync(NormalizeEmail(email), cancellationToken);
-        return account is not null && passwords.Verify(account.PasswordHash, password) ? account : null;
+        if (password.Length is < 1 or > 128) return null;
+        if (account is null)
+        {
+            passwords.VerifyUnknownAccount(password);
+            return null;
+        }
+        return passwords.Verify(account.PasswordHash, password) ? account : null;
     }
 }
 public sealed class DuplicateEmailException : Exception;

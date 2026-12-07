@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { Observable, defer } from 'rxjs';
 import { dependencyNames } from '../../core/dependency-names';
 import { SessionTokenService } from '../../core/session-token.service';
 import { AuthenticationService } from './authentication.service';
@@ -17,6 +18,7 @@ describe('AuthenticationService', () => {
       providers: [
         AuthenticationService,
         SessionTokenService,
+        { provide: dependencyNames.sessionLockService, useValue: { run: (operation: () => Observable<unknown>) => defer(operation) } },
         { provide: dependencyNames.sessionTokenService, useExisting: SessionTokenService },
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -33,9 +35,10 @@ describe('AuthenticationService', () => {
     sessionTokenService.clear();
   });
 
-  it('loads the authenticated profile', () => {
-    service.me().subscribe((result) => expect(result).toEqual(account));
-    requests.expectOne('/api/accounts/me').flush(account);
+  it('restores the session through the refresh cookie', () => {
+    service.restoreSession().subscribe((result) => expect(result).toEqual(account));
+    requests.expectOne('/api/accounts/refresh').flush({ account, accessToken: 'restored', tokenType: 'Bearer', expiresIn: 900 });
+    expect(sessionTokenService.getAccessToken()).toBe('restored');
   });
 
   it('stores access tokens from login and registration and returns only the profile', () => {
@@ -47,16 +50,16 @@ describe('AuthenticationService', () => {
         account,
         accessToken: 'test-token',
         tokenType: 'Bearer',
-        expiresIn: 1800,
+        expiresIn: 900,
       });
       expect(sessionTokenService.getAccessToken()).toBe('test-token');
     }
   });
 
-  it('discards the local token on logout without a server-side session', () => {
-    sessionTokenService.setAccessToken('test-token');
+  it('revokes the server-side session and clears the in-memory token', () => {
+    sessionTokenService.acceptLogin({ account, accessToken: 'test-token', tokenType: 'Bearer', expiresIn: 900 });
     service.logout().subscribe();
+    requests.expectOne('/api/accounts/logout').flush(null);
     expect(sessionTokenService.getAccessToken()).toBeNull();
-    requests.expectNone('/api/accounts/logout');
   });
 });

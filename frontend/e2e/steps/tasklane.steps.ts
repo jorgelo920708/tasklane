@@ -227,3 +227,26 @@ Then(
     assert.equal(response.status(), 201);
   },
 );
+
+Then('the browser renews access without storing credentials in web storage', async function (this: TaskLaneWorld) {
+  const cookies = await this.context.cookies(this.application.baseUrl + '/api/accounts/refresh');
+  const refresh = cookies.find((cookie) => cookie.name === 'tasklane_refresh');
+  assert.ok(refresh?.httpOnly);
+  assert.equal(refresh.sameSite, 'Strict');
+  if (this.application.baseUrl.startsWith('https:')) assert.equal(refresh.secure, true);
+  assert.equal(
+    await this.page.evaluate(() => localStorage.getItem('tasklane_access_token') === null && sessionStorage.getItem('tasklane_access_token') === null),
+    true,
+  );
+  const matcher = '**/api/tasks?*';
+  await this.page.route(matcher, (route) => route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }), { times: 1 });
+  const refreshed = this.page.waitForResponse((response) =>
+    response.url().endsWith('/api/accounts/refresh') && response.status() === 200,
+  );
+  await this.page.getByLabel('Search title', { exact: true }).fill('no matching title');
+  await refreshed;
+  await this.page.getByText('No tasks found', { exact: true }).waitFor();
+  assert.equal(this.page.url(), this.application.baseUrl + '/tasks');
+  await this.page.getByLabel('Search title', { exact: true }).fill('Calendar');
+  await this.application.taskRow(this.title).waitFor();
+});

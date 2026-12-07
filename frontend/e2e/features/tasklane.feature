@@ -42,3 +42,8 @@ Feature: Personal task management
 
  Scenario: Interactive API documentation supports JWT and writes
   Then Swagger UI can authorize and execute a protected API request
+
+ Scenario: Secure session refresh and in-memory access tokens
+  Given I have registered an independent account
+  When I create a calendar-dated task
+  Then the browser renews access without storing credentials in web storage

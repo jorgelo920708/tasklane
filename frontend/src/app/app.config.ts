@@ -6,6 +6,7 @@ import { provideEffects } from '@ngrx/effects';
 import { routes } from './app.routes';
 import { RequestInterceptor } from './core/request.interceptor';
 import { SessionTokenService } from './core/session-token.service';
+import { SessionLockService } from './core/session-lock.service';
 import { dependencyNames } from './core/dependency-names';
 import { authenticationProviders } from './features/authentication/authentication.providers';
 import {
@@ -22,6 +23,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideHttpClient(withInterceptorsFromDi()),
+    { provide: dependencyNames.sessionLockService, useClass: SessionLockService },
     { provide: dependencyNames.sessionTokenService, useClass: SessionTokenService },
     { provide: HTTP_INTERCEPTORS, useClass: RequestInterceptor, multi: true },
     provideStore({

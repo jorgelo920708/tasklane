@@ -1,0 +1,21 @@
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="application-layout__header">
+  <a routerLink="/tasks" class="application-layout__brand">TaskLane</a>
+  @if (authenticationViewModel$ | async; as state) {
+    @if (state.account; as account) {
+      <div class="application-layout__account">
+        <span>{{ account.name }}</span><button
+          class="secondary"
+          [disabled]="state.loading"
+          (click)="logout()"
+        >
+          {{ state.loading ? 'Logging out…' : 'Log out' }}
+        </button>
+      </div>
+    }
+    @if (state.error) {
+      <p class="error" role="alert">{{ state.error }}</p>
+    }
+  }
+</header>
+<main id="main-content" class="application-layout__main"><router-outlet /></main>

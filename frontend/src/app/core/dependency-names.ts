@@ -1,0 +1,9 @@
+export const dependencyNames = {
+  authenticationService: 'authentication_service',
+  authenticationFacade: 'authentication_facade',
+  tasksService: 'tasks_service',
+  taskListFacade: 'task_list_facade',
+  taskDetailFacade: 'task_detail_facade',
+  taskFormFacade: 'task_form_facade',
+  tasksScheduler: 'tasks_scheduler',
+} as const;

@@ -1,0 +1,67 @@
+.task-list {
+  &__heading,
+  &__filters,
+  &__item,
+  &__metadata,
+  &__actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  &__heading,
+  &__item {
+    justify-content: space-between;
+  }
+
+  &__filters {
+    align-items: end;
+    flex-wrap: wrap;
+    margin: 2rem 0;
+  }
+
+  &__filters div:first-child {
+    flex: 1;
+    min-width: 12rem;
+  }
+
+  &__items {
+    list-style: none;
+    padding: 0;
+  }
+
+  &__item {
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 0;
+    flex-wrap: wrap;
+  }
+
+  &__title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  &__metadata {
+    flex-wrap: wrap;
+    margin-top: 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  &__actions {
+    flex-wrap: wrap;
+  }
+
+  &__empty {
+    padding: 2rem;
+    text-align: center;
+    border: 1px dashed var(--border);
+  }
+}
+
+@media (width <= 40rem) {
+  .task-list__heading {
+    align-items: start;
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,29 @@
+.application-layout {
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.2rem max(1rem, calc((100vw - 70rem) / 2));
+    border-bottom: 1px solid var(--border);
+    background: white;
+  }
+
+  &__brand {
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  &__account {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  &__main {
+    max-width: 70rem;
+    margin: auto;
+    padding: 2rem 1rem;
+  }
+}

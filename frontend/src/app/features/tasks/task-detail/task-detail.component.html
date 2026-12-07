@@ -1,0 +1,28 @@
+<a routerLink="/tasks">Back to tasks</a>
+@if (taskListViewModel$ | async; as state) {
+  @if (state.loading) {
+    <p role="status">Loading task…</p>
+  }
+  @if (state.error) {
+    <p class="error" role="alert">{{ state.error }} <button (click)="retry()">Try again</button></p>
+  }
+  @if (state.selected; as task) {
+    <article class="task-detail">
+      <h1>{{ task.title }}</h1>
+      <dl>
+        <dt>Status</dt>
+        <dd>{{ taskStatusLabels[task.status] }}</dd>
+        <dt>Due date</dt>
+        <dd>
+          {{ task.dueDate }}
+          @if (task.isOverdue) {
+            <strong class="error">Overdue</strong>
+          }
+        </dd>
+      </dl>
+      <h2>Description</h2>
+      <p class="task-detail__description">{{ task.description || 'No description provided.' }}</p>
+      <a class="button" [routerLink]="['/tasks', task.id, 'edit']">Edit task</a>
+    </article>
+  }
+}

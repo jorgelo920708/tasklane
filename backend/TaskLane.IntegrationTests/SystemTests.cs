@@ -1,0 +1,128 @@
+using TaskLane.Domain;
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Npgsql;
+using TaskLane.Application;
+using TaskLane.Infrastructure;
+using Testcontainers.PostgreSql;
+
+namespace TaskLane.IntegrationTests;
+
+public sealed class SystemFixture : IAsyncLifetime
+{
+    public PostgreSqlContainer Database { get; } = new PostgreSqlBuilder("postgres:17.7-alpine").Build();
+    public WebApplicationFactory<Program> Factory { get; private set; } = null!;
+    public async Task InitializeAsync()
+    {
+        await Database.StartAsync();
+        Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.UseSetting("ConnectionStrings:Database", Database.GetConnectionString()).UseSetting("Demo:Enabled", "true"));
+        using var client = Factory.CreateClient();
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/health")).StatusCode);
+    }
+    public async Task DisposeAsync() { await Factory.DisposeAsync(); await Database.DisposeAsync(); }
+    public HttpClient Client()
+    {
+        var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true, AllowAutoRedirect = false });
+        client.DefaultRequestHeaders.Add("X-TaskLane-Request", "1");
+        return client;
+    }
+}
+public sealed class SystemTests(SystemFixture fixture) : IClassFixture<SystemFixture>
+{
+    private static async Task Register(HttpClient client)
+    {
+        var result = await client.PostAsJsonAsync("/api/accounts/register", new { name = "Integration User", email = $"user-{Guid.NewGuid()}@example.test", password = "ValidPassword123!" });
+        Assert.Equal(HttpStatusCode.Created, result.StatusCode);
+    }
+    [Fact]
+    public async Task RegistrationLoginLogoutAndNormalizedEmail()
+    {
+        using var client = fixture.Client();
+        var email = $"User-{Guid.NewGuid()}@Example.Test";
+        Assert.Equal(HttpStatusCode.Created, (await client.PostAsJsonAsync("/api/accounts/register", new { name = "Ada", email, password = "ValidPassword123!" })).StatusCode);
+        var me = await client.GetFromJsonAsync<JsonElement>("/api/accounts/me");
+        Assert.Equal(email.ToLowerInvariant(), me.GetProperty("email").GetString());
+        Assert.False(me.TryGetProperty("passwordHash", out _));
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsJsonAsync("/api/accounts/logout", new { })).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/accounts/me")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsJsonAsync("/api/accounts/login", new { email, password = "wrong" })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync("/api/accounts/login", new { email, password = "ValidPassword123!" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync("/api/accounts/register", new { name = "Another", email = email.ToLowerInvariant(), password = "ValidPassword123!" })).StatusCode);
+    }
+    [Fact]
+    public async Task CompleteCrudPreservesDatesAndIsolatesOwners()
+    {
+        using var owner = fixture.Client(); using var stranger = fixture.Client();
+        await Register(owner); await Register(stranger);
+        var created = await owner.PostAsJsonAsync("/api/tasks", new { title = "  Unique task  ", description = "Details", due_date = "2024-02-29", userId = Guid.NewGuid() });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var item = await created.Content.ReadFromJsonAsync<JsonElement>();
+        var id = item.GetProperty("id").GetString();
+        Assert.Equal("Unique task", item.GetProperty("title").GetString());
+        Assert.Equal("pending", item.GetProperty("status").GetString());
+        Assert.Equal("2024-02-29", item.GetProperty("due_date").GetString());
+        Assert.True(item.GetProperty("isOverdue").GetBoolean());
+        foreach (var status in new[] { "inProgress", "completed", "pending" })
+        {
+            var response = await owner.PutAsJsonAsync($"/api/tasks/{id}", new { title = "Updated", description = (string?)null, status, due_date = "2024-02-29" });
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Equal(status, (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("status").GetString());
+        }
+        Assert.Equal(HttpStatusCode.NotFound, (await stranger.GetAsync($"/api/tasks/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await stranger.PutAsJsonAsync($"/api/tasks/{id}", new { title = "Stolen", status = "completed", due_date = "2026-12-31" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await stranger.DeleteAsync($"/api/tasks/{id}")).StatusCode);
+        Assert.Empty(await stranger.GetFromJsonAsync<JsonElement[]>("/api/tasks") ?? []);
+        Assert.Single(await owner.GetFromJsonAsync<JsonElement[]>("/api/tasks?search=upDATed&status=pending") ?? []);
+        Assert.Empty(await owner.GetFromJsonAsync<JsonElement[]>("/api/tasks?status=completed") ?? []);
+        Assert.Equal(HttpStatusCode.NoContent, (await owner.DeleteAsync($"/api/tasks/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync($"/api/tasks/{id}")).StatusCode);
+    }
+    [Fact]
+    public async Task ValidationAndPublicEndpoints()
+    {
+        using var client = fixture.Client();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/tasks")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/openapi/v1.json")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/api/accounts/register", new { name = " ", email = "bad", password = "short" })).StatusCode);
+        await Register(client);
+        foreach (var body in new object[] { new { title = " ", due_date = "2026-01-01" }, new { title = "Missing date" }, new { title = "Invalid date", due_date = "2025-02-29" }, new { title = "Too long", description = new string('x', 2001), due_date = "2026-01-01" } })
+        {
+            var response = await client.PostAsJsonAsync("/api/tasks", body);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.Contains("application/problem+json", response.Content.Headers.ContentType?.ToString());
+        }
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/api/tasks?status=overdue")).StatusCode);
+        client.DefaultRequestHeaders.Remove("X-TaskLane-Request");
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync("/api/tasks", new { title = "Blocked", due_date = "2026-01-01" })).StatusCode);
+    }
+    [Fact]
+    public async Task MigrationsSeedsAndDatabaseConstraints()
+    {
+        await using var dataSource = NpgsqlDataSource.Create(fixture.Database.GetConnectionString());
+        await DatabasePreparation.PrepareAsync(dataSource, true, CancellationToken.None);
+        await DatabasePreparation.PrepareAsync(dataSource, true, CancellationToken.None);
+        await using var count = dataSource.CreateCommand("SELECT count(*) FROM users WHERE email IN ('alex@tasklane.local','sam@tasklane.local')");
+        Assert.Equal(2L, await count.ExecuteScalarAsync());
+        await using var seedCount = dataSource.CreateCommand("SELECT count(*) FROM tasks JOIN users ON tasks.owner_id=users.id WHERE email IN ('alex@tasklane.local','sam@tasklane.local')");
+        Assert.Equal(6L, await seedCount.ExecuteScalarAsync());
+        var accounts = new AccountRepository(dataSource);
+        var alex = await accounts.FindByEmailAsync("alex@tasklane.local", CancellationToken.None);
+        Assert.NotNull(alex); Assert.NotEqual("TaskLane!2026", alex.PasswordHash);
+        Assert.True(new PasswordService().Verify(alex.PasswordHash, "TaskLane!2026"));
+        var repository = new TaskRepository(dataSource);
+        var task = new TaskItem(Guid.NewGuid(), alex.Id, "Persistence", null, "pending", new DateOnly(2026, 3, 8));
+        await repository.SaveAsync(task, CancellationToken.None);
+        await using var reopened = NpgsqlDataSource.Create(fixture.Database.GetConnectionString());
+        Assert.Equal(task, await new TaskRepository(reopened).GetAsync(alex.Id, task.Id, CancellationToken.None));
+        await Assert.ThrowsAsync<PostgresException>(() => repository.SaveAsync(task with { Id = Guid.NewGuid(), OwnerId = Guid.NewGuid() }, CancellationToken.None));
+        await Assert.ThrowsAsync<PostgresException>(() => repository.SaveAsync(task with { Id = Guid.NewGuid(), Status = "overdue" }, CancellationToken.None));
+        await Assert.ThrowsAsync<PostgresException>(() => repository.SaveAsync(task with { Id = Guid.NewGuid(), Title = " " }, CancellationToken.None));
+        Assert.False(await accounts.CreateAsync(alex with { Id = Guid.NewGuid() }, CancellationToken.None));
+        await repository.UpdateAsync(task with { Title = "Evaluator edit" }, CancellationToken.None);
+        await DatabasePreparation.PrepareAsync(dataSource, true, CancellationToken.None);
+        Assert.Equal("Evaluator edit", (await repository.GetAsync(alex.Id, task.Id, CancellationToken.None))?.Title);
+    }
+}

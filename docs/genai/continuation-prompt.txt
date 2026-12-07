@@ -1,0 +1,317 @@
+Continue implementing TaskLane from the existing checkpoint.
+
+The previous response describes an unfinished application. Resume the
+work in:
+
+/Users/jorge/git/tasklane
+
+Do not create another project, regenerate the scaffolds, reset the
+repository, or discard existing changes.
+
+Keep following the complete original implementation requirements,
+including the simple UI, PostgreSQL setup, naming conventions,
+dependency injection, testing, Docker execution, and root genAI.md.
+
+1. HANDLE THE REJECTED ACTION CORRECTLY
+
+Automatic approval review rejected the rm -f command that attempted
+to delete the generated Weather sample file.
+
+Respect that rejection.
+
+- Leave the generated sample file in place.
+- Do not retry its deletion through another command or tool.
+- Do not attempt to bypass the approval restriction.
+- Record the rejected action and its reason in genAI.md.
+- Continue all independent implementation work that remains permitted.
+
+Removing that sample file is not a prerequisite for implementing
+authentication, persistence, task CRUD, the frontend, or tests.
+
+If another action is rejected, identify the specific action and reason,
+then continue independent work whenever possible. Do not treat a limited
+rejection as proof that the entire project is blocked.
+
+2. INSPECT AND PRESERVE THE CURRENT WORK
+
+Read:
+
+- Applicable AGENTS.md files.
+- The project ARCHITECTURE.md.
+- The root genAI.md.
+- README.md, if present.
+- Git working-tree status.
+- Existing source code, tests, dependencies, and configuration.
+
+Verify the actual project state before making changes.
+
+The previous report mentioned:
+
+- .NET SDK 10.0.404.
+- Angular 21.
+- NgRx 21.1.1.
+- Npgsql 10.0.2.
+- Nine passing backend tests.
+- A successful .NET solution build.
+- A successful generated Angular scaffold build.
+
+Treat those as reported checkpoint results, not proof that the application
+works. Preserve working dependencies and lockfiles unless a concrete
+compatibility issue requires a change.
+
+Create a short implementation checklist based on what actually exists,
+then proceed with implementation.
+
+3. COMPLETE POSTGRESQL PERSISTENCE
+
+Implement the missing data layer using PostgreSQL, Npgsql, and ADO.NET.
+
+Requirements:
+
+- Parameterized SQL.
+- Explicit result mapping.
+- Versioned SQL migrations.
+- A record of applied migrations.
+- users and tasks tables.
+- Unique normalized email addresses.
+- Foreign-key ownership between tasks and users.
+- Appropriate constraints and transactions.
+- Asynchronous operations and CancellationToken propagation.
+- Correct connection and NpgsqlDataSource lifetimes.
+
+Do not use Entity Framework, Dapper, Mediator, or MediatR.
+
+Implement an actual database preparation mechanism. Compose does not
+create application tables or demonstration data automatically.
+
+Provide an idempotent seed with two demonstration accounts and tasks.
+Store password hashes, document the demonstration credentials, and avoid
+duplicating or overwriting data during subsequent startups.
+
+4. COMPLETE AUTHENTICATION AND TASK APIs
+
+Implement:
+
+- User registration.
+- Login.
+- Logout behavior appropriate to the authentication mechanism.
+- Retrieval of the authenticated user.
+- Public and authenticated endpoints.
+- Task listing.
+- Task details.
+- Task creation.
+- Task editing.
+- Task status changes.
+- Task deletion.
+
+Enforce ownership on the server for every operation.
+
+A user must not be able to read, update, or delete another user's tasks
+by changing identifiers or submitting a different userId.
+
+Implement the agreed validation, status, and date rules.
+Use consistent HTTP responses and ProblemDetails where appropriate.
+
+Keep accounts and tasks clearly separated as API areas.
+
+Document the interpretation of the exercise's “second API” wording.
+Do not claim that this interpretation was confirmed by Ballast Lane.
+
+5. IMPLEMENT THE ACTUAL ANGULAR UI
+
+Replace the scaffold's placeholder experience with the requested
+TaskLane functionality.
+
+Keep the UI simple:
+
+- Login and registration forms.
+- A main task list.
+- Task title, status, and due date.
+- Clear create, view, edit, status-change, and delete actions.
+- A reusable create/edit form.
+- A simple details view or panel.
+- Delete confirmation.
+- Loading, empty, validation, success, and error states.
+- Responsive layout and accessible controls.
+- Readable typography, neutral colors, and one accent color.
+
+Do not add unrelated dashboards, charts, Kanban boards, or decorative
+complexity.
+
+Preserve the agreed architecture:
+
+- Standalone Angular components.
+- OnPush.
+- Reactive Forms.
+- Lazy-loaded routes.
+- Separate HTML, SCSS, TypeScript, and colocated spec files.
+- Feature-first organization.
+- NgRx Store, Actions, Effects, Reducers, Selectors, and State.
+- RxJS and facades.
+- Guards and interceptors.
+
+Use descriptive camelCase identifiers, including:
+
+dependencyNames
+tasksProviders
+tasksRoutes
+tasksActions
+taskListViewModel$
+tasksService
+httpClient
+
+Use constructor injection with centralized string constants:
+
+@Inject(dependencyNames.tasksService)
+
+Do not introduce DI.TASKS_SERVICE, project-owned inject() calls,
+custom InjectionToken objects, or repeated raw injection strings.
+
+Framework tokens such as Store, Actions, and HttpClient remain allowed.
+
+6. COMPLETE DOCKER COMPOSE
+
+Make this command work from the repository root:
+
+docker compose up --build
+
+Expose the application at:
+
+http://localhost:8080
+
+Configure:
+
+- PostgreSQL.
+- A named persistent database volume.
+- Readiness checks.
+- Database preparation and pending migrations.
+- Idempotent demonstration seeding.
+- The backend.
+- The frontend.
+- Correct internal networking and browser-to-API routing.
+
+Inside Docker, the API must connect to the PostgreSQL service hostname,
+not its own localhost.
+
+Each evaluator must receive an independent local database. The application
+must not depend on my Mac or a hosted database service.
+
+Verify that normal shutdown and restart preserve records.
+
+7. COMPLETE AND RUN THE TESTS
+
+Keep the existing tests and add meaningful tests for the implemented
+behavior.
+
+Backend:
+
+- xUnit unit tests.
+- API integration tests.
+- PostgreSQL persistence tests using Testcontainers.
+- Registration and authentication behavior.
+- Validation and ownership enforcement.
+- Actual SQL and database constraints.
+
+Frontend:
+
+- Jasmine.
+- Angular TestBed.
+- provideMockStore and provideMockActions.
+- HttpTestingController.
+- Appropriate component, facade, service, state, guard, and interceptor tests.
+
+Reactive tests:
+
+- RxJS TestScheduler.
+- schedule() and flush().
+- Ordinary Observables, Subject, of(), and throwError().
+- Explicit scheduler use for time-sensitive operators.
+
+Do not use hot(), cold(), marble syntax, marble libraries, Vitest,
+or Jest.
+
+E2E:
+
+- Cucumber.js.
+- Gherkin.
+- Playwright.
+- Page Objects.
+- Independent scenarios and deterministic data.
+
+Verify complete user journeys against the integrated application.
+
+8. INVESTIGATE THE DEPENDENCY AUDIT
+
+The previous report mentioned 15 moderate and one high finding in
+the full npm audit, with none in the production-only audit.
+
+Inspect the actual current findings.
+
+Identify:
+
+- Affected packages.
+- Dependency paths.
+- Relevant affected versions.
+- Whether a compatible fix exists.
+- Remaining development-tooling risks.
+
+Do not run npm audit fix --force blindly or introduce arbitrary major
+upgrades.
+
+Apply compatible fixes when appropriate and document unresolved
+findings accurately. A clean production-only audit does not automatically
+resolve all development-dependency findings.
+
+9. KEEP DOCUMENTATION CURRENT
+
+Update the exact root file:
+
+/Users/jorge/git/tasklane/genAI.md
+
+Record:
+
+- Actual prompts and generated outputs or references.
+- Implementation decisions.
+- Problems actually encountered.
+- Changes actually made.
+- Commands and tests actually executed.
+- Observed results.
+- The rejected deletion command and the decision to preserve the sample.
+- Any remaining limitations.
+
+Do not fabricate a successful result, initial output, or correction.
+
+Update README with verified startup instructions, URLs, demonstration
+credentials, test commands, database lifecycle, and a link to genAI.md.
+
+Keep ARCHITECTURE.md consistent with the implemented design.
+
+10. COMPLETION CRITERIA
+
+Before reporting completion, demonstrate that:
+
+- A new empty database initializes automatically.
+- Repeated startup does not duplicate demonstration data.
+- The application starts using the documented Compose command.
+- A user can register and log in.
+- The user can create, read, edit, complete, reopen, and delete tasks.
+- Changes persist after refresh and service restart.
+- A second user cannot access the first user's tasks.
+- Invalid input produces useful validation responses.
+- The simple frontend displays the required UI states.
+- Frontend and backend checks pass.
+- Integration tests and Cucumber scenarios have actually run.
+- genAI.md accurately reflects the work.
+
+Do not equate a scaffold build or a small unit-test suite with completion
+of the application.
+
+If an environment limitation prevents a particular verification, report
+that precise limitation and finish all other work that remains possible.
+
+Provide progress updates as you complete meaningful portions of the
+application.
+
+Continue implementing the missing functionality. Finish with a factual
+report of implemented features, startup instructions, demonstration
+credentials, verification results, and any genuine remaining blockers.

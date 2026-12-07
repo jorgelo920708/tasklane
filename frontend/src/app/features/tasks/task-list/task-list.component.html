@@ -1,0 +1,91 @@
+<section aria-labelledby="tasks-title">
+  <div class="task-list__heading">
+    <div>
+      <h1 id="tasks-title">My tasks</h1>
+      <p>Plan your next step and keep track of what is due.</p>
+    </div>
+    <a class="button" routerLink="/tasks/new">Create task</a>
+  </div>
+  <form class="task-list__filters" [formGroup]="filters" (ngSubmit)="search()">
+    <div>
+      <label for="search">Search title</label
+      ><input
+        id="search"
+        formControlName="search"
+        maxlength="200"
+        type="search"
+        (input)="search()"
+      />
+    </div>
+    <div>
+      <label for="status-filter">Status</label
+      ><select id="status-filter" formControlName="status" (change)="search()">
+        <option value="">All statuses</option>
+        <option value="pending">Pending</option>
+        <option value="inProgress">In progress</option>
+        <option value="completed">Completed</option>
+      </select>
+    </div>
+    <button type="submit" class="secondary">Search</button>
+  </form>
+  @if (taskListViewModel$ | async; as state) {
+    @if (state.success) {
+      <p class="success" role="status">{{ state.success }}</p>
+    }
+    @if (state.error) {
+      <div role="alert" class="error">
+        {{ state.error }} <button class="secondary" (click)="search()">Try again</button>
+      </div>
+    }
+    @if (state.loading) {
+      <p role="status">Loading tasks…</p>
+    } @else if (state.items.length === 0 && !state.error) {
+      <div class="task-list__empty">
+        <h2>No tasks found</h2>
+        <p>Create a task or adjust your search.</p>
+      </div>
+    } @else {
+      <ul class="task-list__items">
+        @for (task of state.items; track task.id) {
+          <li class="task-list__item">
+            <div class="task-list__information">
+              <a [routerLink]="['/tasks', task.id]" class="task-list__title">{{ task.title }}</a>
+              <div class="task-list__metadata">
+                <span class="badge">{{ taskStatusLabels[task.status] }}</span><span
+                  >Due {{ task.dueDate }}</span
+                >
+                @if (task.isOverdue) {
+                  <strong class="error">Overdue</strong>
+                }
+              </div>
+            </div>
+            <div class="task-list__actions">
+              <a [routerLink]="['/tasks', task.id]">View</a
+              ><a [routerLink]="['/tasks', task.id, 'edit']">Edit</a
+              ><button class="secondary" [disabled]="state.saving" (click)="changeStatus(task)">
+                {{ task.status === 'completed' ? 'Reopen' : 'Complete' }}</button
+              ><button class="danger" [disabled]="state.saving" (click)="pendingDeletion = task">
+                Delete
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+    @if (pendingDeletion; as task) {
+      <div
+        class="confirmation"
+        role="alertdialog"
+        aria-modal="false"
+        aria-labelledby="delete-title"
+      >
+        <h2 id="delete-title">Delete “{{ task.title }}”?</h2>
+        <p>This permanently deletes the task.</p>
+        <div class="actions">
+          <button class="danger" (click)="confirmDelete()">Delete permanently</button
+          ><button class="secondary" (click)="pendingDeletion = null">Cancel</button>
+        </div>
+      </div>
+    }
+  }
+</section>

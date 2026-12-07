@@ -1,0 +1,53 @@
+<section class="task-form">
+  <a routerLink="/tasks">Back to tasks</a>
+  <h1>{{ taskId ? 'Edit task' : 'Create task' }}</h1>
+  @if (taskListViewModel$ | async; as state) {
+    @if (state.loading) {
+      <p role="status">Loading task…</p>
+    }
+    @if (state.error) {
+      <p class="error" role="alert">
+        {{ state.error }}
+        @if (taskId && !state.selected) {
+          <button (click)="retry()">Try again</button>
+        }
+      </p>
+    }
+    @if (!taskId || state.selected) {
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <label for="title">Title</label
+        ><input id="title" formControlName="title" maxlength="200" aria-describedby="title-help" />
+        <p id="title-help" class="hint">Required, up to 200 characters.</p>
+        @if (form.controls.title.touched && form.controls.title.invalid) {
+          <p class="error" role="alert">Enter a title of 1 to 200 characters.</p>
+        }
+        <label for="description">Description (optional)</label
+        ><textarea
+          id="description"
+          formControlName="description"
+          maxlength="2000"
+          rows="5"
+          aria-describedby="description-help"
+        ></textarea>
+        <p id="description-help" class="hint">Up to 2,000 characters.</p>
+        <label for="due-date">Due date</label
+        ><input id="due-date" type="date" formControlName="dueDate" />
+        @if (form.controls.dueDate.touched && form.controls.dueDate.invalid) {
+          <p class="error" role="alert">Choose a due date.</p>
+        }
+        @if (taskId) {
+          <label for="task-status">Status</label
+          ><select id="task-status" formControlName="status">
+            <option value="pending">Pending</option>
+            <option value="inProgress">In progress</option>
+            <option value="completed">Completed</option>
+          </select>
+        }
+        <div class="actions">
+          <button type="submit" [disabled]="state.saving">
+            {{ state.saving ? 'Saving…' : 'Save task' }}</button><a routerLink="/tasks">Cancel</a>
+        </div>
+      </form>
+    }
+  }
+</section>

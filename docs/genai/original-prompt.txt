@@ -1,0 +1,762 @@
+Build and fully implement TaskLane, a full-stack application for the
+“Ballast Lane — .NET Technical Interview Exercise — V5”.
+
+Implement the application, run the checks, fix the problems you find,
+and verify the complete system. Do not stop at a plan, isolated examples,
+or an incomplete scaffold.
+
+Application name: TaskLane
+Repository and directory name: tasklane
+.NET solution name: TaskLane.sln
+
+1. REQUIRED PROJECT LOCATION
+
+The project must be created inside the actual git directory on my Mac:
+
+<actual path to my git directory>/tasklane/
+
+Before creating files:
+
+- Inspect the current working directory.
+- If this session is open in my git directory, create tasklane inside it.
+- If the current directory is already tasklane, work there.
+- Do not create tasklane/tasklane.
+- If tasklane already exists, inspect it and preserve existing work.
+- Do not invent a /Users/... path.
+- Do not assume ~/git is the correct location without checking.
+- If the actual git directory cannot be identified, ask only for that path.
+- Do not create a simulated Mac directory in an unrelated environment.
+
+Read applicable AGENTS.md files and any ARCHITECTURE.md available in
+the git directory or repository.
+
+The explicit preferences in this prompt update older architecture
+examples, particularly naming, dependency injection, and testing.
+
+The project root must include:
+
+README.md
+ARCHITECTURE.md
+genAI.md
+compose.yaml
+.env.example
+frontend/
+backend/
+docs/
+.github/workflows/
+
+Use the exact filename genAI.md, including capitalization, at the
+project root.
+
+2. EXERCISE REQUIREMENTS
+
+The exercise requires:
+
+- A C# and ASP.NET Core Web API backend.
+- A data access layer and persistent storage.
+- Clean Architecture.
+- Test-driven development.
+- Persistent CRUD operations for a business entity.
+- User registration and login.
+- Persistent user information.
+- Public and authenticated endpoints.
+- Separation between API, business rules, and data access.
+- Tests for the application layers.
+- A responsive frontend integrated with the backend.
+- Seeded demonstration data and credentials.
+- A README with setup instructions.
+- A presentation explaining the application and implementation decisions.
+- Evidence of actual GenAI use to develop a task-management API.
+
+Do not use:
+
+- Entity Framework or Entity Framework Core.
+- Dapper.
+- Mediator.
+- MediatR as a substitute for Mediator.
+
+The PDF refers to “a second API” for user creation, login, and public
+and authenticated endpoints.
+
+Initial implementation assumption:
+
+Provide two clearly separated API areas, accounts and tasks, within
+the same backend application.
+
+Document that the wording does not clarify whether separate executable
+API applications are required. Do not present our interpretation as
+a requirement confirmed by Ballast Lane.
+
+Distinguish exercise requirements from our own implementation decisions.
+
+3. TASKLANE FUNCTIONALITY
+
+User story:
+
+“As a registered user, I want to organize my tasks, set due dates,
+and update their status so that I can track what I need to complete.”
+
+Implement:
+
+- Registration with name, email, and password.
+- Login and logout.
+- Retrieval of the authenticated user's information.
+- A list of the authenticated user's tasks.
+- Task details.
+- Task creation.
+- Task editing.
+- Task status changes.
+- Task deletion with confirmation.
+- Loading, empty, success, validation, and error states.
+- Responsive and accessible behavior.
+
+After the main CRUD flow works and is verified, add:
+
+- Search by task title.
+- Filtering by task status.
+
+Business rules:
+
+- Every task belongs to its authenticated owner.
+- Determine ownership from the authenticated server-side identity.
+- Do not trust a client-supplied userId as the authority for ownership.
+- Enforce ownership in every task read and mutation.
+- Changing a task identifier must not grant access to another user's task.
+- A title is required after trimming whitespace.
+- Description is optional and has a documented maximum length.
+- Allowed statuses are pending, inProgress, and completed.
+- The initial status is pending.
+- Completed tasks can be reopened.
+- A due date is required and represents a calendar date without a time.
+- Define and document the date/time-zone policy used for overdue checks.
+- Preserve calendar dates consistently across the frontend and backend.
+- Past due dates are allowed.
+- A task is overdue when its due date has passed and it is not completed.
+- Overdue is derived information, not another persisted status.
+- Deletion is permanent and requires UI confirmation.
+- Canceling deletion preserves the task.
+- Changes must survive page reloads and application restarts.
+
+Provide two demonstration accounts with different tasks.
+
+Keep the scope focused on personal task management.
+
+4. SIMPLE UI — EXPLICIT REQUIREMENT
+
+The UI must be simple, clean, functional, and responsive.
+
+Use English for interface labels and messages.
+
+Provide:
+
+- Straightforward login and registration forms.
+- A main task screen with a clear list or table.
+- Task title, status, and due date in the list.
+- A visible action to create a task.
+- Clear actions to view, edit, change status, and delete tasks.
+- A simple task-details view or panel.
+- A reusable form for creation and editing.
+- Confirmation before deletion.
+- Clear validation messages.
+- Loading, empty, error, and successful-operation feedback.
+
+Visual direction:
+
+- A simple TaskLane header.
+- Readable typography using system fonts.
+- A neutral palette with one accent color.
+- Consistent spacing, buttons, inputs, and status indicators.
+- A layout that works on desktop and smaller screens.
+- Semantic HTML, keyboard navigation, visible focus, and labeled controls.
+- External SCSS files following the agreed component structure.
+
+Prioritize usability and clarity over decorative design.
+
+Do not add dashboards, charts, Kanban boards, marketing pages, elaborate
+animations, or unrelated product features.
+
+Keep the number of screens and controls appropriate for this exercise.
+
+5. VERSIONS AND DEPENDENCIES
+
+Before installing dependencies:
+
+- Inspect the available tools and existing configuration.
+- Verify compatibility between Angular, TypeScript, Node.js, NgRx,
+  RxJS, Jasmine, the test runner, and linting plugins.
+- Select a supported .NET version, preferably LTS, compatible with
+  the selected dependencies.
+- Pin versions and commit the appropriate lockfiles.
+- Do not automatically reuse versions suggested in earlier conversations.
+- Do not select latest without checking compatibility.
+
+Jasmine is a project requirement. Do not replace it with a generator's
+default testing framework.
+
+6. FRONTEND ARCHITECTURE
+
+Use:
+
+- Angular standalone components.
+- Strict TypeScript and strictTemplates.
+- OnPush change detection.
+- Reactive Forms.
+- Lazy-loaded routes.
+- Separate HTML and SCSS files.
+- NgRx Store, Actions, Effects, Reducers, Selectors, and State.
+- RxJS.
+- The Facade Pattern.
+- Guards and interceptors.
+- NgRx Entity only when it simplifies collection management.
+
+Organize the application by feature:
+
+src/app/core/
+src/app/shared/
+src/app/layouts/
+src/app/features/authentication/
+src/app/features/tasks/
+
+Group pages and components using descriptive domain-specific names.
+
+Example:
+
+task-list/
+  task-list.component.ts
+  task-list.component.html
+  task-list.component.scss
+  task-list.component.spec.ts
+  task-list.facade.ts
+  task-list.facade.spec.ts
+
+Apply the same approach to task-detail, task-form, and authentication
+components.
+
+Every component must have separate .ts, .html, .scss, and .spec.ts files.
+
+Small presentational components do not need a facade unless they own
+state or coordinate application actions.
+
+Keep feature-local services, models, providers, and routes at the
+feature root unless additional directories are justified.
+
+Task state should include:
+
+store/tasks.actions.ts
+store/tasks.effects.ts
+store/tasks.effects.spec.ts
+store/tasks.reducer.ts
+store/tasks.reducer.spec.ts
+store/tasks.selectors.ts
+store/tasks.selectors.spec.ts
+store/tasks.state.ts
+
+Responsibilities:
+
+- Components: presentation and user events.
+- Facades: expose state and dispatch actions.
+- Effects: coordinate asynchronous operations.
+- Services: HTTP communication.
+- Reducers: pure, immutable state transitions.
+- Selectors: state queries and derived data.
+
+Rules:
+
+- Components and facades must not make HTTP requests.
+- Page components must use facades instead of directly accessing Store.
+- Do not duplicate NgRx state in BehaviorSubject or Signals.
+- Do not use nested subscriptions.
+- Prefer AsyncPipe.
+- Manage the lifetime of necessary imperative subscriptions.
+- Choose RxJS operators according to cancellation, concurrency,
+  and ordering requirements.
+- A failed HTTP request must not permanently terminate an effect.
+- core and shared must not depend on business features.
+- Avoid circular dependencies and cross-feature deep imports.
+
+7. NAMING AND DEPENDENCY INJECTION
+
+Use descriptive camelCase names for TypeScript variables, properties,
+functions, parameters, and constants.
+
+Examples:
+
+dependencyNames
+tasksProviders
+tasksRoutes
+tasksActions
+tasksInitialState
+taskListViewModel$
+tasksService
+httpClient
+response
+configuration
+
+Avoid opaque abbreviations such as DI, vm, svc, cfg, and res.
+
+Use:
+
+- PascalCase for classes and types.
+- kebab-case for Angular filenames and directories.
+- A $ suffix for Observables.
+- Domain-specific component names.
+
+Do not use generic filenames such as list.component.ts or
+detail.component.ts.
+
+Use constructor-based dependency injection with explicit @Inject()
+and centralized string constants.
+
+Example:
+
+export const dependencyNames = {
+  tasksService: 'tasks_service',
+  taskListFacade: 'task_list_facade',
+  authenticationService: 'authentication_service',
+} as const;
+
+Example injection in an effect:
+
+constructor(
+  @Inject(dependencyNames.tasksService)
+  private readonly tasksService: TasksService
+) {}
+
+Register implementations using those same constants.
+
+Requirements:
+
+- Do not use DI.TASKS_SERVICE or project-owned UPPER_SNAKE_CASE constants.
+- Do not repeat raw string identifiers in constructors or provider entries.
+- Do not create custom InjectionToken objects for project-owned dependencies.
+- Do not use inject() in project-owned application code.
+- Framework tokens keep their original names:
+  @Inject(Store), @Inject(Actions), @Inject(HttpClient), and similar.
+- Declare dependencies readonly.
+- Use appropriate provider scopes.
+- Avoid accidentally creating duplicate stateful service instances.
+- Follow the same convention in guards, interceptors, and tests.
+- Use supported Angular adapters and registration APIs.
+
+In C#, use descriptive camelCase names for local variables and parameters.
+Follow .NET conventions for classes, interfaces, methods, and public
+properties.
+
+8. BACKEND ARCHITECTURE
+
+Implement an ASP.NET Core monolith with Clean Architecture:
+
+TaskLane.Api
+TaskLane.Application
+TaskLane.Domain
+TaskLane.Infrastructure
+
+Responsibilities:
+
+- Api: controllers/endpoints, HTTP contracts, middleware, and composition.
+- Application: use cases, validation, and dependency interfaces.
+- Domain: entities and business rules.
+- Infrastructure: persistence and external integrations.
+
+Organize use cases by feature.
+
+Dependencies must point toward the inner layers.
+Domain must not depend on HTTP, Npgsql, or persistence implementation details.
+
+Use:
+
+- Constructor injection and appropriate service lifetimes.
+- Asynchronous I/O.
+- CancellationToken propagation.
+- Server-side validation.
+- Owner-based authorization.
+- Consistent errors using ProblemDetails.
+- OpenAPI documentation.
+- Environment-specific configuration.
+- Structured logging.
+- Health checks.
+
+Implement authentication using established ASP.NET Core mechanisms.
+Document the session/token strategy and relevant behavior.
+
+Store passwords using an established password-hashing implementation.
+Never store plaintext passwords.
+
+The GenAI task API contract includes:
+
+title
+description
+status
+due_date
+an associated user
+
+Preserve due_date in that external contract and explicitly map it to
+dueDate where appropriate in TypeScript application models.
+
+9. POSTGRESQL AND DATA ACCESS
+
+Use PostgreSQL with Npgsql and ADO.NET.
+
+Implement:
+
+- Parameterized SQL.
+- Explicit result mapping.
+- Versioned SQL migration scripts.
+- A record of applied migrations.
+- Transactions when required.
+- Database integrity constraints.
+- Unique email addresses with a documented normalization policy.
+- A relationship between users and their tasks.
+- Concrete repositories for meaningful data-access boundaries.
+- An appropriately managed NpgsqlDataSource.
+
+Start with users and tasks as the business tables.
+
+SQL identifiers may use snake_case. This does not change the TypeScript
+camelCase convention or the normal public naming conventions in C#.
+
+Do not introduce Entity Framework, Dapper, or a mediator library.
+
+Do not add Redis, queues, or unrelated infrastructure without a concrete
+requirement.
+
+10. DATABASE STARTUP, STORAGE, AND EVALUATOR EXPERIENCE
+
+PostgreSQL must run locally in Docker on the computer executing TaskLane.
+
+Each developer or evaluator must get an independent local database.
+
+The evaluator must not need access to my Mac, my running database,
+or a hosted database service.
+
+The repository must contain the configuration and scripts needed to
+create the database structure and demonstration data.
+
+Implement the following startup sequence:
+
+1. Start PostgreSQL.
+2. Wait until PostgreSQL is ready to accept connections.
+3. Ensure the tasklane database exists.
+4. Apply pending versioned SQL migrations.
+5. Create users, tasks, relationships, and constraints through those migrations.
+6. Load demonstration accounts and tasks through an idempotent seed process.
+7. Start serving API requests after database preparation succeeds.
+8. Make the frontend available.
+
+Docker Compose does not create application tables and seed data by
+itself. Implement and configure the preparation mechanism explicitly.
+
+Seed behavior:
+
+- Create two demonstration accounts and their initial tasks.
+- Store demonstration passwords as hashes.
+- Document demonstration credentials in README.
+- Do not duplicate data on every startup.
+- Do not overwrite tasks edited by the evaluator.
+- Keep demonstration configuration separate from production configuration.
+
+Persistence:
+
+- Store PostgreSQL data in a named Docker volume.
+- Preserve records across normal service stops and container recreation.
+- Reuse the same volume on subsequent starts.
+- Do not recreate or reset the database on every startup.
+- Keep runtime database files out of Git.
+- Commit migrations and seed definitions instead.
+
+Document the distinction:
+
+- Git contains application code, database configuration, migrations,
+  and demonstration data definitions.
+- The Docker volume contains the actual database records created or
+  changed while using the application.
+- A fresh evaluator installation starts from the same schema and seed,
+  not from the personal records later created on my machine.
+
+Document normal shutdown and intentional database reset separately.
+
+Explain that docker compose down preserves the named volume by default,
+while removing the volume intentionally deletes its database contents.
+
+Networking:
+
+- Angular communicates with the .NET API.
+- The .NET API communicates with PostgreSQL through Npgsql.
+- The browser must not connect directly to PostgreSQL.
+- The API must use the PostgreSQL Compose service hostname inside Docker,
+  not its own localhost.
+- Configure browser-to-API routing correctly.
+
+Internet may be needed to download images and dependencies during setup.
+Normal local database operation must not require an external database
+service.
+
+11. TESTING
+
+Frontend:
+
+- Jasmine.
+- Angular TestBed.
+- provideMockStore.
+- provideMockActions.
+- HttpTestingController.
+- jasmine.createSpyObj.
+- spyOn.
+- Colocated .spec.ts files.
+
+Test relevant behavior in components, facades, services, effects,
+reducers, selectors, guards, and interceptors.
+
+For time-sensitive reactive behavior, use:
+
+- RxJS TestScheduler.
+- schedule() and flush().
+- Subject, of(), throwError(), and ordinary Observables.
+- SchedulerLike injection when required.
+- Explicit assertions about values, timing, errors, and cancellation.
+- Proper subscription cleanup.
+
+Do not use:
+
+- hot()
+- cold()
+- Marble syntax.
+- Marble-testing libraries.
+- Vitest.
+- Jest.
+- Real-time sleeps to test RxJS timing.
+
+Do not force TestScheduler into purely synchronous tests.
+
+Choose a runner compatible with Jasmine and the selected Angular version.
+TestScheduler is not a replacement for the test runner.
+
+Backend:
+
+- xUnit.
+- Unit tests for business rules and use cases.
+- API and persistence integration tests.
+- A real PostgreSQL test instance through Testcontainers.
+- Tests for permissions, validation, constraints, and SQL behavior.
+
+E2E:
+
+- Cucumber.js as the scenario runner.
+- Gherkin feature files.
+- Playwright for browser automation.
+- Page Object Model.
+- TypeScript step definitions.
+- World and lifecycle hooks.
+- Independent scenarios and deterministic test data.
+
+Verify:
+
+- Registration and login.
+- Complete CRUD behavior.
+- Persistence after reload.
+- Invalid forms.
+- Confirmed and canceled deletion.
+- Isolation between users.
+- Relevant failures and recovery.
+
+Apply TDD honestly.
+Test behavior and contracts rather than copying implementation details
+into tests.
+
+12. LINTING AND CODE QUALITY
+
+Configure:
+
+- ESLint for Angular and TypeScript.
+- Compatible NgRx and RxJS rules.
+- Stylelint for SCSS.
+- Prettier.
+- EditorConfig.
+- BEM and centralized shared styling values.
+- Husky and lint-staged.
+- Commitlint with Conventional Commits.
+- .NET analyzers and formatting checks.
+
+Enforce or review architecture boundaries.
+
+Avoid any, unsafe casts, unused imports, circular dependencies,
+and broad rule suppressions.
+
+If an architectural rule requires custom configuration, implement it
+or document its review mechanism.
+
+Do not claim a rule is automatically enforced unless it actually is.
+
+Use these initial frontend coverage targets:
+
+- 85% for lines, statements, and functions.
+- 80% for branches.
+
+Prioritize meaningful behavior.
+Do not add empty tests or misleading exclusions to reach a percentage.
+
+13. DOCKER EXECUTION
+
+With Docker and Compose installed and running, the evaluator must be
+able to execute this from the project root:
+
+docker compose up --build
+
+The application must be available at:
+
+http://localhost:8080
+
+Include:
+
+- PostgreSQL with a named persistent volume.
+- Automatic database preparation.
+- Pending migrations.
+- Idempotent demonstration seeding.
+- Backend.
+- Frontend.
+- Health checks and correct dependency readiness.
+- Ready-to-use local demonstration configuration.
+- Correct frontend/API networking.
+
+The evaluator must not need a separate local installation of Node,
+.NET, or PostgreSQL for this execution mode.
+
+Check that selected images support Apple Silicon and x86_64.
+Avoid personal paths and machine-specific assumptions.
+
+Document how to stop the application and deliberately reset demo data.
+
+14. genAI.md — REQUIRED FROM THE BEGINNING
+
+Create this file at the start of the work:
+
+<actual git directory>/tasklane/genAI.md
+
+Use that exact capitalization.
+
+Do not replace it with AI_USAGE.md, GENAI.md, or a document located only
+under docs/.
+
+Update genAI.md throughout development using authentic evidence.
+
+Include:
+
+- The GenAI exercise objective.
+- The tool used.
+- The model used, only if it can be identified reliably.
+- Actual task prompts and their relevant context.
+- The specific prompt used to generate the task-management API.
+- Actual initial generated output or a representative sample.
+- Verifiable references to snapshots, files, or commits when helpful.
+- Critical review of generated code.
+- Problems actually found.
+- Corrections and improvements actually made.
+- Decisions that retained or changed AI suggestions.
+- Authentication and authorization validation.
+- Field validation and date-related edge cases.
+- Tests executed, commands, and observed results.
+- Limitations and incomplete verification.
+
+Additional evidence may be stored under docs/genai/, but genAI.md must
+remain the main document at the project root and link to that evidence.
+
+Do not fabricate initial output, errors, corrections, metrics, or test
+results after implementation.
+
+If the exact model or a piece of evidence is unavailable, state that.
+
+Using TaskLane for both the main application and the GenAI exercise
+does not remove the requirement to document the GenAI deliverable.
+
+TaskLane must run without an AI provider subscription or an API key.
+The GenAI requirement concerns the development process, not a runtime
+AI feature.
+
+15. DOCUMENTATION AND CI
+
+Write source code, tests, useful comments, technical documentation,
+and UI text in English.
+
+README must include:
+
+- Product description and user story.
+- Environment prerequisites.
+- Docker Compose startup instructions.
+- Application and API documentation URLs.
+- Demonstration credentials.
+- Test execution instructions.
+- Lint, formatting, and build commands.
+- Database creation, migration, seed, persistence, and reset behavior.
+- A clear explanation of each evaluator's independent local database.
+- Implementation decisions and assumptions.
+- Actual limitations.
+- A visible link to the root genAI.md.
+
+Keep the project ARCHITECTURE.md consistent with this prompt, including:
+
+- Feature-first organization.
+- Descriptive camelCase naming.
+- Constructor injection with centralized string identifiers.
+- NgRx and RxJS responsibilities.
+- Jasmine and TestScheduler without marbles.
+- Simple UI requirements.
+- PostgreSQL setup and persistence.
+- Docker execution.
+
+Include a short presentation outline explaining the user story,
+demonstration flow, architecture, testing, and GenAI work.
+
+Configure the applicable frontend commands:
+
+npm run lint
+npm run lint:styles
+npm run format:check
+npm run typecheck
+npm run test:unit
+npm run test:coverage
+npm run test:e2e
+npm run build
+npm run validate
+
+Configure backend restore, build, analysis, formatting, and dotnet test.
+
+Include a GitHub Actions workflow that runs the required checks with
+reproducible dependency versions.
+
+16. FINAL VERIFICATION
+
+Before finishing:
+
+- Run lint, formatting checks, type checks, tests, and builds.
+- Start the complete application using Docker Compose.
+- Verify real registration, login, and CRUD behavior.
+- Verify isolation between users.
+- Restart services and verify persistence.
+- Run Cucumber against the integrated application.
+- Verify startup using a new empty database.
+- Verify repeat startup without duplicate seed data.
+- Confirm that README instructions are sufficient.
+- Confirm that the UI remains simple and usable at different screen sizes.
+- Confirm that genAI.md exists at the project root and reflects real work.
+- Fix the issues found.
+
+If a tool is unavailable or an environment limitation prevents a check,
+identify exactly what could not be executed.
+
+Do not report a check as passed if it was not run.
+
+Provide a final report containing:
+
+1. The actual project path inside my git directory.
+2. Selected dependency and runtime versions.
+3. Implemented functionality.
+4. Startup command and URLs.
+5. Demonstration credentials.
+6. Executed checks and their results.
+7. The exact path to genAI.md.
+8. Assumptions, limitations, and concrete remaining work.
+
+Continue until the application is implemented and all verification
+supported by the environment has been completed.
+
+Provide concise progress updates focused on actual results and blockers.

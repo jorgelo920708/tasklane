@@ -1,0 +1,1235 @@
+tar@7.5.24 dev
+node_modules/tar
+  tar@"^7.5.4" from node-gyp@12.4.0
+  node_modules/node-gyp
+    node-gyp@"^12.1.0" from @npmcli/run-script@10.0.4
+    node_modules/@npmcli/run-script
+      @npmcli/run-script@"^10.0.0" from pacote@21.5.1
+      node_modules/pacote
+        pacote@"21.5.1" from @angular/cli@21.2.32
+        node_modules/@angular/cli
+          dev @angular/cli@"21.2.32" from the root project
+          peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/builder@21.4.0
+          node_modules/@angular-eslint/builder
+            @angular-eslint/builder@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/schematics@21.4.0
+          node_modules/@angular-eslint/schematics
+            @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          peer @angular/cli@">= 21.0.0 < 22.0.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+  tar@"^7.4.3" from pacote@21.5.1
+  node_modules/pacote
+    pacote@"21.5.1" from @angular/cli@21.2.32
+    node_modules/@angular/cli
+      dev @angular/cli@"21.2.32" from the root project
+      peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/builder@21.4.0
+      node_modules/@angular-eslint/builder
+        @angular-eslint/builder@"21.4.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+      peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/schematics@21.4.0
+      node_modules/@angular-eslint/schematics
+        @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+      peer @angular/cli@">= 21.0.0 < 22.0.0" from angular-eslint@21.4.0
+      node_modules/angular-eslint
+        dev angular-eslint@"21.4.0" from the root project
+
+minimatch@10.2.6 dev
+node_modules/@cucumber/cucumber/node_modules/minimatch
+  minimatch@"^10.2.2" from glob@13.0.7 dev
+  node_modules/@cucumber/cucumber/node_modules/glob
+    glob@"^13.0.0" from @cucumber/cucumber@12.9.0
+    node_modules/@cucumber/cucumber
+      dev @cucumber/cucumber@"12.9.0" from the root project
+      peer @cucumber/cucumber@">=7.0.0" from @cucumber/pretty-formatter@1.0.1
+      node_modules/@cucumber/pretty-formatter
+        @cucumber/pretty-formatter@"1.0.1" from @cucumber/cucumber@12.9.0
+
+minimatch@11.0.10 dev
+node_modules/@eslint/config-array/node_modules/minimatch
+  minimatch@"^11.0.5" from @eslint/config-array@0.23.7
+  node_modules/@eslint/config-array
+    @eslint/config-array@"^0.23.7" from eslint@10.16.0
+    node_modules/eslint
+      dev eslint@"10.16.0" from the root project
+      peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from @angular-eslint/builder@21.4.0
+      node_modules/@angular-eslint/builder
+        @angular-eslint/builder@"21.4.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+      peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from @angular-eslint/eslint-plugin@21.4.0
+      node_modules/@angular-eslint/eslint-plugin
+        @angular-eslint/eslint-plugin@"21.4.0" from @angular-eslint/schematics@21.4.0
+        node_modules/@angular-eslint/schematics
+          @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+        @angular-eslint/eslint-plugin@"21.4.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+      peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from @angular-eslint/eslint-plugin-template@21.4.0
+      node_modules/@angular-eslint/eslint-plugin-template
+        @angular-eslint/eslint-plugin-template@"21.4.0" from @angular-eslint/schematics@21.4.0
+        node_modules/@angular-eslint/schematics
+          @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+        @angular-eslint/eslint-plugin-template@"21.4.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+      peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from @angular-eslint/template-parser@21.4.0
+      node_modules/@angular-eslint/template-parser
+        peer @angular-eslint/template-parser@"21.4.0" from @angular-eslint/eslint-plugin-template@21.4.0
+        node_modules/@angular-eslint/eslint-plugin-template
+          @angular-eslint/eslint-plugin-template@"21.4.0" from @angular-eslint/schematics@21.4.0
+          node_modules/@angular-eslint/schematics
+            @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          @angular-eslint/eslint-plugin-template@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+        @angular-eslint/template-parser@"21.4.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+      peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from @angular-eslint/utils@21.4.0
+      node_modules/@angular-eslint/utils
+        @angular-eslint/utils@"21.4.0" from @angular-eslint/eslint-plugin@21.4.0
+        node_modules/@angular-eslint/eslint-plugin
+          @angular-eslint/eslint-plugin@"21.4.0" from @angular-eslint/schematics@21.4.0
+          node_modules/@angular-eslint/schematics
+            @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          @angular-eslint/eslint-plugin@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+        @angular-eslint/utils@"21.4.0" from @angular-eslint/eslint-plugin-template@21.4.0
+        node_modules/@angular-eslint/eslint-plugin-template
+          @angular-eslint/eslint-plugin-template@"21.4.0" from @angular-eslint/schematics@21.4.0
+          node_modules/@angular-eslint/schematics
+            @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          @angular-eslint/eslint-plugin-template@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+      peer eslint@"^6.0.0 || ^7.0.0 || >=8.0.0" from @eslint-community/eslint-utils@4.10.1
+      node_modules/@eslint-community/eslint-utils
+        @eslint-community/eslint-utils@"^4.9.1" from @typescript-eslint/utils@8.74.0
+        node_modules/@typescript-eslint/utils
+          peer @typescript-eslint/utils@"^7.11.0 || ^8.0.0" from @angular-eslint/eslint-plugin@21.4.0
+          node_modules/@angular-eslint/eslint-plugin
+            @angular-eslint/eslint-plugin@"21.4.0" from @angular-eslint/schematics@21.4.0
+            node_modules/@angular-eslint/schematics
+              @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+              node_modules/angular-eslint
+                dev angular-eslint@"21.4.0" from the root project
+            @angular-eslint/eslint-plugin@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          peer @typescript-eslint/utils@"^7.11.0 || ^8.0.0" from @angular-eslint/eslint-plugin-template@21.4.0
+          node_modules/@angular-eslint/eslint-plugin-template
+            @angular-eslint/eslint-plugin-template@"21.4.0" from @angular-eslint/schematics@21.4.0
+            node_modules/@angular-eslint/schematics
+              @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+              node_modules/angular-eslint
+                dev angular-eslint@"21.4.0" from the root project
+            @angular-eslint/eslint-plugin-template@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          peer @typescript-eslint/utils@"^7.11.0 || ^8.0.0" from @angular-eslint/utils@21.4.0
+          node_modules/@angular-eslint/utils
+            @angular-eslint/utils@"21.4.0" from @angular-eslint/eslint-plugin@21.4.0
+            node_modules/@angular-eslint/eslint-plugin
+              @angular-eslint/eslint-plugin@"21.4.0" from @angular-eslint/schematics@21.4.0
+              node_modules/@angular-eslint/schematics
+                @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+                node_modules/angular-eslint
+                  dev angular-eslint@"21.4.0" from the root project
+              @angular-eslint/eslint-plugin@"21.4.0" from angular-eslint@21.4.0
+              node_modules/angular-eslint
+                dev angular-eslint@"21.4.0" from the root project
+            @angular-eslint/utils@"21.4.0" from @angular-eslint/eslint-plugin-template@21.4.0
+            node_modules/@angular-eslint/eslint-plugin-template
+              @angular-eslint/eslint-plugin-template@"21.4.0" from @angular-eslint/schematics@21.4.0
+              node_modules/@angular-eslint/schematics
+                @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+                node_modules/angular-eslint
+                  dev angular-eslint@"21.4.0" from the root project
+              @angular-eslint/eslint-plugin-template@"21.4.0" from angular-eslint@21.4.0
+              node_modules/angular-eslint
+                dev angular-eslint@"21.4.0" from the root project
+          peer @typescript-eslint/utils@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+          node_modules/@ngrx/eslint-plugin
+            dev @ngrx/eslint-plugin@"21.1.1" from the root project
+          @typescript-eslint/utils@"8.74.0" from @typescript-eslint/eslint-plugin@8.74.0
+          node_modules/@typescript-eslint/eslint-plugin
+            @typescript-eslint/eslint-plugin@"8.74.0" from typescript-eslint@8.74.0
+            node_modules/typescript-eslint
+              dev typescript-eslint@"8.74.0" from the root project
+              peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+              node_modules/@ngrx/eslint-plugin
+                dev @ngrx/eslint-plugin@"21.1.1" from the root project
+              peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+              node_modules/angular-eslint
+                dev angular-eslint@"21.4.0" from the root project
+          @typescript-eslint/utils@"8.74.0" from @typescript-eslint/type-utils@8.74.0
+          node_modules/@typescript-eslint/type-utils
+            @typescript-eslint/type-utils@"8.74.0" from @typescript-eslint/eslint-plugin@8.74.0
+            node_modules/@typescript-eslint/eslint-plugin
+              @typescript-eslint/eslint-plugin@"8.74.0" from typescript-eslint@8.74.0
+              node_modules/typescript-eslint
+                dev typescript-eslint@"8.74.0" from the root project
+                peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+                node_modules/@ngrx/eslint-plugin
+                  dev @ngrx/eslint-plugin@"21.1.1" from the root project
+                peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+                node_modules/angular-eslint
+                  dev angular-eslint@"21.4.0" from the root project
+          @typescript-eslint/utils@"^8.0.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+          @typescript-eslint/utils@"^8.58.0" from eslint-plugin-rxjs-x@1.0.7
+          node_modules/eslint-plugin-rxjs-x
+            dev eslint-plugin-rxjs-x@"1.0.7" from the root project
+          @typescript-eslint/utils@"8.74.0" from typescript-eslint@8.74.0
+          node_modules/typescript-eslint
+            dev typescript-eslint@"8.74.0" from the root project
+            peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+            node_modules/@ngrx/eslint-plugin
+              dev @ngrx/eslint-plugin@"21.1.1" from the root project
+            peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+        @eslint-community/eslint-utils@"^4.8.0" from eslint@10.16.0
+      peerOptional eslint@"^10.0.0" from @eslint/js@10.0.1
+      node_modules/@eslint/js
+        dev @eslint/js@"10.0.1" from the root project
+      peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from @ngrx/eslint-plugin@21.1.1
+      node_modules/@ngrx/eslint-plugin
+        dev @ngrx/eslint-plugin@"21.1.1" from the root project
+      peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from @typescript-eslint/eslint-plugin@8.74.0
+      node_modules/@typescript-eslint/eslint-plugin
+        @typescript-eslint/eslint-plugin@"8.74.0" from typescript-eslint@8.74.0
+        node_modules/typescript-eslint
+          dev typescript-eslint@"8.74.0" from the root project
+          peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+          node_modules/@ngrx/eslint-plugin
+            dev @ngrx/eslint-plugin@"21.1.1" from the root project
+          peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+      peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from @typescript-eslint/parser@8.74.0
+      node_modules/@typescript-eslint/parser
+        peer @typescript-eslint/parser@"^8.74.0" from @typescript-eslint/eslint-plugin@8.74.0
+        node_modules/@typescript-eslint/eslint-plugin
+          @typescript-eslint/eslint-plugin@"8.74.0" from typescript-eslint@8.74.0
+          node_modules/typescript-eslint
+            dev typescript-eslint@"8.74.0" from the root project
+            peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+            node_modules/@ngrx/eslint-plugin
+              dev @ngrx/eslint-plugin@"21.1.1" from the root project
+            peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+        @typescript-eslint/parser@"8.74.0" from typescript-eslint@8.74.0
+        node_modules/typescript-eslint
+          dev typescript-eslint@"8.74.0" from the root project
+          peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+          node_modules/@ngrx/eslint-plugin
+            dev @ngrx/eslint-plugin@"21.1.1" from the root project
+          peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+      peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from @typescript-eslint/type-utils@8.74.0
+      node_modules/@typescript-eslint/type-utils
+        @typescript-eslint/type-utils@"8.74.0" from @typescript-eslint/eslint-plugin@8.74.0
+        node_modules/@typescript-eslint/eslint-plugin
+          @typescript-eslint/eslint-plugin@"8.74.0" from typescript-eslint@8.74.0
+          node_modules/typescript-eslint
+            dev typescript-eslint@"8.74.0" from the root project
+            peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+            node_modules/@ngrx/eslint-plugin
+              dev @ngrx/eslint-plugin@"21.1.1" from the root project
+            peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+      peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from @typescript-eslint/utils@8.74.0
+      node_modules/@typescript-eslint/utils
+        peer @typescript-eslint/utils@"^7.11.0 || ^8.0.0" from @angular-eslint/eslint-plugin@21.4.0
+        node_modules/@angular-eslint/eslint-plugin
+          @angular-eslint/eslint-plugin@"21.4.0" from @angular-eslint/schematics@21.4.0
+          node_modules/@angular-eslint/schematics
+            @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          @angular-eslint/eslint-plugin@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+        peer @typescript-eslint/utils@"^7.11.0 || ^8.0.0" from @angular-eslint/eslint-plugin-template@21.4.0
+        node_modules/@angular-eslint/eslint-plugin-template
+          @angular-eslint/eslint-plugin-template@"21.4.0" from @angular-eslint/schematics@21.4.0
+          node_modules/@angular-eslint/schematics
+            @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          @angular-eslint/eslint-plugin-template@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+        peer @typescript-eslint/utils@"^7.11.0 || ^8.0.0" from @angular-eslint/utils@21.4.0
+        node_modules/@angular-eslint/utils
+          @angular-eslint/utils@"21.4.0" from @angular-eslint/eslint-plugin@21.4.0
+          node_modules/@angular-eslint/eslint-plugin
+            @angular-eslint/eslint-plugin@"21.4.0" from @angular-eslint/schematics@21.4.0
+            node_modules/@angular-eslint/schematics
+              @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+              node_modules/angular-eslint
+                dev angular-eslint@"21.4.0" from the root project
+            @angular-eslint/eslint-plugin@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          @angular-eslint/utils@"21.4.0" from @angular-eslint/eslint-plugin-template@21.4.0
+          node_modules/@angular-eslint/eslint-plugin-template
+            @angular-eslint/eslint-plugin-template@"21.4.0" from @angular-eslint/schematics@21.4.0
+            node_modules/@angular-eslint/schematics
+              @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+              node_modules/angular-eslint
+                dev angular-eslint@"21.4.0" from the root project
+            @angular-eslint/eslint-plugin-template@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+        peer @typescript-eslint/utils@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+        node_modules/@ngrx/eslint-plugin
+          dev @ngrx/eslint-plugin@"21.1.1" from the root project
+        @typescript-eslint/utils@"8.74.0" from @typescript-eslint/eslint-plugin@8.74.0
+        node_modules/@typescript-eslint/eslint-plugin
+          @typescript-eslint/eslint-plugin@"8.74.0" from typescript-eslint@8.74.0
+          node_modules/typescript-eslint
+            dev typescript-eslint@"8.74.0" from the root project
+            peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+            node_modules/@ngrx/eslint-plugin
+              dev @ngrx/eslint-plugin@"21.1.1" from the root project
+            peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+        @typescript-eslint/utils@"8.74.0" from @typescript-eslint/type-utils@8.74.0
+        node_modules/@typescript-eslint/type-utils
+          @typescript-eslint/type-utils@"8.74.0" from @typescript-eslint/eslint-plugin@8.74.0
+          node_modules/@typescript-eslint/eslint-plugin
+            @typescript-eslint/eslint-plugin@"8.74.0" from typescript-eslint@8.74.0
+            node_modules/typescript-eslint
+              dev typescript-eslint@"8.74.0" from the root project
+              peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+              node_modules/@ngrx/eslint-plugin
+                dev @ngrx/eslint-plugin@"21.1.1" from the root project
+              peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+              node_modules/angular-eslint
+                dev angular-eslint@"21.4.0" from the root project
+        @typescript-eslint/utils@"^8.0.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+        @typescript-eslint/utils@"^8.58.0" from eslint-plugin-rxjs-x@1.0.7
+        node_modules/eslint-plugin-rxjs-x
+          dev eslint-plugin-rxjs-x@"1.0.7" from the root project
+        @typescript-eslint/utils@"8.74.0" from typescript-eslint@8.74.0
+        node_modules/typescript-eslint
+          dev typescript-eslint@"8.74.0" from the root project
+          peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+          node_modules/@ngrx/eslint-plugin
+            dev @ngrx/eslint-plugin@"21.1.1" from the root project
+          peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+      peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from angular-eslint@21.4.0
+      node_modules/angular-eslint
+        dev angular-eslint@"21.4.0" from the root project
+      peer eslint@"^10.0.1" from eslint-plugin-rxjs-x@1.0.7
+      node_modules/eslint-plugin-rxjs-x
+        dev eslint-plugin-rxjs-x@"1.0.7" from the root project
+      peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from typescript-eslint@8.74.0
+      node_modules/typescript-eslint
+        dev typescript-eslint@"8.74.0" from the root project
+        peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+        node_modules/@ngrx/eslint-plugin
+          dev @ngrx/eslint-plugin@"21.1.1" from the root project
+        peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+
+minimatch@10.2.6 dev
+node_modules/@npmcli/package-json/node_modules/minimatch
+  minimatch@"^10.2.2" from glob@13.0.7 dev
+  node_modules/@npmcli/package-json/node_modules/glob
+    glob@"^13.0.0" from @npmcli/package-json@7.0.5
+    node_modules/@npmcli/package-json
+      @npmcli/package-json@"^7.0.0" from @npmcli/run-script@10.0.4
+      node_modules/@npmcli/run-script
+        @npmcli/run-script@"^10.0.0" from pacote@21.5.1
+        node_modules/pacote
+          pacote@"21.5.1" from @angular/cli@21.2.32
+          node_modules/@angular/cli
+            dev @angular/cli@"21.2.32" from the root project
+            peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/builder@21.4.0
+            node_modules/@angular-eslint/builder
+              @angular-eslint/builder@"21.4.0" from angular-eslint@21.4.0
+              node_modules/angular-eslint
+                dev angular-eslint@"21.4.0" from the root project
+            peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/schematics@21.4.0
+            node_modules/@angular-eslint/schematics
+              @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+              node_modules/angular-eslint
+                dev angular-eslint@"21.4.0" from the root project
+            peer @angular/cli@">= 21.0.0 < 22.0.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+      @npmcli/package-json@"^7.0.0" from pacote@21.5.1
+      node_modules/pacote
+        pacote@"21.5.1" from @angular/cli@21.2.32
+        node_modules/@angular/cli
+          dev @angular/cli@"21.2.32" from the root project
+          peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/builder@21.4.0
+          node_modules/@angular-eslint/builder
+            @angular-eslint/builder@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/schematics@21.4.0
+          node_modules/@angular-eslint/schematics
+            @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          peer @angular/cli@">= 21.0.0 < 22.0.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+
+minimatch@10.2.6 dev
+node_modules/@tufjs/models/node_modules/minimatch
+  minimatch@"^10.1.1" from @tufjs/models@4.1.0
+  node_modules/@tufjs/models
+    @tufjs/models@"4.1.0" from tuf-js@4.1.0
+    node_modules/tuf-js
+      tuf-js@"^4.1.0" from @sigstore/tuf@4.0.2
+      node_modules/@sigstore/tuf
+        @sigstore/tuf@"^4.0.2" from sigstore@4.1.1
+        node_modules/sigstore
+          sigstore@"^4.0.0" from pacote@21.5.1
+          node_modules/pacote
+            pacote@"21.5.1" from @angular/cli@21.2.32
+            node_modules/@angular/cli
+              dev @angular/cli@"21.2.32" from the root project
+              peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/builder@21.4.0
+              node_modules/@angular-eslint/builder
+                @angular-eslint/builder@"21.4.0" from angular-eslint@21.4.0
+                node_modules/angular-eslint
+                  dev angular-eslint@"21.4.0" from the root project
+              peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/schematics@21.4.0
+              node_modules/@angular-eslint/schematics
+                @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+                node_modules/angular-eslint
+                  dev angular-eslint@"21.4.0" from the root project
+              peer @angular/cli@">= 21.0.0 < 22.0.0" from angular-eslint@21.4.0
+              node_modules/angular-eslint
+                dev angular-eslint@"21.4.0" from the root project
+
+minimatch@11.0.10 dev
+node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch
+  minimatch@"^11.0.1" from @typescript-eslint/typescript-estree@8.74.0
+  node_modules/@typescript-eslint/typescript-estree
+    @typescript-eslint/typescript-estree@"8.74.0" from @typescript-eslint/parser@8.74.0
+    node_modules/@typescript-eslint/parser
+      peer @typescript-eslint/parser@"^8.74.0" from @typescript-eslint/eslint-plugin@8.74.0
+      node_modules/@typescript-eslint/eslint-plugin
+        @typescript-eslint/eslint-plugin@"8.74.0" from typescript-eslint@8.74.0
+        node_modules/typescript-eslint
+          dev typescript-eslint@"8.74.0" from the root project
+          peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+          node_modules/@ngrx/eslint-plugin
+            dev @ngrx/eslint-plugin@"21.1.1" from the root project
+          peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+      @typescript-eslint/parser@"8.74.0" from typescript-eslint@8.74.0
+      node_modules/typescript-eslint
+        dev typescript-eslint@"8.74.0" from the root project
+        peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+        node_modules/@ngrx/eslint-plugin
+          dev @ngrx/eslint-plugin@"21.1.1" from the root project
+        peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+    @typescript-eslint/typescript-estree@"8.74.0" from @typescript-eslint/type-utils@8.74.0
+    node_modules/@typescript-eslint/type-utils
+      @typescript-eslint/type-utils@"8.74.0" from @typescript-eslint/eslint-plugin@8.74.0
+      node_modules/@typescript-eslint/eslint-plugin
+        @typescript-eslint/eslint-plugin@"8.74.0" from typescript-eslint@8.74.0
+        node_modules/typescript-eslint
+          dev typescript-eslint@"8.74.0" from the root project
+          peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+          node_modules/@ngrx/eslint-plugin
+            dev @ngrx/eslint-plugin@"21.1.1" from the root project
+          peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+    @typescript-eslint/typescript-estree@"8.74.0" from @typescript-eslint/utils@8.74.0
+    node_modules/@typescript-eslint/utils
+      peer @typescript-eslint/utils@"^7.11.0 || ^8.0.0" from @angular-eslint/eslint-plugin@21.4.0
+      node_modules/@angular-eslint/eslint-plugin
+        @angular-eslint/eslint-plugin@"21.4.0" from @angular-eslint/schematics@21.4.0
+        node_modules/@angular-eslint/schematics
+          @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+        @angular-eslint/eslint-plugin@"21.4.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+      peer @typescript-eslint/utils@"^7.11.0 || ^8.0.0" from @angular-eslint/eslint-plugin-template@21.4.0
+      node_modules/@angular-eslint/eslint-plugin-template
+        @angular-eslint/eslint-plugin-template@"21.4.0" from @angular-eslint/schematics@21.4.0
+        node_modules/@angular-eslint/schematics
+          @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+        @angular-eslint/eslint-plugin-template@"21.4.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+      peer @typescript-eslint/utils@"^7.11.0 || ^8.0.0" from @angular-eslint/utils@21.4.0
+      node_modules/@angular-eslint/utils
+        @angular-eslint/utils@"21.4.0" from @angular-eslint/eslint-plugin@21.4.0
+        node_modules/@angular-eslint/eslint-plugin
+          @angular-eslint/eslint-plugin@"21.4.0" from @angular-eslint/schematics@21.4.0
+          node_modules/@angular-eslint/schematics
+            @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          @angular-eslint/eslint-plugin@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+        @angular-eslint/utils@"21.4.0" from @angular-eslint/eslint-plugin-template@21.4.0
+        node_modules/@angular-eslint/eslint-plugin-template
+          @angular-eslint/eslint-plugin-template@"21.4.0" from @angular-eslint/schematics@21.4.0
+          node_modules/@angular-eslint/schematics
+            @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          @angular-eslint/eslint-plugin-template@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+      peer @typescript-eslint/utils@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+      node_modules/@ngrx/eslint-plugin
+        dev @ngrx/eslint-plugin@"21.1.1" from the root project
+      @typescript-eslint/utils@"8.74.0" from @typescript-eslint/eslint-plugin@8.74.0
+      node_modules/@typescript-eslint/eslint-plugin
+        @typescript-eslint/eslint-plugin@"8.74.0" from typescript-eslint@8.74.0
+        node_modules/typescript-eslint
+          dev typescript-eslint@"8.74.0" from the root project
+          peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+          node_modules/@ngrx/eslint-plugin
+            dev @ngrx/eslint-plugin@"21.1.1" from the root project
+          peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+      @typescript-eslint/utils@"8.74.0" from @typescript-eslint/type-utils@8.74.0
+      node_modules/@typescript-eslint/type-utils
+        @typescript-eslint/type-utils@"8.74.0" from @typescript-eslint/eslint-plugin@8.74.0
+        node_modules/@typescript-eslint/eslint-plugin
+          @typescript-eslint/eslint-plugin@"8.74.0" from typescript-eslint@8.74.0
+          node_modules/typescript-eslint
+            dev typescript-eslint@"8.74.0" from the root project
+            peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+            node_modules/@ngrx/eslint-plugin
+              dev @ngrx/eslint-plugin@"21.1.1" from the root project
+            peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+      @typescript-eslint/utils@"^8.0.0" from angular-eslint@21.4.0
+      node_modules/angular-eslint
+        dev angular-eslint@"21.4.0" from the root project
+      @typescript-eslint/utils@"^8.58.0" from eslint-plugin-rxjs-x@1.0.7
+      node_modules/eslint-plugin-rxjs-x
+        dev eslint-plugin-rxjs-x@"1.0.7" from the root project
+      @typescript-eslint/utils@"8.74.0" from typescript-eslint@8.74.0
+      node_modules/typescript-eslint
+        dev typescript-eslint@"8.74.0" from the root project
+        peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+        node_modules/@ngrx/eslint-plugin
+          dev @ngrx/eslint-plugin@"21.1.1" from the root project
+        peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+    @typescript-eslint/typescript-estree@"8.74.0" from typescript-eslint@8.74.0
+    node_modules/typescript-eslint
+      dev typescript-eslint@"8.74.0" from the root project
+      peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+      node_modules/@ngrx/eslint-plugin
+        dev @ngrx/eslint-plugin@"21.1.1" from the root project
+      peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+      node_modules/angular-eslint
+        dev angular-eslint@"21.4.0" from the root project
+
+minimatch@10.2.6 dev
+node_modules/cacache/node_modules/minimatch
+  minimatch@"^10.2.2" from glob@13.0.7 dev
+  node_modules/cacache/node_modules/glob
+    glob@"^13.0.0" from cacache@20.0.4
+    node_modules/cacache
+      cacache@"^20.0.1" from make-fetch-happen@15.0.6
+      node_modules/make-fetch-happen
+        make-fetch-happen@"^15.0.4" from @sigstore/sign@4.1.1
+        node_modules/@sigstore/sign
+          @sigstore/sign@"^4.1.1" from sigstore@4.1.1
+          node_modules/sigstore
+            sigstore@"^4.0.0" from pacote@21.5.1
+            node_modules/pacote
+              pacote@"21.5.1" from @angular/cli@21.2.32
+              node_modules/@angular/cli
+                dev @angular/cli@"21.2.32" from the root project
+                peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/builder@21.4.0
+                node_modules/@angular-eslint/builder
+                  @angular-eslint/builder@"21.4.0" from angular-eslint@21.4.0
+                  node_modules/angular-eslint
+                    dev angular-eslint@"21.4.0" from the root project
+                peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/schematics@21.4.0
+                node_modules/@angular-eslint/schematics
+                  @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+                  node_modules/angular-eslint
+                    dev angular-eslint@"21.4.0" from the root project
+                peer @angular/cli@">= 21.0.0 < 22.0.0" from angular-eslint@21.4.0
+                node_modules/angular-eslint
+                  dev angular-eslint@"21.4.0" from the root project
+        make-fetch-happen@"^15.0.0" from npm-registry-fetch@19.1.1
+        node_modules/npm-registry-fetch
+          npm-registry-fetch@"^19.0.0" from pacote@21.5.1
+          node_modules/pacote
+            pacote@"21.5.1" from @angular/cli@21.2.32
+            node_modules/@angular/cli
+              dev @angular/cli@"21.2.32" from the root project
+              peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/builder@21.4.0
+              node_modules/@angular-eslint/builder
+                @angular-eslint/builder@"21.4.0" from angular-eslint@21.4.0
+                node_modules/angular-eslint
+                  dev angular-eslint@"21.4.0" from the root project
+              peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/schematics@21.4.0
+              node_modules/@angular-eslint/schematics
+                @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+                node_modules/angular-eslint
+                  dev angular-eslint@"21.4.0" from the root project
+              peer @angular/cli@">= 21.0.0 < 22.0.0" from angular-eslint@21.4.0
+              node_modules/angular-eslint
+                dev angular-eslint@"21.4.0" from the root project
+        make-fetch-happen@"^15.0.1" from tuf-js@4.1.0
+        node_modules/tuf-js
+          tuf-js@"^4.1.0" from @sigstore/tuf@4.0.2
+          node_modules/@sigstore/tuf
+            @sigstore/tuf@"^4.0.2" from sigstore@4.1.1
+            node_modules/sigstore
+              sigstore@"^4.0.0" from pacote@21.5.1
+              node_modules/pacote
+                pacote@"21.5.1" from @angular/cli@21.2.32
+                node_modules/@angular/cli
+                  dev @angular/cli@"21.2.32" from the root project
+                  peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/builder@21.4.0
+                  node_modules/@angular-eslint/builder
+                    @angular-eslint/builder@"21.4.0" from angular-eslint@21.4.0
+                    node_modules/angular-eslint
+                      dev angular-eslint@"21.4.0" from the root project
+                  peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/schematics@21.4.0
+                  node_modules/@angular-eslint/schematics
+                    @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+                    node_modules/angular-eslint
+                      dev angular-eslint@"21.4.0" from the root project
+                  peer @angular/cli@">= 21.0.0 < 22.0.0" from angular-eslint@21.4.0
+                  node_modules/angular-eslint
+                    dev angular-eslint@"21.4.0" from the root project
+      cacache@"^20.0.0" from pacote@21.5.1
+      node_modules/pacote
+        pacote@"21.5.1" from @angular/cli@21.2.32
+        node_modules/@angular/cli
+          dev @angular/cli@"21.2.32" from the root project
+          peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/builder@21.4.0
+          node_modules/@angular-eslint/builder
+            @angular-eslint/builder@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/schematics@21.4.0
+          node_modules/@angular-eslint/schematics
+            @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          peer @angular/cli@">= 21.0.0 < 22.0.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+
+minimatch@11.0.10 dev
+node_modules/eslint/node_modules/minimatch
+  minimatch@"^11.0.5" from eslint@10.16.0
+  node_modules/eslint
+    dev eslint@"10.16.0" from the root project
+    peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from @angular-eslint/builder@21.4.0
+    node_modules/@angular-eslint/builder
+      @angular-eslint/builder@"21.4.0" from angular-eslint@21.4.0
+      node_modules/angular-eslint
+        dev angular-eslint@"21.4.0" from the root project
+    peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from @angular-eslint/eslint-plugin@21.4.0
+    node_modules/@angular-eslint/eslint-plugin
+      @angular-eslint/eslint-plugin@"21.4.0" from @angular-eslint/schematics@21.4.0
+      node_modules/@angular-eslint/schematics
+        @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+      @angular-eslint/eslint-plugin@"21.4.0" from angular-eslint@21.4.0
+      node_modules/angular-eslint
+        dev angular-eslint@"21.4.0" from the root project
+    peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from @angular-eslint/eslint-plugin-template@21.4.0
+    node_modules/@angular-eslint/eslint-plugin-template
+      @angular-eslint/eslint-plugin-template@"21.4.0" from @angular-eslint/schematics@21.4.0
+      node_modules/@angular-eslint/schematics
+        @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+      @angular-eslint/eslint-plugin-template@"21.4.0" from angular-eslint@21.4.0
+      node_modules/angular-eslint
+        dev angular-eslint@"21.4.0" from the root project
+    peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from @angular-eslint/template-parser@21.4.0
+    node_modules/@angular-eslint/template-parser
+      peer @angular-eslint/template-parser@"21.4.0" from @angular-eslint/eslint-plugin-template@21.4.0
+      node_modules/@angular-eslint/eslint-plugin-template
+        @angular-eslint/eslint-plugin-template@"21.4.0" from @angular-eslint/schematics@21.4.0
+        node_modules/@angular-eslint/schematics
+          @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+        @angular-eslint/eslint-plugin-template@"21.4.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+      @angular-eslint/template-parser@"21.4.0" from angular-eslint@21.4.0
+      node_modules/angular-eslint
+        dev angular-eslint@"21.4.0" from the root project
+    peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from @angular-eslint/utils@21.4.0
+    node_modules/@angular-eslint/utils
+      @angular-eslint/utils@"21.4.0" from @angular-eslint/eslint-plugin@21.4.0
+      node_modules/@angular-eslint/eslint-plugin
+        @angular-eslint/eslint-plugin@"21.4.0" from @angular-eslint/schematics@21.4.0
+        node_modules/@angular-eslint/schematics
+          @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+        @angular-eslint/eslint-plugin@"21.4.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+      @angular-eslint/utils@"21.4.0" from @angular-eslint/eslint-plugin-template@21.4.0
+      node_modules/@angular-eslint/eslint-plugin-template
+        @angular-eslint/eslint-plugin-template@"21.4.0" from @angular-eslint/schematics@21.4.0
+        node_modules/@angular-eslint/schematics
+          @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+        @angular-eslint/eslint-plugin-template@"21.4.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+    peer eslint@"^6.0.0 || ^7.0.0 || >=8.0.0" from @eslint-community/eslint-utils@4.10.1
+    node_modules/@eslint-community/eslint-utils
+      @eslint-community/eslint-utils@"^4.9.1" from @typescript-eslint/utils@8.74.0
+      node_modules/@typescript-eslint/utils
+        peer @typescript-eslint/utils@"^7.11.0 || ^8.0.0" from @angular-eslint/eslint-plugin@21.4.0
+        node_modules/@angular-eslint/eslint-plugin
+          @angular-eslint/eslint-plugin@"21.4.0" from @angular-eslint/schematics@21.4.0
+          node_modules/@angular-eslint/schematics
+            @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          @angular-eslint/eslint-plugin@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+        peer @typescript-eslint/utils@"^7.11.0 || ^8.0.0" from @angular-eslint/eslint-plugin-template@21.4.0
+        node_modules/@angular-eslint/eslint-plugin-template
+          @angular-eslint/eslint-plugin-template@"21.4.0" from @angular-eslint/schematics@21.4.0
+          node_modules/@angular-eslint/schematics
+            @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          @angular-eslint/eslint-plugin-template@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+        peer @typescript-eslint/utils@"^7.11.0 || ^8.0.0" from @angular-eslint/utils@21.4.0
+        node_modules/@angular-eslint/utils
+          @angular-eslint/utils@"21.4.0" from @angular-eslint/eslint-plugin@21.4.0
+          node_modules/@angular-eslint/eslint-plugin
+            @angular-eslint/eslint-plugin@"21.4.0" from @angular-eslint/schematics@21.4.0
+            node_modules/@angular-eslint/schematics
+              @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+              node_modules/angular-eslint
+                dev angular-eslint@"21.4.0" from the root project
+            @angular-eslint/eslint-plugin@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          @angular-eslint/utils@"21.4.0" from @angular-eslint/eslint-plugin-template@21.4.0
+          node_modules/@angular-eslint/eslint-plugin-template
+            @angular-eslint/eslint-plugin-template@"21.4.0" from @angular-eslint/schematics@21.4.0
+            node_modules/@angular-eslint/schematics
+              @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+              node_modules/angular-eslint
+                dev angular-eslint@"21.4.0" from the root project
+            @angular-eslint/eslint-plugin-template@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+        peer @typescript-eslint/utils@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+        node_modules/@ngrx/eslint-plugin
+          dev @ngrx/eslint-plugin@"21.1.1" from the root project
+        @typescript-eslint/utils@"8.74.0" from @typescript-eslint/eslint-plugin@8.74.0
+        node_modules/@typescript-eslint/eslint-plugin
+          @typescript-eslint/eslint-plugin@"8.74.0" from typescript-eslint@8.74.0
+          node_modules/typescript-eslint
+            dev typescript-eslint@"8.74.0" from the root project
+            peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+            node_modules/@ngrx/eslint-plugin
+              dev @ngrx/eslint-plugin@"21.1.1" from the root project
+            peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+        @typescript-eslint/utils@"8.74.0" from @typescript-eslint/type-utils@8.74.0
+        node_modules/@typescript-eslint/type-utils
+          @typescript-eslint/type-utils@"8.74.0" from @typescript-eslint/eslint-plugin@8.74.0
+          node_modules/@typescript-eslint/eslint-plugin
+            @typescript-eslint/eslint-plugin@"8.74.0" from typescript-eslint@8.74.0
+            node_modules/typescript-eslint
+              dev typescript-eslint@"8.74.0" from the root project
+              peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+              node_modules/@ngrx/eslint-plugin
+                dev @ngrx/eslint-plugin@"21.1.1" from the root project
+              peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+              node_modules/angular-eslint
+                dev angular-eslint@"21.4.0" from the root project
+        @typescript-eslint/utils@"^8.0.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+        @typescript-eslint/utils@"^8.58.0" from eslint-plugin-rxjs-x@1.0.7
+        node_modules/eslint-plugin-rxjs-x
+          dev eslint-plugin-rxjs-x@"1.0.7" from the root project
+        @typescript-eslint/utils@"8.74.0" from typescript-eslint@8.74.0
+        node_modules/typescript-eslint
+          dev typescript-eslint@"8.74.0" from the root project
+          peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+          node_modules/@ngrx/eslint-plugin
+            dev @ngrx/eslint-plugin@"21.1.1" from the root project
+          peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+      @eslint-community/eslint-utils@"^4.8.0" from eslint@10.16.0
+    peerOptional eslint@"^10.0.0" from @eslint/js@10.0.1
+    node_modules/@eslint/js
+      dev @eslint/js@"10.0.1" from the root project
+    peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from @ngrx/eslint-plugin@21.1.1
+    node_modules/@ngrx/eslint-plugin
+      dev @ngrx/eslint-plugin@"21.1.1" from the root project
+    peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from @typescript-eslint/eslint-plugin@8.74.0
+    node_modules/@typescript-eslint/eslint-plugin
+      @typescript-eslint/eslint-plugin@"8.74.0" from typescript-eslint@8.74.0
+      node_modules/typescript-eslint
+        dev typescript-eslint@"8.74.0" from the root project
+        peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+        node_modules/@ngrx/eslint-plugin
+          dev @ngrx/eslint-plugin@"21.1.1" from the root project
+        peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+    peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from @typescript-eslint/parser@8.74.0
+    node_modules/@typescript-eslint/parser
+      peer @typescript-eslint/parser@"^8.74.0" from @typescript-eslint/eslint-plugin@8.74.0
+      node_modules/@typescript-eslint/eslint-plugin
+        @typescript-eslint/eslint-plugin@"8.74.0" from typescript-eslint@8.74.0
+        node_modules/typescript-eslint
+          dev typescript-eslint@"8.74.0" from the root project
+          peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+          node_modules/@ngrx/eslint-plugin
+            dev @ngrx/eslint-plugin@"21.1.1" from the root project
+          peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+      @typescript-eslint/parser@"8.74.0" from typescript-eslint@8.74.0
+      node_modules/typescript-eslint
+        dev typescript-eslint@"8.74.0" from the root project
+        peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+        node_modules/@ngrx/eslint-plugin
+          dev @ngrx/eslint-plugin@"21.1.1" from the root project
+        peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+    peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from @typescript-eslint/type-utils@8.74.0
+    node_modules/@typescript-eslint/type-utils
+      @typescript-eslint/type-utils@"8.74.0" from @typescript-eslint/eslint-plugin@8.74.0
+      node_modules/@typescript-eslint/eslint-plugin
+        @typescript-eslint/eslint-plugin@"8.74.0" from typescript-eslint@8.74.0
+        node_modules/typescript-eslint
+          dev typescript-eslint@"8.74.0" from the root project
+          peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+          node_modules/@ngrx/eslint-plugin
+            dev @ngrx/eslint-plugin@"21.1.1" from the root project
+          peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+    peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from @typescript-eslint/utils@8.74.0
+    node_modules/@typescript-eslint/utils
+      peer @typescript-eslint/utils@"^7.11.0 || ^8.0.0" from @angular-eslint/eslint-plugin@21.4.0
+      node_modules/@angular-eslint/eslint-plugin
+        @angular-eslint/eslint-plugin@"21.4.0" from @angular-eslint/schematics@21.4.0
+        node_modules/@angular-eslint/schematics
+          @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+        @angular-eslint/eslint-plugin@"21.4.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+      peer @typescript-eslint/utils@"^7.11.0 || ^8.0.0" from @angular-eslint/eslint-plugin-template@21.4.0
+      node_modules/@angular-eslint/eslint-plugin-template
+        @angular-eslint/eslint-plugin-template@"21.4.0" from @angular-eslint/schematics@21.4.0
+        node_modules/@angular-eslint/schematics
+          @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+        @angular-eslint/eslint-plugin-template@"21.4.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+      peer @typescript-eslint/utils@"^7.11.0 || ^8.0.0" from @angular-eslint/utils@21.4.0
+      node_modules/@angular-eslint/utils
+        @angular-eslint/utils@"21.4.0" from @angular-eslint/eslint-plugin@21.4.0
+        node_modules/@angular-eslint/eslint-plugin
+          @angular-eslint/eslint-plugin@"21.4.0" from @angular-eslint/schematics@21.4.0
+          node_modules/@angular-eslint/schematics
+            @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          @angular-eslint/eslint-plugin@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+        @angular-eslint/utils@"21.4.0" from @angular-eslint/eslint-plugin-template@21.4.0
+        node_modules/@angular-eslint/eslint-plugin-template
+          @angular-eslint/eslint-plugin-template@"21.4.0" from @angular-eslint/schematics@21.4.0
+          node_modules/@angular-eslint/schematics
+            @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          @angular-eslint/eslint-plugin-template@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+      peer @typescript-eslint/utils@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+      node_modules/@ngrx/eslint-plugin
+        dev @ngrx/eslint-plugin@"21.1.1" from the root project
+      @typescript-eslint/utils@"8.74.0" from @typescript-eslint/eslint-plugin@8.74.0
+      node_modules/@typescript-eslint/eslint-plugin
+        @typescript-eslint/eslint-plugin@"8.74.0" from typescript-eslint@8.74.0
+        node_modules/typescript-eslint
+          dev typescript-eslint@"8.74.0" from the root project
+          peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+          node_modules/@ngrx/eslint-plugin
+            dev @ngrx/eslint-plugin@"21.1.1" from the root project
+          peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+      @typescript-eslint/utils@"8.74.0" from @typescript-eslint/type-utils@8.74.0
+      node_modules/@typescript-eslint/type-utils
+        @typescript-eslint/type-utils@"8.74.0" from @typescript-eslint/eslint-plugin@8.74.0
+        node_modules/@typescript-eslint/eslint-plugin
+          @typescript-eslint/eslint-plugin@"8.74.0" from typescript-eslint@8.74.0
+          node_modules/typescript-eslint
+            dev typescript-eslint@"8.74.0" from the root project
+            peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+            node_modules/@ngrx/eslint-plugin
+              dev @ngrx/eslint-plugin@"21.1.1" from the root project
+            peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+      @typescript-eslint/utils@"^8.0.0" from angular-eslint@21.4.0
+      node_modules/angular-eslint
+        dev angular-eslint@"21.4.0" from the root project
+      @typescript-eslint/utils@"^8.58.0" from eslint-plugin-rxjs-x@1.0.7
+      node_modules/eslint-plugin-rxjs-x
+        dev eslint-plugin-rxjs-x@"1.0.7" from the root project
+      @typescript-eslint/utils@"8.74.0" from typescript-eslint@8.74.0
+      node_modules/typescript-eslint
+        dev typescript-eslint@"8.74.0" from the root project
+        peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+        node_modules/@ngrx/eslint-plugin
+          dev @ngrx/eslint-plugin@"21.1.1" from the root project
+        peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+    peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from angular-eslint@21.4.0
+    node_modules/angular-eslint
+      dev angular-eslint@"21.4.0" from the root project
+    peer eslint@"^10.0.1" from eslint-plugin-rxjs-x@1.0.7
+    node_modules/eslint-plugin-rxjs-x
+      dev eslint-plugin-rxjs-x@"1.0.7" from the root project
+    peer eslint@"^8.57.0 || ^9.0.0 || ^10.0.0" from typescript-eslint@8.74.0
+    node_modules/typescript-eslint
+      dev typescript-eslint@"8.74.0" from the root project
+      peer typescript-eslint@"^8.0.0" from @ngrx/eslint-plugin@21.1.1
+      node_modules/@ngrx/eslint-plugin
+        dev @ngrx/eslint-plugin@"21.1.1" from the root project
+      peer typescript-eslint@"^8.0.0" from angular-eslint@21.4.0
+      node_modules/angular-eslint
+        dev angular-eslint@"21.4.0" from the root project
+
+minimatch@10.2.6 dev
+node_modules/ignore-walk/node_modules/minimatch
+  minimatch@"^10.0.3" from ignore-walk@8.0.0
+  node_modules/ignore-walk
+    ignore-walk@"^8.0.0" from npm-packlist@10.0.4
+    node_modules/npm-packlist
+      npm-packlist@"^10.0.1" from pacote@21.5.1
+      node_modules/pacote
+        pacote@"21.5.1" from @angular/cli@21.2.32
+        node_modules/@angular/cli
+          dev @angular/cli@"21.2.32" from the root project
+          peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/builder@21.4.0
+          node_modules/@angular-eslint/builder
+            @angular-eslint/builder@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/schematics@21.4.0
+          node_modules/@angular-eslint/schematics
+            @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          peer @angular/cli@">= 21.0.0 < 22.0.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+
+minimatch@3.1.5 dev
+node_modules/minimatch
+  minimatch@"^3.1.1" from glob@7.2.3 dev
+  node_modules/glob
+    glob@"^7.1.7" from karma@6.4.4
+    node_modules/karma
+      dev karma@"6.4.4" from the root project
+      peerOptional karma@"^6.4.0" from @angular/build@21.2.32
+      node_modules/@angular/build
+        dev @angular/build@"21.2.32" from the root project
+      peer karma@"^6.0.0" from karma-jasmine@5.1.0
+      node_modules/karma-jasmine
+        dev karma-jasmine@"5.1.0" from the root project
+        peer karma-jasmine@"^5.0.0" from karma-jasmine-html-reporter@2.2.0
+        node_modules/karma-jasmine-html-reporter
+          dev karma-jasmine-html-reporter@"2.2.0" from the root project
+      peer karma@"^6.0.0" from karma-jasmine-html-reporter@2.2.0
+      node_modules/karma-jasmine-html-reporter
+        dev karma-jasmine-html-reporter@"2.2.0" from the root project
+    glob@"^7.1.3" from rimraf@3.0.2
+    node_modules/rimraf
+      rimraf@"^3.0.2" from karma@6.4.4
+      node_modules/karma
+        dev karma@"6.4.4" from the root project
+        peerOptional karma@"^6.4.0" from @angular/build@21.2.32
+        node_modules/@angular/build
+          dev @angular/build@"21.2.32" from the root project
+        peer karma@"^6.0.0" from karma-jasmine@5.1.0
+        node_modules/karma-jasmine
+          dev karma-jasmine@"5.1.0" from the root project
+          peer karma-jasmine@"^5.0.0" from karma-jasmine-html-reporter@2.2.0
+          node_modules/karma-jasmine-html-reporter
+            dev karma-jasmine-html-reporter@"2.2.0" from the root project
+        peer karma@"^6.0.0" from karma-jasmine-html-reporter@2.2.0
+        node_modules/karma-jasmine-html-reporter
+          dev karma-jasmine-html-reporter@"2.2.0" from the root project
+  minimatch@"^3.0.4" from karma@6.4.4
+  node_modules/karma
+    dev karma@"6.4.4" from the root project
+    peerOptional karma@"^6.4.0" from @angular/build@21.2.32
+    node_modules/@angular/build
+      dev @angular/build@"21.2.32" from the root project
+    peer karma@"^6.0.0" from karma-jasmine@5.1.0
+    node_modules/karma-jasmine
+      dev karma-jasmine@"5.1.0" from the root project
+      peer karma-jasmine@"^5.0.0" from karma-jasmine-html-reporter@2.2.0
+      node_modules/karma-jasmine-html-reporter
+        dev karma-jasmine-html-reporter@"2.2.0" from the root project
+    peer karma@"^6.0.0" from karma-jasmine-html-reporter@2.2.0
+    node_modules/karma-jasmine-html-reporter
+      dev karma-jasmine-html-reporter@"2.2.0" from the root project
+  minimatch@"^3.0.4" from karma-coverage@2.2.1
+  node_modules/karma-coverage
+    dev karma-coverage@"2.2.1" from the root project
+
+glob@13.0.7 dev
+node_modules/@cucumber/cucumber/node_modules/glob
+  glob@"^13.0.0" from @cucumber/cucumber@12.9.0
+  node_modules/@cucumber/cucumber
+    dev @cucumber/cucumber@"12.9.0" from the root project
+    peer @cucumber/cucumber@">=7.0.0" from @cucumber/pretty-formatter@1.0.1
+    node_modules/@cucumber/pretty-formatter
+      @cucumber/pretty-formatter@"1.0.1" from @cucumber/cucumber@12.9.0
+
+glob@13.0.7 dev
+node_modules/@npmcli/package-json/node_modules/glob
+  glob@"^13.0.0" from @npmcli/package-json@7.0.5
+  node_modules/@npmcli/package-json
+    @npmcli/package-json@"^7.0.0" from @npmcli/run-script@10.0.4
+    node_modules/@npmcli/run-script
+      @npmcli/run-script@"^10.0.0" from pacote@21.5.1
+      node_modules/pacote
+        pacote@"21.5.1" from @angular/cli@21.2.32
+        node_modules/@angular/cli
+          dev @angular/cli@"21.2.32" from the root project
+          peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/builder@21.4.0
+          node_modules/@angular-eslint/builder
+            @angular-eslint/builder@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/schematics@21.4.0
+          node_modules/@angular-eslint/schematics
+            @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+          peer @angular/cli@">= 21.0.0 < 22.0.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+    @npmcli/package-json@"^7.0.0" from pacote@21.5.1
+    node_modules/pacote
+      pacote@"21.5.1" from @angular/cli@21.2.32
+      node_modules/@angular/cli
+        dev @angular/cli@"21.2.32" from the root project
+        peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/builder@21.4.0
+        node_modules/@angular-eslint/builder
+          @angular-eslint/builder@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+        peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/schematics@21.4.0
+        node_modules/@angular-eslint/schematics
+          @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+        peer @angular/cli@">= 21.0.0 < 22.0.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+
+glob@13.0.7 dev
+node_modules/cacache/node_modules/glob
+  glob@"^13.0.0" from cacache@20.0.4
+  node_modules/cacache
+    cacache@"^20.0.1" from make-fetch-happen@15.0.6
+    node_modules/make-fetch-happen
+      make-fetch-happen@"^15.0.4" from @sigstore/sign@4.1.1
+      node_modules/@sigstore/sign
+        @sigstore/sign@"^4.1.1" from sigstore@4.1.1
+        node_modules/sigstore
+          sigstore@"^4.0.0" from pacote@21.5.1
+          node_modules/pacote
+            pacote@"21.5.1" from @angular/cli@21.2.32
+            node_modules/@angular/cli
+              dev @angular/cli@"21.2.32" from the root project
+              peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/builder@21.4.0
+              node_modules/@angular-eslint/builder
+                @angular-eslint/builder@"21.4.0" from angular-eslint@21.4.0
+                node_modules/angular-eslint
+                  dev angular-eslint@"21.4.0" from the root project
+              peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/schematics@21.4.0
+              node_modules/@angular-eslint/schematics
+                @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+                node_modules/angular-eslint
+                  dev angular-eslint@"21.4.0" from the root project
+              peer @angular/cli@">= 21.0.0 < 22.0.0" from angular-eslint@21.4.0
+              node_modules/angular-eslint
+                dev angular-eslint@"21.4.0" from the root project
+      make-fetch-happen@"^15.0.0" from npm-registry-fetch@19.1.1
+      node_modules/npm-registry-fetch
+        npm-registry-fetch@"^19.0.0" from pacote@21.5.1
+        node_modules/pacote
+          pacote@"21.5.1" from @angular/cli@21.2.32
+          node_modules/@angular/cli
+            dev @angular/cli@"21.2.32" from the root project
+            peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/builder@21.4.0
+            node_modules/@angular-eslint/builder
+              @angular-eslint/builder@"21.4.0" from angular-eslint@21.4.0
+              node_modules/angular-eslint
+                dev angular-eslint@"21.4.0" from the root project
+            peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/schematics@21.4.0
+            node_modules/@angular-eslint/schematics
+              @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+              node_modules/angular-eslint
+                dev angular-eslint@"21.4.0" from the root project
+            peer @angular/cli@">= 21.0.0 < 22.0.0" from angular-eslint@21.4.0
+            node_modules/angular-eslint
+              dev angular-eslint@"21.4.0" from the root project
+      make-fetch-happen@"^15.0.1" from tuf-js@4.1.0
+      node_modules/tuf-js
+        tuf-js@"^4.1.0" from @sigstore/tuf@4.0.2
+        node_modules/@sigstore/tuf
+          @sigstore/tuf@"^4.0.2" from sigstore@4.1.1
+          node_modules/sigstore
+            sigstore@"^4.0.0" from pacote@21.5.1
+            node_modules/pacote
+              pacote@"21.5.1" from @angular/cli@21.2.32
+              node_modules/@angular/cli
+                dev @angular/cli@"21.2.32" from the root project
+                peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/builder@21.4.0
+                node_modules/@angular-eslint/builder
+                  @angular-eslint/builder@"21.4.0" from angular-eslint@21.4.0
+                  node_modules/angular-eslint
+                    dev angular-eslint@"21.4.0" from the root project
+                peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/schematics@21.4.0
+                node_modules/@angular-eslint/schematics
+                  @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+                  node_modules/angular-eslint
+                    dev angular-eslint@"21.4.0" from the root project
+                peer @angular/cli@">= 21.0.0 < 22.0.0" from angular-eslint@21.4.0
+                node_modules/angular-eslint
+                  dev angular-eslint@"21.4.0" from the root project
+    cacache@"^20.0.0" from pacote@21.5.1
+    node_modules/pacote
+      pacote@"21.5.1" from @angular/cli@21.2.32
+      node_modules/@angular/cli
+        dev @angular/cli@"21.2.32" from the root project
+        peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/builder@21.4.0
+        node_modules/@angular-eslint/builder
+          @angular-eslint/builder@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+        peer @angular/cli@">= 21.0.0 < 22.0.0" from @angular-eslint/schematics@21.4.0
+        node_modules/@angular-eslint/schematics
+          @angular-eslint/schematics@"21.4.0" from angular-eslint@21.4.0
+          node_modules/angular-eslint
+            dev angular-eslint@"21.4.0" from the root project
+        peer @angular/cli@">= 21.0.0 < 22.0.0" from angular-eslint@21.4.0
+        node_modules/angular-eslint
+          dev angular-eslint@"21.4.0" from the root project
+
+glob@7.2.3 dev
+node_modules/glob
+  glob@"^7.1.7" from karma@6.4.4
+  node_modules/karma
+    dev karma@"6.4.4" from the root project
+    peerOptional karma@"^6.4.0" from @angular/build@21.2.32
+    node_modules/@angular/build
+      dev @angular/build@"21.2.32" from the root project
+    peer karma@"^6.0.0" from karma-jasmine@5.1.0
+    node_modules/karma-jasmine
+      dev karma-jasmine@"5.1.0" from the root project
+      peer karma-jasmine@"^5.0.0" from karma-jasmine-html-reporter@2.2.0
+      node_modules/karma-jasmine-html-reporter
+        dev karma-jasmine-html-reporter@"2.2.0" from the root project
+    peer karma@"^6.0.0" from karma-jasmine-html-reporter@2.2.0
+    node_modules/karma-jasmine-html-reporter
+      dev karma-jasmine-html-reporter@"2.2.0" from the root project
+  glob@"^7.1.3" from rimraf@3.0.2
+  node_modules/rimraf
+    rimraf@"^3.0.2" from karma@6.4.4
+    node_modules/karma
+      dev karma@"6.4.4" from the root project
+      peerOptional karma@"^6.4.0" from @angular/build@21.2.32
+      node_modules/@angular/build
+        dev @angular/build@"21.2.32" from the root project
+      peer karma@"^6.0.0" from karma-jasmine@5.1.0
+      node_modules/karma-jasmine
+        dev karma-jasmine@"5.1.0" from the root project
+        peer karma-jasmine@"^5.0.0" from karma-jasmine-html-reporter@2.2.0
+        node_modules/karma-jasmine-html-reporter
+          dev karma-jasmine-html-reporter@"2.2.0" from the root project
+      peer karma@"^6.0.0" from karma-jasmine-html-reporter@2.2.0
+      node_modules/karma-jasmine-html-reporter
+        dev karma-jasmine-html-reporter@"2.2.0" from the root project

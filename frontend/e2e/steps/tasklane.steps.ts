@@ -1,0 +1,136 @@
+import { Given, When, Then } from '@cucumber/cucumber';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { TaskLaneWorld } from '../support/world';
+Given('I have registered an independent account', async function (this: TaskLaneWorld) {
+  this.email = `e2e-${randomUUID()}@example.test`;
+  await this.application.register(this.email, this.password);
+});
+When('I create a calendar-dated task', async function (this: TaskLaneWorld) {
+  this.title = `Calendar task ${randomUUID()}`;
+  await this.application.create(this.title);
+  const address = await this.page
+    .getByRole('link', { name: this.title, exact: true })
+    .getAttribute('href');
+  this.taskId = address?.split('/').pop() ?? '';
+});
+Then('I can view and edit the task', async function (this: TaskLaneWorld) {
+  await this.page.getByRole('link', { name: this.title, exact: true }).click();
+  await this.page.getByRole('heading', { name: this.title, exact: true }).waitFor();
+  assert.match(await this.page.locator('main').innerText(), /2024-02-29/);
+  await this.page.getByRole('link', { name: 'Edit task', exact: true }).click();
+  this.title += ' edited';
+  await this.page.getByLabel('Title', { exact: true }).fill(this.title);
+  await this.page.getByRole('button', { name: 'Save task', exact: true }).click();
+  await this.page.waitForURL('**/tasks');
+  await this.application.taskRow(this.title).waitFor();
+});
+Then('I can complete and reopen it', async function (this: TaskLaneWorld) {
+  await this.application
+    .taskRow(this.title)
+    .getByRole('button', { name: 'Complete', exact: true })
+    .click();
+  await this.application.taskRow(this.title).getByText('Completed', { exact: true }).waitFor();
+  await this.application
+    .taskRow(this.title)
+    .getByRole('button', { name: 'Reopen', exact: true })
+    .click();
+  await this.application.taskRow(this.title).getByText('Pending', { exact: true }).waitFor();
+});
+Then('reloading preserves the task', async function (this: TaskLaneWorld) {
+  await this.page.reload();
+  await this.application.taskRow(this.title).waitFor();
+  assert.match(await this.application.taskRow(this.title).innerText(), /2024-02-29/);
+});
+Then('canceling deletion preserves it', async function (this: TaskLaneWorld) {
+  await this.application
+    .taskRow(this.title)
+    .getByRole('button', { name: 'Delete', exact: true })
+    .click();
+  await this.page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  assert.equal(await this.application.taskRow(this.title).count(), 1);
+});
+Then('confirming deletion removes it', async function (this: TaskLaneWorld) {
+  await this.application
+    .taskRow(this.title)
+    .getByRole('button', { name: 'Delete', exact: true })
+    .click();
+  await this.page.getByRole('button', { name: 'Delete permanently', exact: true }).click();
+  await this.page.getByText('Task deleted.', { exact: true }).waitFor();
+  assert.equal(await this.application.taskRow(this.title).count(), 0);
+});
+Then('I can log out and log in again', async function (this: TaskLaneWorld) {
+  await this.page.getByRole('button', { name: 'Log out', exact: true }).click();
+  await this.page.waitForURL('**/login');
+  await this.application.login(this.email, this.password);
+  await this.page.getByRole('heading', { name: 'My tasks', exact: true }).waitFor();
+});
+Then('an invalid task form prevents submission', async function (this: TaskLaneWorld) {
+  await this.page.getByRole('link', { name: 'Create task', exact: true }).click();
+  await this.page.getByRole('button', { name: 'Save task', exact: true }).click();
+  await this.page.getByText('Choose a due date.', { exact: true }).waitFor();
+  await this.page.getByRole('link', { name: 'Cancel', exact: true }).click();
+});
+Then('a failed list request offers recovery', async function (this: TaskLaneWorld) {
+  await this.page.route('**/api/tasks*', (route) => route.abort());
+  await this.page.reload();
+  await this.page.getByRole('button', { name: 'Try again', exact: true }).waitFor();
+  await this.page.unroute('**/api/tasks*');
+  await this.page.getByRole('button', { name: 'Try again', exact: true }).click();
+  await this.page.getByText('No tasks found', { exact: true }).waitFor();
+});
+Then('another user cannot read or mutate it', async function (this: TaskLaneWorld) {
+  const other = await this.browser.newContext();
+  try {
+    const response = await other.request.post(this.application.baseUrl + '/api/accounts/register', {
+      headers: { 'X-TaskLane-Request': '1' },
+      data: {
+        name: 'Other User',
+        email: `other-${randomUUID()}@example.test`,
+        password: this.password,
+      },
+    });
+    assert.equal(response.status(), 201);
+    const address = this.application.baseUrl + '/api/tasks/' + this.taskId;
+    assert.equal((await other.request.get(address)).status(), 404);
+    assert.equal(
+      (
+        await other.request.put(address, {
+          headers: { 'X-TaskLane-Request': '1' },
+          data: { title: 'Stolen', status: 'completed', due_date: '2026-12-31' },
+        })
+      ).status(),
+      404,
+    );
+    assert.equal(
+      (await other.request.delete(address, { headers: { 'X-TaskLane-Request': '1' } })).status(),
+      404,
+    );
+    assert.deepEqual(
+      await (await other.request.get(this.application.baseUrl + '/api/tasks')).json(),
+      [],
+    );
+  } finally {
+    await other.close();
+  }
+});
+When('I use a narrow screen', async function (this: TaskLaneWorld) {
+  await this.page.setViewportSize({ width: 375, height: 812 });
+});
+Then('the page fits without horizontal scrolling', async function (this: TaskLaneWorld) {
+  assert.equal(
+    await this.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    true,
+  );
+});
+
+Then('search and status filters show the matching tasks', async function (this: TaskLaneWorld) {
+  await this.page.getByLabel('Status', { exact: true }).selectOption('completed');
+  await this.page.getByText('No tasks found', { exact: true }).waitFor();
+  await this.page.getByLabel('Status', { exact: true }).selectOption('pending');
+  await this.application.taskRow(this.title).waitFor();
+  await this.page.getByLabel('Search title', { exact: true }).fill('no matching title');
+  await this.page.getByText('No tasks found', { exact: true }).waitFor();
+  await this.page.getByLabel('Search title', { exact: true }).fill('Calendar');
+  await this.application.taskRow(this.title).waitFor();
+});

@@ -1,0 +1,51 @@
+using TaskLane.Application;
+using TaskLane.Domain;
+
+namespace TaskLane.Domain.Tests;
+
+public class TaskServiceTests
+{
+    [Fact]
+    public async Task CreateUsesAuthenticatedOwnerAndPendingStatus()
+    {
+        var repository = new FakeTaskRepository();
+        var service = new TaskService(repository);
+        var ownerId = Guid.NewGuid();
+        var created = await service.CreateAsync(ownerId, "  Plan  ", null, new DateOnly(2026, 1, 1), CancellationToken.None);
+        Assert.Equal(ownerId, created.OwnerId);
+        Assert.Equal("pending", created.Status);
+        Assert.Equal("Plan", created.Title);
+        Assert.Equal(created, repository.Saved);
+    }
+
+    [Fact]
+    public async Task GetPassesOwnerAndCancellationToRepository()
+    {
+        var repository = new FakeTaskRepository();
+        var service = new TaskService(repository);
+        var ownerId = Guid.NewGuid();
+        var taskId = Guid.NewGuid();
+        using var cancellation = new CancellationTokenSource();
+        await service.GetAsync(ownerId, taskId, cancellation.Token);
+        Assert.Equal(ownerId, repository.OwnerId);
+        Assert.Equal(taskId, repository.TaskId);
+        Assert.Equal(cancellation.Token, repository.Token);
+    }
+
+    private sealed class FakeTaskRepository : ITaskRepository
+    {
+        public TaskItem? Saved { get; private set; }
+        public Guid OwnerId { get; private set; }
+        public Guid TaskId { get; private set; }
+        public CancellationToken Token { get; private set; }
+        public Task<IReadOnlyList<TaskItem>> ListAsync(Guid ownerId, string? search, string? status, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<TaskItem>>([]);
+        public Task<bool> UpdateAsync(TaskItem item, CancellationToken cancellationToken) => Task.FromResult(false);
+        public Task<bool> DeleteAsync(Guid ownerId, Guid taskId, CancellationToken cancellationToken) => Task.FromResult(false);
+        public Task SaveAsync(TaskItem item, CancellationToken cancellationToken) { Saved = item; return Task.CompletedTask; }
+        public Task<TaskItem?> GetAsync(Guid ownerId, Guid taskId, CancellationToken cancellationToken)
+        {
+            OwnerId = ownerId; TaskId = taskId; Token = cancellationToken;
+            return Task.FromResult<TaskItem?>(null);
+        }
+    }
+}

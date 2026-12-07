@@ -1,0 +1,158 @@
+:root {
+  --accent: #3154be;
+  --border: #d5dbe5;
+  --text: #202938;
+  --muted: #526074;
+  --surface: #f7f8fb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--surface);
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+}
+
+h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  margin: 0 0 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+button,
+.button {
+  display: inline-block;
+  border: 1px solid var(--accent);
+  border-radius: 0.35rem;
+  background: var(--accent);
+  color: white;
+  padding: 0.65rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.secondary {
+  background: white;
+  color: var(--accent);
+}
+
+.danger {
+  background: white;
+  border-color: #b32631;
+  color: #a01825;
+}
+
+input,
+textarea,
+select {
+  display: block;
+  width: 100%;
+  border: 1px solid #8994a5;
+  border-radius: 0.3rem;
+  padding: 0.65rem;
+  background: white;
+  color: var(--text);
+  font: inherit;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin: 0.8rem 0 0.35rem;
+}
+
+input[type='date'] {
+  min-height: 2.8rem;
+}
+
+select {
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23202938' stroke-width='2'/%3E%3C/svg%3E");
+  background-position: right 0.8rem center;
+  background-repeat: no-repeat;
+}
+
+:focus-visible {
+  outline: 3px solid #b17700;
+  outline-offset: 3px;
+}
+
+.hint {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin: 0.35rem 0 1rem;
+}
+
+.error {
+  color: #a01825;
+}
+
+.success {
+  color: #196238;
+  background: #e8f4ed;
+  padding: 0.8rem;
+}
+
+.badge {
+  background: #e7ebf5;
+  border-radius: 0.3rem;
+  padding: 0.2rem 0.5rem;
+}
+
+.actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.confirmation {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  border: 2px solid var(--border);
+  box-shadow: 0 0.3rem 2rem #0003;
+  padding: 1.5rem;
+  width: min(32rem, calc(100% - 2rem));
+  z-index: 2;
+}
+
+.skip-link {
+  position: absolute;
+  top: -5rem;
+  left: 1rem;
+}
+
+.skip-link:focus {
+  top: 1rem;
+  z-index: 3;
+  background: white;
+  padding: 1rem;
+}

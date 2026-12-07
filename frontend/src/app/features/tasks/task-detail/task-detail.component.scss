@@ -1,0 +1,16 @@
+.task-detail {
+  max-width: 44rem;
+
+  &__description {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0 0 1rem;
+  }
+}

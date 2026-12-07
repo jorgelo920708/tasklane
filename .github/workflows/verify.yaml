@@ -1,0 +1,30 @@
+name: Verify TaskLane
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore TaskLane.sln --locked-mode
+      - run: dotnet build TaskLane.sln --no-restore --configuration Release
+      - run: dotnet format TaskLane.sln --no-restore --verify-no-changes
+      - run: dotnet test TaskLane.sln --no-restore --configuration Release
+      - run: npm ci
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run validate
+        working-directory: frontend
+      - run: docker compose up --build --wait
+      - run: npm run test:e2e
+        working-directory: frontend
+      - if: always()
+        run: docker compose down

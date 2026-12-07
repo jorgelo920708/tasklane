@@ -6,7 +6,7 @@ Implemented: registration/login/logout, authenticated profile, owner-scoped task
 
 The task table groups titles, status and readable due dates into compact rows. Use the checkbox to complete/reopen a task, its title to inspect details, and the three-dot actions to edit or delete. Search filters automatically; Clear filters resets search and status. On narrow screens, rows stack into compact cards.
 
-[GenAI development evidence](genAI.md) · [Architecture](ARCHITECTURE.md) · [Presentation outline](docs/presentation.md) · [Dependency audit](docs/dependency-audit.md)
+[GenAI development evidence](GENAI.md) · [Architecture](ARCHITECTURE.md) · [Presentation outline](docs/presentation.md) · [Dependency audit](docs/dependency-audit.md)
 
 ## Run with Docker
 
@@ -105,6 +105,6 @@ The exercise's “second API” wording is ambiguous. We implement separate acco
 
 ## Verification and limitations
 
-Actual results and commands are recorded in genAI.md. Local verification includes fresh Compose startup, repeated seed preparation, reload and restart persistence, owner isolation, API/PostgreSQL integration tests, Jasmine coverage, Cucumber flows, and desktop/narrow-screen browser review.
+Actual results and commands are recorded in GENAI.md. Local verification includes fresh Compose startup, repeated seed preparation, reload and restart persistence, owner isolation, API/PostgreSQL integration tests, Jasmine coverage, Cucumber flows, and desktop/narrow-screen browser review.
 
-The full npm audit retains development-tooling findings (including tar); the production-only audit is clean. See the audit report and raw dependency paths. No force upgrade was used. This is a local exercise implementation: production HTTPS/secrets/key protection, login abuse controls, distributed session revocation, pagination, optimistic edit concurrency, password reset and email verification are outside its implemented scope. The generated weather sample remains, per the user's instruction after deletion was rejected. No production deployment or remote repository push has been performed. GitHub Actions is configured; its hosted execution has not been observed.
+The full npm audit retains development-tooling findings (including tar); the production-only audit is clean. See the audit report and raw dependency paths. No force upgrade was used. This is a local exercise implementation: production HTTPS/secrets/key protection, login abuse controls, distributed session revocation, pagination, optimistic edit concurrency, password reset and email verification are outside its implemented scope. The generated weather sample remains, per the user's instruction after deletion was rejected. No production deployment has been performed. The verification workflow runs on pushes and pull requests; its hosted results are available in [GitHub Actions](https://github.com/jorgelo920708/tasklane/actions).

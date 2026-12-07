@@ -8,6 +8,8 @@ The task table groups titles, status and readable due dates into compact rows. U
 
 [GenAI development evidence](GENAI.md) · [Architecture](ARCHITECTURE.md) · [Presentation outline](docs/presentation.md) · [Dependency audit](docs/dependency-audit.md)
 
+Hosted demonstration: **https://frontend-production-4a07625f.up.railway.app**. It uses its own Railway database; local records are not uploaded. The demo accounts below are shared on the hosted instance. [Railway deployment configuration](docs/railway.md).
+
 ## Run with Docker
 
 Prerequisites: Git, Docker Engine/Desktop or a running compatible Docker runtime, and Docker Compose. Initial setup needs internet for images and packages. No local Node, .NET, PostgreSQL, AI subscription, or API key is needed in this mode.
@@ -107,4 +109,4 @@ The exercise's “second API” wording is ambiguous. We implement separate acco
 
 Actual results and commands are recorded in GENAI.md. Local verification includes fresh Compose startup, repeated seed preparation, reload and restart persistence, owner isolation, API/PostgreSQL integration tests, Jasmine coverage, Cucumber flows, and desktop/narrow-screen browser review.
 
-The full npm audit retains development-tooling findings (including tar); the production-only audit is clean. See the audit report and raw dependency paths. No force upgrade was used. This is a local exercise implementation: production HTTPS/secrets/key protection, login abuse controls, distributed session revocation, pagination, optimistic edit concurrency, password reset and email verification are outside its implemented scope. The generated weather sample remains, per the user's instruction after deletion was rejected. No production deployment has been performed. The verification workflow runs on pushes and pull requests; its hosted results are available in [GitHub Actions](https://github.com/jorgelo920708/tasklane/actions).
+The full npm audit retains development-tooling findings (including tar); the production-only audit is clean. See the audit report and raw dependency paths. No force upgrade was used. Railway serves an exercise demonstration with HTTPS, a secure session cookie and independent persistent storage. Login abuse controls, distributed session revocation, pagination, optimistic edit concurrency, password reset, email verification and encrypted key-ring storage remain outside its implemented scope. The generated weather sample remains, per the user's instruction after deletion was rejected. The verification workflow runs on pushes and pull requests; its hosted results are available in [GitHub Actions](https://github.com/jorgelo920708/tasklane/actions).

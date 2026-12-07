@@ -53,6 +53,19 @@ public sealed class SystemTests(SystemFixture fixture) : IClassFixture<SystemFix
         Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync("/api/accounts/register", new { name = "Another", email = email.ToLowerInvariant(), password = "ValidPassword123!" })).StatusCode);
     }
     [Fact]
+    public async Task SecureCookieCanBeRequiredBehindTlsTerminatingProxy()
+    {
+        await using var factory = fixture.Factory.WithWebHostBuilder(builder => builder.UseSetting("Authentication:RequireSecureCookie", "true"));
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false, AllowAutoRedirect = false });
+        client.DefaultRequestHeaders.Add("X-TaskLane-Request", "1");
+        var result = await client.PostAsJsonAsync("/api/accounts/login", new { email = "alex@tasklane.local", password = "TaskLane!2026" });
+        Assert.Equal(HttpStatusCode.OK, result.StatusCode);
+        var cookie = Assert.Single(result.Headers.GetValues("Set-Cookie"));
+        Assert.Contains("; secure", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("; httponly", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("; samesite=strict", cookie, StringComparison.OrdinalIgnoreCase);
+    }
+    [Fact]
     public async Task CompleteCrudPreservesDatesAndIsolatesOwners()
     {
         using var owner = fixture.Client(); using var stranger = fixture.Client();

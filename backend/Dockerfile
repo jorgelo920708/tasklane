@@ -6,10 +6,12 @@ RUN dotnet restore backend/TaskLane.Api --locked-mode
 RUN dotnet publish backend/TaskLane.Api -c Release --no-restore -o /app
 FROM mcr.microsoft.com/dotnet/aspnet:10.0.15
 USER root
-RUN apt-get update && apt-get install -y --no-install-recommends curl && apt-get clean
+RUN apt-get update && apt-get install -y --no-install-recommends curl gosu && apt-get clean
 WORKDIR /app
 COPY --from=build /app ./
-RUN mkdir /keys && chown app:app /keys
+COPY backend/entrypoint.sh /entrypoint.sh
+RUN mkdir /keys && chown app:app /keys && chmod +x /entrypoint.sh
 USER app
 EXPOSE 8080
-ENTRYPOINT ["dotnet", "TaskLane.Api.dll"]
+ENTRYPOINT ["/entrypoint.sh"]
+CMD ["dotnet", "TaskLane.Api.dll"]

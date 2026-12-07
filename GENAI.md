@@ -33,7 +33,7 @@ field due_date and calculate overdue without storing a separate status.
 
 Separate controllers, use cases, domain rules and repository implementations.
 Use parameterized SQL, explicit mapping, database constraints, asynchronous
-I/O and cancellation tokens. Use ASP.NET Core authentication, established
+I/O and cancellation tokens. Use ASP.NET Core JWT Bearer authentication, established
 password hashing and consistent ProblemDetails validation responses.
 
 Write xUnit tests for business rules and use cases. Verify the API and
@@ -49,7 +49,7 @@ The following excerpts are from the resulting AI-assisted implementation, after 
 From [TasksController.cs](backend/TaskLane.Api/Controllers/TasksController.cs), which is protected by `[Authorize]`:
 
 ```csharp
-private Guid OwnerId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+private Guid OwnerId => Guid.Parse(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
 
 [HttpGet("{id:guid}")]
 public async Task<ActionResult<TaskResponse>> Get(Guid id, CancellationToken cancellationToken)
@@ -87,14 +87,14 @@ The controller delegates to the application service, and the repository enforces
 - Used `WebApplicationFactory` and Testcontainers to exercise the actual HTTP API against PostgreSQL, including CRUD, authentication, ownership, database constraints and migration/seed idempotence.
 - Ran build, formatting and dependency checks, then exercised the integrated application using Cucumber and Playwright.
 
-| Verification | Recorded result |
+| Verification | Recorded result before the JWT migration |
 | --- | --- |
 | Backend unit tests | 15 passed |
 | PostgreSQL/API integration tests | 5 passed |
 | Frontend unit tests | 69 passed |
 | End-to-end tests | 7 scenarios / 27 steps passed |
 
-Evidence: [integration tests](backend/TaskLane.IntegrationTests/SystemTests.cs), [local verification](docs/genai/verification.txt), [frontend verification](docs/genai/table-verification.txt), [deployment verification](docs/genai/railway-verification.txt) and [CI run](https://github.com/jorgelo920708/tasklane/actions/runs/47771351091). These are recorded results from implementation, not a claim that every feature was developed test-first.
+Evidence: [integration tests](backend/TaskLane.IntegrationTests/SystemTests.cs), [local verification](docs/genai/verification.txt), [frontend verification](docs/genai/table-verification.txt), [deployment verification](docs/genai/railway-verification.txt) and [CI run](https://github.com/jorgelo920708/tasklane/actions/runs/47771351091). These are historical results from the original implementation, not a claim that every feature was developed test-first or that the JWT migration has already passed. Current verification is tracked in [GitHub Actions](https://github.com/jorgelo920708/tasklane/actions).
 
 ## 4. Corrections and improvements
 
@@ -103,6 +103,7 @@ Evidence: [integration tests](backend/TaskLane.IntegrationTests/SystemTests.cs),
 | The initial task service supported creation and lookup only; authentication and persistent owner-scoped CRUD were unfinished. | Completed the API and repository operations, passing the authenticated owner's ID through the application and persistence layers. A successful scaffold build alone was not sufficient. |
 | The first Testcontainers dependency introduced high-severity SSH.NET advisories. | Updated Testcontainers within its major version and replaced the obsolete PostgreSQL builder constructor. Restore and database integration tests subsequently passed. |
 | The Npgsql data source lifetime needed explicit ownership. | Registered `NpgsqlDataSource` with a singleton factory so the container manages disposal of the connection pool. |
+| The authentication design was changed from cookies to JWT Bearer. | Issued short-lived signed access tokens and validated signature, issuer, audience, expiration and subject. The frontend handles bearer headers and clears rejected tokens. Added JWT validation and client-session tests. |
 
 Dependency review also found unresolved development-tooling vulnerabilities in the full npm audit, despite a clean production-only audit. Compatible fixes were attempted; forced major upgrades were avoided. See the [audit report](docs/dependency-audit.md).
 
@@ -110,7 +111,7 @@ Dependency review also found unresolved development-tooling vulnerabilities in t
 
 | Concern | Handling |
 | --- | --- |
-| Authentication | ASP.NET Core cookie authentication; HTTP-only, SameSite=Strict cookies, with Secure cookies in the hosted HTTPS environment. Passwords are stored as salted PBKDF2 hashes. |
+| Authentication | ASP.NET Core JWT Bearer authentication, 30-minute signed tokens, and validation of signature, issuer, audience, lifetime and subject. Passwords are stored as salted PBKDF2 hashes. |
 | Access to another user's task | The server obtains ownership from the authenticated claim and filters all task queries and mutations by owner. Cross-user reads, updates and deletes return 404. |
 | SQL injection | Request values are passed as SQL parameters rather than interpolated into query strings. |
 | Invalid input | Titles are trimmed and must contain 1–200 characters. Descriptions may contain up to 2,000 characters. Invalid statuses and missing or invalid due dates are rejected. |
@@ -118,4 +119,4 @@ Dependency review also found unresolved development-tooling vulnerabilities in t
 | Duplicate registration | Email addresses are normalized and uniquely constrained; duplicate registration is rejected. |
 | Repeated database initialization | Idempotent seeding and versioned migrations preserve existing user data and do not duplicate demo tasks. |
 
-The [integration test suite](backend/TaskLane.IntegrationTests/SystemTests.cs) covers invalid requests, unauthenticated access, foreign-owner operations, cookie flags, email uniqueness, calendar dates and database constraints.
+The [integration test suite](backend/TaskLane.IntegrationTests/SystemTests.cs) covers invalid requests, unauthenticated access, foreign-owner operations, invalid, expired and incorrectly signed JWTs, email uniqueness, calendar dates and database constraints.

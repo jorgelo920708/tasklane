@@ -6,6 +6,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Subject, of, throwError } from 'rxjs';
 import { dependencyNames } from '../../core/dependency-names';
 import { AuthenticationService } from './authentication.service';
+import { SessionTokenService } from '../../core/session-token.service';
 import {
   AuthenticationEffects,
   AuthenticationFacade,
@@ -69,6 +70,7 @@ describe('AuthenticationEffects', () => {
   let service: jasmine.SpyObj<AuthenticationService>;
   let router: jasmine.SpyObj<Router>;
   let effects: AuthenticationEffects;
+  let sessionTokenService: SessionTokenService;
   beforeEach(() => {
     actions = new Subject();
     service = jasmine.createSpyObj<AuthenticationService>('AuthenticationService', [
@@ -80,14 +82,21 @@ describe('AuthenticationEffects', () => {
     TestBed.configureTestingModule({
       providers: [
         AuthenticationEffects,
+        SessionTokenService,
+        { provide: dependencyNames.sessionTokenService, useExisting: SessionTokenService },
         provideMockActions(() => actions),
         { provide: dependencyNames.authenticationService, useValue: service },
         { provide: Router, useValue: router },
       ],
     });
     effects = TestBed.inject(AuthenticationEffects);
+    sessionTokenService = TestBed.inject(SessionTokenService);
+    sessionTokenService.clear();
   });
-  afterEach(() => actions.complete());
+  afterEach(() => {
+    actions.complete();
+    sessionTokenService.clear();
+  });
   it('restores an account and handles absent sessions', () => {
     service.me.and.returnValues(
       throwError(() => new Error()),
@@ -131,6 +140,14 @@ describe('AuthenticationEffects', () => {
       authenticationActions.failed.type,
       authenticationActions.loggedOut.type,
     ]);
+    subscription.unsubscribe();
+  });
+  it('logs out when the current access token is rejected', () => {
+    const results: Action[] = [];
+    const subscription = effects.sessionExpired$.subscribe((action) => results.push(action));
+    sessionTokenService.setAccessToken('expired-token');
+    sessionTokenService.invalidate('expired-token');
+    expect(results).toEqual([authenticationActions.loggedOut()]);
     subscription.unsubscribe();
   });
   it('navigates after authentication and logout', () => {

@@ -14,6 +14,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, exhaustMap, map, of, tap } from 'rxjs';
 import { dependencyNames } from '../../core/dependency-names';
 import { errorMessage } from '../../core/error-message';
+import { SessionTokenService } from '../../core/session-token.service';
 import { Account, Credentials } from './authentication.models';
 import { AuthenticationService } from './authentication.service';
 export const authenticationActions = createActionGroup({
@@ -113,6 +114,11 @@ export class AuthenticationEffects {
       ),
     ),
   );
+  readonly sessionExpired$ = createEffect(() =>
+    this.sessionTokenService.accessTokenInvalidated$.pipe(
+      map(() => authenticationActions.loggedOut()),
+    ),
+  );
   readonly loggedOut$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -126,6 +132,8 @@ export class AuthenticationEffects {
     @Inject(dependencyNames.authenticationService)
     private readonly authenticationService: AuthenticationService,
     @Inject(Router) private readonly router: Router,
+    @Inject(dependencyNames.sessionTokenService)
+    private readonly sessionTokenService: SessionTokenService,
   ) {}
 }
 @Injectable()

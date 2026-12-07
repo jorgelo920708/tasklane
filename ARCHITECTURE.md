@@ -15,7 +15,7 @@ I chose personal task management because it covers persistent CRUD, authenticati
 | PostgreSQL and Npgsql | Relational constraints protect data integrity; parameterized SQL meets the no-ORM requirement. The trade-off is maintaining SQL and mapping explicitly. |
 | Angular, NgRx and RxJS | Predictable shared state, explicit asynchronous behavior and testable feature boundaries, at the cost of some additional structure. |
 | Constructor injection | Makes dependencies visible and replaceable during testing. Centralized string identifiers in Angular follow a consistent convention but are not type-safe tokens. |
-| Cookie authentication | Suits a same-origin SPA without exposing session tokens to application JavaScript. |
+| JWT Bearer | Explicit access tokens make API authentication independent of browser cookies. Short-lived signed tokens support stateless validation; issuance is limited to this assessment demo. |
 | Docker Compose | Gives each reviewer a reproducible, independent application and database. |
 
 The exercise refers to a second API. TaskLane separates `/api/accounts` and `/api/tasks` into distinct controllers within one backend executable. This interpretation, rather than two independently hosted APIs, has not been confirmed by Ballast Lane.
@@ -74,13 +74,17 @@ PostgreSQL stores users and tasks with UUID primary keys and a foreign-key owner
 | Overdue | Derived using the current UTC date and completion status; not stored separately. |
 | Delete | Permanent; the UI requires confirmation. |
 
-At startup, the API waits for PostgreSQL, ensures the database exists and applies versioned SQL migrations in a transaction with an advisory lock. Applied versions are recorded in `schema_migrations`. Demo seeding inserts accounts and tasks only when a demo account is first created, so restarts preserve edits and deletions. Docker volumes store database records and session keys.
+At startup, the API waits for PostgreSQL, ensures the database exists and applies versioned SQL migrations in a transaction with an advisory lock. Applied versions are recorded in `schema_migrations`. Demo seeding inserts accounts and tasks only when a demo account is first created, so restarts preserve edits and deletions. Docker volumes store database records and the demo JWT signing key.
 
 ## Authentication and Authorization
 
-ASP.NET Core cookie authentication uses HttpOnly, SameSite=Strict cookies, with Secure cookies in the hosted HTTPS environment. Sessions expire after eight hours. Passwords use ASP.NET Core Identity's salted PBKDF2 password hasher and are never returned by the API.
+Login and registration return a signed JWT access token and the account profile. ASP.NET Core's JWT Bearer handler validates the HS256 signature, issuer, audience, expiration and a valid user ID in the `sub` claim. Tokens expire after 30 minutes. Passwords use ASP.NET Core Identity's salted PBKDF2 password hasher.
 
-The owner comes from the authenticated identity, not a client-supplied user ID. All task queries and mutations are owner-scoped; foreign task identifiers return 404 and unauthenticated task requests return 401. Unsafe requests require `X-TaskLane-Request: 1`; same-origin routing and no enabled CORS policy complement SameSite cookies in preventing ordinary cross-site browser writes.
+The Angular authentication service keeps the token in tab-scoped session storage, outside NgRx. An interceptor sends `Authorization: Bearer <token>` only to the application's relative API URLs. A rejected current token clears authentication and task state and navigates to login. Logout discards the client token; issued tokens are not revoked before expiry. The token survives a reload within the same tab, but no refresh token is issued.
+
+The owner comes from the validated JWT subject, not a client-supplied user ID. All task queries and mutations are owner-scoped; foreign task identifiers return 404 and unauthenticated task requests return 401. Unsafe requests retain the `X-TaskLane-Request: 1` header.
+
+Browser session storage is accessible to JavaScript and therefore exposed to XSS. For a production service, prefer an established OAuth 2.0/OpenID Connect provider and a secure token acquisition/storage design, with key rotation and a defined revocation strategy. JWT alone is not a scalability guarantee.
 
 ## Deployment
 
@@ -91,7 +95,7 @@ The owner comes from the authenticated identity, not a client-supplied user ID. 
 
 Nginx forwards `/api` and `/openapi` to the backend; the browser never connects to PostgreSQL. The API uses `Host=postgres` locally and Railway-managed credentials in the hosted environment. Both environments use the same migrations and seed logic.
 
-Railway uses `API_UPSTREAM` for the private API hostname, with dynamic DNS resolution for redeployments. The API sets `Authentication__RequireSecureCookie=true`, `DataProtection__KeyDirectory=/keys`, and receives `ConnectionStrings__Database` through Railway service variable references. Demo mode is explicitly enabled for the demonstration. Both application services use `/api/health`; session keys persist across redeployments. The API drops root privileges after preparing the mounted key directory.
+Railway uses `API_UPSTREAM` for the private API hostname, with dynamic DNS resolution for redeployments. Both environments persist a cryptographically random demo signing key in the mounted `/keys` directory. The API reads `Authentication__JwtKeyDirectory` (or the existing deployment's `DataProtection__KeyDirectory` during migration). For a non-demo deployment, provide a base64-encoded signing secret of at least 256 bits via `Authentication__JwtSigningKey`; multiple API replicas must use the same secret. No signing key is committed. Database credentials are supplied through Railway service variable references. Both application services use `/api/health`. The API drops root privileges after preparing the mounted key directory.
 
 ## Testing and Quality
 
@@ -104,7 +108,7 @@ See [README.md](README.md) for execution and test commands and [GENAI.md](GENAI.
 ## Known Limitations
 
 - Accounts and tasks share one API host, as explained above.
-- Production hardening such as login abuse controls, password recovery, email verification, distributed session revocation, encrypted key storage, pagination and optimistic concurrency is outside the demonstration scope.
+- Production hardening such as login abuse controls, password recovery, email verification, refresh tokens, token revocation, key rotation, encrypted key storage, pagination and optimistic concurrency is outside the demonstration scope.
 - The migration runner does not implement rollback or checksum verification. An unused template weather endpoint remains unrelated to the application's functionality.
 - Development-tooling advisories remain unresolved; see the [dependency audit](docs/dependency-audit.md).
 

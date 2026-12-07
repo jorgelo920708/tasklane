@@ -8,3 +8,10 @@ export interface Credentials {
   password: string;
   name?: string;
 }
+
+export interface AuthenticationResponse {
+  account: Account;
+  accessToken: string;
+  tokenType: 'Bearer';
+  expiresIn: number;
+}

@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TaskLane.Api.Authentication;
 using TaskLane.Application;
 
 namespace TaskLane.Api.Controllers;
@@ -11,35 +11,40 @@ namespace TaskLane.Api.Controllers;
 public sealed record Registration([Required] string Name, [Required] string Email, [Required] string Password);
 public sealed record Login([Required] string Email, [Required] string Password);
 public sealed record AccountResponse(Guid Id, string Name, string Email);
+public sealed record AuthenticationResponse(AccountResponse Account, string AccessToken, string TokenType, int ExpiresIn);
+
 [ApiController, Route("api/accounts")]
-public sealed class AccountsController(AccountService accountService, IAccountRepository repository) : ControllerBase
+public sealed class AccountsController(AccountService accountService, IAccountRepository repository, JwtTokenService tokens) : ControllerBase
 {
     [HttpPost("register")]
-    public async Task<ActionResult<AccountResponse>> Register(Registration request, CancellationToken cancellationToken)
+    public async Task<ActionResult<AuthenticationResponse>> Register(Registration request, CancellationToken cancellationToken)
     {
         var account = await accountService.RegisterAsync(request.Name, request.Email, request.Password, cancellationToken);
-        await SignInAsync(account);
-        return Created("/api/accounts/me", new AccountResponse(account.Id, account.Name, account.Email));
+        return Created("/api/accounts/me", CreateResponse(account));
     }
+
     [HttpPost("login")]
-    public async Task<ActionResult<AccountResponse>> Login(Login request, CancellationToken cancellationToken)
+    public async Task<ActionResult<AuthenticationResponse>> Login(Login request, CancellationToken cancellationToken)
     {
         var account = await accountService.LoginAsync(request.Email, request.Password, cancellationToken);
         if (account is null) return Problem(statusCode: 401, title: "Email or password is incorrect");
-        await SignInAsync(account);
-        return new AccountResponse(account.Id, account.Name, account.Email);
+        return CreateResponse(account);
     }
+
     [Authorize, HttpGet("me")]
     public async Task<ActionResult<AccountResponse>> Me(CancellationToken cancellationToken)
     {
-        var account = await repository.FindByIdAsync(Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!), cancellationToken);
+        var account = await repository.FindByIdAsync(Guid.Parse(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!), cancellationToken);
         return account is null ? Unauthorized() : new AccountResponse(account.Id, account.Name, account.Email);
     }
+
+    // Bearer tokens are stateless. The client discards its token on logout.
     [Authorize, HttpPost("logout")]
-    public async Task<IActionResult> Logout()
+    public IActionResult Logout() => NoContent();
+
+    private AuthenticationResponse CreateResponse(Account account)
     {
-        await HttpContext.SignOutAsync();
-        return NoContent();
+        Response.Headers.CacheControl = "no-store";
+        return new AuthenticationResponse(new AccountResponse(account.Id, account.Name, account.Email), tokens.Issue(account), "Bearer", JwtTokenService.LifetimeSeconds);
     }
-    private Task SignInAsync(Account account) => HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, account.Id.ToString()), new Claim(ClaimTypes.Name, account.Name)], CookieAuthenticationDefaults.AuthenticationScheme)));
 }

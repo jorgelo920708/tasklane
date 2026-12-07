@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authorization;
@@ -14,7 +15,7 @@ public sealed record TaskResponse(Guid Id, Guid UserId, string Title, string? De
 [ApiController, Authorize, Route("api/tasks")]
 public sealed class TasksController(TaskService taskService) : ControllerBase
 {
-    private Guid OwnerId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private Guid OwnerId => Guid.Parse(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
     private static TaskResponse Map(TaskItem item) => new(item.Id, item.OwnerId, item.Title, item.Description, item.Status, item.DueDate, TaskRules.IsOverdue(item.DueDate, item.Status, DateOnly.FromDateTime(DateTime.UtcNow)));
     [HttpGet]
     public async Task<ActionResult<IEnumerable<TaskResponse>>> List([FromQuery] string? search, [FromQuery] string? status, CancellationToken cancellationToken) => Ok((await taskService.ListAsync(OwnerId, search, status, cancellationToken)).Select(Map));

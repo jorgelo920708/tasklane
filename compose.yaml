@@ -20,7 +20,7 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ConnectionStrings__Database: Host=postgres;Database=tasklane;Username=tasklane;Password=tasklane_local_demo
       Demo__Enabled: "true"
-      DataProtection__KeyDirectory: /keys
+      Authentication__JwtKeyDirectory: /keys
     volumes: [keys:/keys]
     depends_on:
       postgres:

@@ -145,6 +145,18 @@ describe('TasksEffects', () => {
     actions.next(tasksActions.saved({ task: exampleTask }));
     subscription.unsubscribe();
   });
+  it('cancels a pending search when the session is invalidated', () => {
+    service.list.and.returnValue(of([]));
+    const subscription = effects.list$.subscribe();
+    scheduler.schedule(
+      () => actions.next(tasksActions.listRequested({ filters: { search: '', status: '' } })),
+      0,
+    );
+    scheduler.schedule(() => actions.next(authenticationActions.loggedOut()), 50);
+    scheduler.flush();
+    expect(service.list).not.toHaveBeenCalled();
+    subscription.unsubscribe();
+  });
   it('cancels an in-flight task request on logout', () => {
     let canceled = false;
     service.get.and.returnValue(

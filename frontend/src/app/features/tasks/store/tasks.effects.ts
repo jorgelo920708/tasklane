@@ -6,7 +6,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import {
   SchedulerLike,
   catchError,
-  debounceTime,
+  timer,
   exhaustMap,
   map,
   of,
@@ -23,12 +23,16 @@ export class TasksEffects {
   readonly list$ = createEffect(() =>
     this.actions$.pipe(
       ofType(tasksActions.listRequested),
-      debounceTime(200, this.tasksScheduler),
       switchMap(({ filters }) =>
-        this.tasksService.list(filters).pipe(
-          takeUntil(this.actions$.pipe(ofType(authenticationActions.logout))),
+        timer(200, this.tasksScheduler).pipe(
+          switchMap(() => this.tasksService.list(filters)),
           map((items) => tasksActions.listLoaded({ items })),
           catchError((error) => of(tasksActions.failed({ error: errorMessage(error) }))),
+          takeUntil(
+            this.actions$.pipe(
+              ofType(authenticationActions.logout, authenticationActions.loggedOut, authenticationActions.authenticated),
+            ),
+          ),
         ),
       ),
     ),
@@ -38,7 +42,11 @@ export class TasksEffects {
       ofType(tasksActions.detailRequested),
       switchMap(({ id }) =>
         this.tasksService.get(id).pipe(
-          takeUntil(this.actions$.pipe(ofType(authenticationActions.logout))),
+          takeUntil(
+            this.actions$.pipe(
+              ofType(authenticationActions.logout, authenticationActions.loggedOut, authenticationActions.authenticated),
+            ),
+          ),
           map((task) => tasksActions.detailLoaded({ task })),
           catchError((error) => of(tasksActions.failed({ error: errorMessage(error) }))),
         ),
@@ -50,7 +58,11 @@ export class TasksEffects {
       ofType(tasksActions.saveRequested),
       exhaustMap(({ input, id }) =>
         this.tasksService.save(input, id).pipe(
-          takeUntil(this.actions$.pipe(ofType(authenticationActions.logout))),
+          takeUntil(
+            this.actions$.pipe(
+              ofType(authenticationActions.logout, authenticationActions.loggedOut, authenticationActions.authenticated),
+            ),
+          ),
           map((task) => tasksActions.saved({ task })),
           catchError((error) => of(tasksActions.failed({ error: errorMessage(error) }))),
         ),
@@ -62,7 +74,11 @@ export class TasksEffects {
       ofType(tasksActions.deleteRequested),
       exhaustMap(({ id }) =>
         this.tasksService.delete(id).pipe(
-          takeUntil(this.actions$.pipe(ofType(authenticationActions.logout))),
+          takeUntil(
+            this.actions$.pipe(
+              ofType(authenticationActions.logout, authenticationActions.loggedOut, authenticationActions.authenticated),
+            ),
+          ),
           map(() => tasksActions.deleted({ id })),
           catchError((error) => of(tasksActions.failed({ error: errorMessage(error) }))),
         ),

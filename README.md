@@ -18,7 +18,7 @@ The demo accounts contain different tasks. Register a new account to start with 
 | Layer | Technology |
 | --- | --- |
 | Frontend | Angular 21, TypeScript 5.9, NgRx 21, RxJS 7, SCSS |
-| Backend | .NET 10, ASP.NET Core Web API, Clean Architecture |
+| Backend | .NET 10, ASP.NET Core Web API, JWT Bearer, Clean Architecture |
 | Database | PostgreSQL 17.7 (local), Npgsql 10, ADO.NET |
 | Testing | xUnit, Testcontainers, Jasmine, RxJS TestScheduler, Cucumber, Playwright |
 | Infrastructure | Docker Compose, Nginx, Railway, GitHub Actions |
@@ -39,7 +39,7 @@ Once the services are healthy, open **[http://localhost:8080](http://localhost:8
 
 The database schema and demo records are initialized automatically. Each local installation has its own database. `docker compose down` stops the application without deleting records; `docker compose down --volumes` deliberately deletes local records and sessions.
 
-API documentation: [OpenAPI](http://localhost:8080/openapi/v1.json) · [Health check](http://localhost:8080/api/health). Account and task routes are under `/api/accounts` and `/api/tasks`. Unsafe API requests require the `X-TaskLane-Request: 1` header.
+API documentation: [OpenAPI](http://localhost:8080/openapi/v1.json) · [Health check](http://localhost:8080/api/health). Account and task routes are under `/api/accounts` and `/api/tasks`. Login and registration return an `accessToken`. Send `Authorization: Bearer <token>` on protected requests; unsafe API requests also require `X-TaskLane-Request: 1`. The demo access token expires after 30 minutes. Sign in again after expiration.
 
 ## Running Tests
 
@@ -66,7 +66,7 @@ npm run test:e2e
 
 Optional persistence check (Python 3, from the repository root, with Compose running): `python3 scripts/verify-lifecycle.py`. This creates and retains a dedicated verification record.
 
-Recorded results: 15 backend unit tests, 5 PostgreSQL/API integration tests, 69 Jasmine tests and 7 Cucumber scenarios passed. See [GitHub Actions](https://github.com/jorgelo920708/tasklane/actions) and the verification evidence linked from [GENAI.md](GENAI.md).
+The previous authentication version recorded 15 backend unit tests, 5 PostgreSQL/API integration tests, 69 Jasmine tests and 7 Cucumber scenarios passing. The JWT migration requires fresh verification; see [GitHub Actions](https://github.com/jorgelo920708/tasklane/actions) and the verification evidence linked from [GENAI.md](GENAI.md).
 
 ## Documentation
 

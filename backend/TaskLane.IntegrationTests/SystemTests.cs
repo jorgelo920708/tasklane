@@ -1,6 +1,12 @@
 using TaskLane.Domain;
 using System.Net;
 using System.Net.Http.Json;
+using System.Net.Http.Headers;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using Microsoft.IdentityModel.Tokens;
+using TaskLane.Api.Authentication;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -14,18 +20,19 @@ namespace TaskLane.IntegrationTests;
 public sealed class SystemFixture : IAsyncLifetime
 {
     public PostgreSqlContainer Database { get; } = new PostgreSqlBuilder("postgres:17.7-alpine").Build();
+    public string SigningKey { get; } = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
     public WebApplicationFactory<Program> Factory { get; private set; } = null!;
     public async Task InitializeAsync()
     {
         await Database.StartAsync();
-        Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.UseSetting("ConnectionStrings:Database", Database.GetConnectionString()).UseSetting("Demo:Enabled", "true"));
+        Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.UseSetting("ConnectionStrings:Database", Database.GetConnectionString()).UseSetting("Demo:Enabled", "true").UseSetting("Authentication:JwtSigningKey", SigningKey));
         using var client = Factory.CreateClient();
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/health")).StatusCode);
     }
     public async Task DisposeAsync() { await Factory.DisposeAsync(); await Database.DisposeAsync(); }
     public HttpClient Client()
     {
-        var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true, AllowAutoRedirect = false });
+        var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false, AllowAutoRedirect = false });
         client.DefaultRequestHeaders.Add("X-TaskLane-Request", "1");
         return client;
     }
@@ -35,35 +42,76 @@ public sealed class SystemTests(SystemFixture fixture) : IClassFixture<SystemFix
     private static async Task Register(HttpClient client)
     {
         var result = await client.PostAsJsonAsync("/api/accounts/register", new { name = "Integration User", email = $"user-{Guid.NewGuid()}@example.test", password = "ValidPassword123!" });
-        Assert.Equal(HttpStatusCode.Created, result.StatusCode);
+        await Authorize(client, result, HttpStatusCode.Created);
     }
+
+    private static async Task Authorize(HttpClient client, HttpResponseMessage response, HttpStatusCode expectedStatus)
+    {
+        Assert.Equal(expectedStatus, response.StatusCode);
+        var payload = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("Bearer", payload.GetProperty("tokenType").GetString());
+        Assert.Equal(JwtTokenService.LifetimeSeconds, payload.GetProperty("expiresIn").GetInt32());
+        var accessToken = payload.GetProperty("accessToken").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(accessToken));
+        Assert.False(response.Headers.Contains("Set-Cookie"));
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+    }
+
     [Fact]
     public async Task RegistrationLoginLogoutAndNormalizedEmail()
     {
         using var client = fixture.Client();
         var email = $"User-{Guid.NewGuid()}@Example.Test";
-        Assert.Equal(HttpStatusCode.Created, (await client.PostAsJsonAsync("/api/accounts/register", new { name = "Ada", email, password = "ValidPassword123!" })).StatusCode);
+        await Authorize(client, await client.PostAsJsonAsync("/api/accounts/register", new { name = "Ada", email, password = "ValidPassword123!" }), HttpStatusCode.Created);
         var me = await client.GetFromJsonAsync<JsonElement>("/api/accounts/me");
         Assert.Equal(email.ToLowerInvariant(), me.GetProperty("email").GetString());
         Assert.False(me.TryGetProperty("passwordHash", out _));
         Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsJsonAsync("/api/accounts/logout", new { })).StatusCode);
+        client.DefaultRequestHeaders.Authorization = null;
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/accounts/me")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsJsonAsync("/api/accounts/login", new { email, password = "wrong" })).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync("/api/accounts/login", new { email, password = "ValidPassword123!" })).StatusCode);
+        await Authorize(client, await client.PostAsJsonAsync("/api/accounts/login", new { email, password = "ValidPassword123!" }), HttpStatusCode.OK);
         Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync("/api/accounts/register", new { name = "Another", email = email.ToLowerInvariant(), password = "ValidPassword123!" })).StatusCode);
     }
     [Fact]
-    public async Task SecureCookieCanBeRequiredBehindTlsTerminatingProxy()
+    public async Task JwtBearerRejectsTamperedExpiredAndIncorrectClaims()
     {
-        await using var factory = fixture.Factory.WithWebHostBuilder(builder => builder.UseSetting("Authentication:RequireSecureCookie", "true"));
-        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false, AllowAutoRedirect = false });
-        client.DefaultRequestHeaders.Add("X-TaskLane-Request", "1");
-        var result = await client.PostAsJsonAsync("/api/accounts/login", new { email = "alex@tasklane.local", password = "TaskLane!2026" });
-        Assert.Equal(HttpStatusCode.OK, result.StatusCode);
-        var cookie = Assert.Single(result.Headers.GetValues("Set-Cookie"));
-        Assert.Contains("; secure", cookie, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("; httponly", cookie, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("; samesite=strict", cookie, StringComparison.OrdinalIgnoreCase);
+        using var client = fixture.Client();
+        await Authorize(client, await client.PostAsJsonAsync("/api/accounts/login", new { email = "alex@tasklane.local", password = "TaskLane!2026" }), HttpStatusCode.OK);
+        var validToken = client.DefaultRequestHeaders.Authorization!.Parameter!;
+        var parsedToken = new JwtSecurityTokenHandler().ReadJwtToken(validToken);
+        var subject = parsedToken.Subject;
+        Assert.True(Guid.TryParse(subject, out _));
+        Assert.Equal(JwtTokenService.Issuer, parsedToken.Issuer);
+        Assert.Contains(JwtTokenService.Audience, parsedToken.Audiences);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/tasks")).StatusCode);
+
+        var now = DateTime.UtcNow;
+        var signingKey = new SymmetricSecurityKey(Convert.FromBase64String(fixture.SigningKey));
+        string CreateToken(string issuer, string audience, string owner, DateTime expires, SymmetricSecurityKey key)
+        {
+            var token = new JwtSecurityToken(issuer, audience,
+                [new Claim(JwtRegisteredClaimNames.Sub, owner)],
+                now.AddMinutes(-5), expires, new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
+            return new JwtSecurityTokenHandler().WriteToken(token);
+        }
+
+        var invalidTokens = new[]
+        {
+            "not-a-jwt",
+            CreateToken(JwtTokenService.Issuer, JwtTokenService.Audience, subject, now.AddMinutes(5), new SymmetricSecurityKey(RandomNumberGenerator.GetBytes(32))),
+            CreateToken(JwtTokenService.Issuer, JwtTokenService.Audience, subject, now.AddMinutes(-1), signingKey),
+            CreateToken("another-issuer", JwtTokenService.Audience, subject, now.AddMinutes(5), signingKey),
+            CreateToken(JwtTokenService.Issuer, "another-audience", subject, now.AddMinutes(5), signingKey),
+            CreateToken(JwtTokenService.Issuer, JwtTokenService.Audience, "invalid-owner", now.AddMinutes(5), signingKey)
+        };
+        foreach (var invalidToken in invalidTokens)
+        {
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", invalidToken);
+            Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/tasks")).StatusCode);
+        }
+        client.DefaultRequestHeaders.Authorization = null;
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/tasks")).StatusCode);
     }
     [Fact]
     public async Task CompleteCrudPreservesDatesAndIsolatesOwners()

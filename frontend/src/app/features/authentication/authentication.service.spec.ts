@@ -41,9 +41,18 @@ describe('AuthenticationService', () => {
   it('restores the session through the refresh cookie', () => {
     service.restoreSession().subscribe((result) => expect(result).toEqual(account));
     requests
-      .expectOne('/api/accounts/refresh')
+      .expectOne('/api/accounts/restore')
       .flush({ account, accessToken: 'restored', tokenType: 'Bearer', expiresIn: 900 });
     expect(sessionTokenService.getAccessToken()).toBe('restored');
+  });
+
+  it('returns an anonymous session without a failed refresh request', () => {
+    service.restoreSession().subscribe((result) => expect(result).toBeNull());
+    requests
+      .expectOne('/api/accounts/restore')
+      .flush(null, { status: 204, statusText: 'No Content' });
+    requests.expectNone('/api/accounts/refresh');
+    expect(sessionTokenService.getAccessToken()).toBeNull();
   });
 
   it('stores access tokens from login and registration and returns only the profile', () => {

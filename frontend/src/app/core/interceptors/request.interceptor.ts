@@ -44,7 +44,7 @@ export class RequestInterceptor implements HttpInterceptor {
   }
 
   private isSessionEndpoint(url: string): boolean {
-    return /^\/api\/accounts\/(login|register|refresh|logout)(?:[?#]|$)/.test(url);
+    return /^\/api\/accounts\/(login|register|restore|refresh|logout)(?:[?#]|$)/.test(url);
   }
 
   private isUnauthorized(error: unknown): boolean {

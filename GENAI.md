@@ -123,3 +123,13 @@ Dependency review also found unresolved development-tooling vulnerabilities in t
 | Repeated database initialization | Idempotent seeding and versioned migrations preserve existing user data and do not duplicate demo tasks. |
 
 The [integration test suite](backend/TaskLane.IntegrationTests/SystemTests.cs) covers invalid requests, unauthenticated access, foreign-owner operations, invalid, expired and incorrectly signed JWTs, refresh rotation and replay, logout revocation, login throttling, email uniqueness, calendar dates and database constraints.
+
+## Session restoration follow-up
+
+The user reported a console 401 from `/api/accounts/refresh` and requested correct login and renewal in local Compose and Railway, while explicitly preserving the current architecture. The local checkout was fast-forwarded to the existing main branch before editing; the feature facades, NgRx organization, global routes, language files, in-memory JWTs and Web Locks coordination were retained.
+
+An anonymous request reproduced the 401 in Railway. Startup used the strict refresh endpoint even when no session existed. Regression tests were added first: four API/PostgreSQL cases failed because the restoration endpoint did not exist, and two Angular service tests failed because startup still called `/refresh`.
+
+The existing account controller now has POST `/api/accounts/restore`: it rotates valid refresh cookies and returns credentials, or clears missing/invalid credentials with a normal 204 anonymous result. The existing Angular authentication/session services use it at startup. Active renewal still uses strict `/refresh`, which rejects invalid credentials with 401. The shared response handling preserves version checks, account-change protection, logout invalidation, request protection, cookie flags and the existing single-retry flow. No application layers or dependencies were added.
+
+Local verification passed: 18 backend unit tests, 13 PostgreSQL/API integration cases, 92 Jasmine tests, frontend lint/architecture/styles/format/strict TypeScript/build, and dotnet format verification. Frontend coverage was 93.97% statements, 90.35% branches, 93.39% functions and 97.40% lines. Rebuilt Compose services became healthy, and 11 Cucumber scenarios / 37 steps passed. The session scenarios check anonymous and stale-cookie startup without failed authentication requests or console errors, valid restoration after reload, logout and a subsequent login, and concurrent tabs. Renewal verification removes the bearer header from one task request so the actual API rejects it; the browser then renews through the actual refresh endpoint and retries successfully. [Regression and verification logs](docs/genai/session-restoration-verification.txt).

@@ -38,7 +38,11 @@ Then('I can complete and reopen it', async function (this: TaskLaneWorld) {
   await this.application.taskRow(this.title).getByText('Pending', { exact: true }).waitFor();
 });
 Then('reloading preserves the task', async function (this: TaskLaneWorld) {
+  const restored = this.page.waitForResponse((response) =>
+    response.url().endsWith('/api/accounts/restore'),
+  );
   await this.page.reload();
+  assert.equal((await restored).status(), 200);
   await this.application.taskRow(this.title).waitFor();
   assert.equal(
     await this.application.taskRow(this.title).locator('time').getAttribute('datetime'),
@@ -249,7 +253,11 @@ Then(
     const matcher = '**/api/tasks?*';
     await this.page.route(
       matcher,
-      (route) => route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
+      (route) => {
+        const headers = { ...route.request().headers() };
+        delete headers['authorization'];
+        return route.continue({ headers });
+      },
       { times: 1 },
     );
     const refreshed = this.page.waitForResponse(
@@ -261,5 +269,97 @@ Then(
     assert.equal(this.page.url(), this.application.baseUrl + '/tasks');
     await this.page.getByLabel('Search title', { exact: true }).fill('Calendar');
     await this.application.taskRow(this.title).waitFor();
+  },
+);
+
+Then('logout ends restoration and a new login works', async function (this: TaskLaneWorld) {
+  await this.page.getByRole('button', { name: 'Log out', exact: true }).click();
+  await this.page.waitForURL('**/login');
+  const restored = this.page.waitForResponse((response) =>
+    response.url().endsWith('/api/accounts/restore'),
+  );
+  await this.page.goto(this.application.baseUrl + '/tasks');
+  assert.equal((await restored).status(), 204);
+  await this.page.waitForURL('**/login');
+  const cookies = await this.context.cookies(this.application.baseUrl + '/api/accounts/restore');
+  assert.equal(
+    cookies.some((cookie) => cookie.name === 'tasklane_refresh'),
+    false,
+  );
+  await this.application.login(this.email, this.password);
+  await this.application.taskRow(this.title).waitFor();
+});
+
+Then(
+  'concurrent tabs restore the same authenticated account',
+  async function (this: TaskLaneWorld) {
+    const other = await this.context.newPage();
+    const restoredStatuses: number[] = [];
+    this.context.on('response', (response) => {
+      if (response.url().endsWith('/api/accounts/restore'))
+        restoredStatuses.push(response.status());
+    });
+    try {
+      await Promise.all([this.page.reload(), other.goto(this.application.baseUrl + '/tasks')]);
+      await Promise.all([
+        this.application.taskRow(this.title).waitFor(),
+        other.getByRole('button', { name: this.title, exact: true }).waitFor(),
+      ]);
+      assert.equal(this.page.url(), this.application.baseUrl + '/tasks');
+      assert.equal(other.url(), this.application.baseUrl + '/tasks');
+      assert.deepEqual(restoredStatuses, [200, 200]);
+    } finally {
+      await other.close();
+    }
+  },
+);
+
+Then(
+  'a missing or stale session opens login without authentication errors',
+  async function (this: TaskLaneWorld) {
+    const authFailures: number[] = [];
+    const consoleErrors: string[] = [];
+    const refreshRequests: string[] = [];
+    this.page.on('response', (response) => {
+      if (/\/api\/accounts\/(restore|refresh)$/.test(response.url()) && !response.ok())
+        authFailures.push(response.status());
+    });
+    this.page.on('request', (request) => {
+      if (request.url().endsWith('/api/accounts/refresh')) refreshRequests.push(request.url());
+    });
+    this.page.on('console', (message) => {
+      if (message.type() === 'error') consoleErrors.push(message.text());
+    });
+    for (const staleCookie of [false, true]) {
+      if (staleCookie)
+        await this.context.addCookies([
+          {
+            name: 'tasklane_refresh',
+            value: 'invalid',
+            domain: new URL(this.application.baseUrl).hostname,
+            path: '/api/accounts',
+            httpOnly: true,
+            secure: this.application.baseUrl.startsWith('https:'),
+            sameSite: 'Strict',
+          },
+        ]);
+      const restored = this.page.waitForResponse((response) =>
+        response.url().endsWith('/api/accounts/restore'),
+      );
+      await this.page.goto(this.application.baseUrl + '/tasks');
+      assert.equal((await restored).status(), 204);
+      await this.page.waitForURL('**/login');
+      await this.page.getByRole('heading', { name: 'Welcome back.', exact: true }).waitFor();
+      const cookies = await this.context.cookies(
+        this.application.baseUrl + '/api/accounts/restore',
+      );
+      assert.equal(
+        cookies.some((cookie) => cookie.name === 'tasklane_refresh'),
+        false,
+      );
+    }
+    assert.deepEqual(authFailures, []);
+    assert.deepEqual(refreshRequests, []);
+    assert.deepEqual(consoleErrors, []);
   },
 );

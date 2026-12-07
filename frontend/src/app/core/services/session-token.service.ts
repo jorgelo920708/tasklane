@@ -31,7 +31,7 @@ export class SessionTokenService {
     @Inject(DOCUMENT) document: Document,
     @Inject(dependencyNames.sessionLockService) private readonly sessionLock: SessionLockService,
   ) {
-    // Bypass the bearer interceptor for refresh/logout to avoid recursive refresh.
+    // Bypass the bearer interceptor for session requests to avoid recursive refresh.
     this.httpClient = new HttpClient(backend);
     try {
       document.defaultView?.sessionStorage.removeItem('tasklane_access_token');
@@ -65,13 +65,25 @@ export class SessionTokenService {
     this.invalidated.next();
   }
 
+  restore(): Observable<AuthenticationResponse | null> {
+    const expectedVersion = this.version;
+    return this.sessionLock.run(() => this.requestSession('restore', expectedVersion));
+  }
+
   refresh(expectedVersion = this.version): Observable<AuthenticationResponse> {
     return defer(() => {
       if (expectedVersion !== this.version) return throwError(() => new Error('Session changed.'));
       if (this.refreshRequest$) return this.refreshRequest$;
 
       const request$: Observable<AuthenticationResponse> = this.sessionLock
-        .run(() => this.requestRefresh(expectedVersion))
+        .run(() =>
+          this.requestSession('refresh', expectedVersion).pipe(
+            map((response) => {
+              if (!response) throw new Error('Session expired or invalid.');
+              return response;
+            }),
+          ),
+        )
         .pipe(
           finalize(() => {
             if (this.refreshRequest$ === request$) this.refreshRequest$ = null;
@@ -106,29 +118,38 @@ export class SessionTokenService {
     });
   }
 
-  private requestRefresh(expectedVersion: number): Observable<AuthenticationResponse> {
+  private requestSession(
+    operation: 'restore' | 'refresh',
+    expectedVersion: number,
+  ): Observable<AuthenticationResponse | null> {
     if (expectedVersion !== this.version) {
       return throwError(() => new Error('Session changed.'));
     }
 
     return this.httpClient
-      .post<AuthenticationResponse>(
-        '/api/accounts/refresh',
+      .post<AuthenticationResponse | null>(
+        `/api/accounts/${operation}`,
         {},
         { headers: { 'X-TaskLane-Request': '1' } },
       )
       .pipe(
-        map((response) => this.acceptRefreshResponse(response, expectedVersion)),
-        catchError((error: unknown) => this.handleRefreshError(error, expectedVersion)),
+        map((response) => this.acceptSessionResponse(response, expectedVersion)),
+        catchError((error: unknown) => this.handleSessionError(error, expectedVersion)),
       );
   }
 
-  private acceptRefreshResponse(
-    response: AuthenticationResponse,
+  private acceptSessionResponse(
+    response: AuthenticationResponse | null,
     expectedVersion: number,
-  ): AuthenticationResponse {
+  ): AuthenticationResponse | null {
     if (expectedVersion !== this.version) {
       throw new Error('Session changed.');
+    }
+
+    if (!response) {
+      const token = this.getAccessToken();
+      if (token) this.invalidate(token);
+      return null;
     }
 
     if (this.access && this.access.accountId !== response.account.id) {
@@ -140,7 +161,7 @@ export class SessionTokenService {
     return response;
   }
 
-  private handleRefreshError(error: unknown, expectedVersion: number): Observable<never> {
+  private handleSessionError(error: unknown, expectedVersion: number): Observable<never> {
     const token = this.getAccessToken();
     const credentialsRejected =
       error instanceof HttpErrorResponse && (error.status === 401 || error.status === 403);

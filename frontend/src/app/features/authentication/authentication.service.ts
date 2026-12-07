@@ -17,7 +17,7 @@ export class AuthenticationService {
   ) {}
 
   restoreSession() {
-    return this.sessionTokenService.refresh().pipe(map((response) => response.account));
+    return this.sessionTokenService.restore().pipe(map((response) => response?.account ?? null));
   }
 
   authenticate(credentials: Credentials, register: boolean) {

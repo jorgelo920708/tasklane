@@ -57,6 +57,48 @@ describe('SessionTokenService', () => {
     expect(service.getAccessToken()).toBe('test-token');
   });
 
+  it('restores a valid cookie without sending a previous bearer token', () => {
+    service.restore().subscribe((result) => expect(result).toEqual(response));
+    const request = requests.expectOne('/api/accounts/restore');
+    expect(request.request.headers.get('X-TaskLane-Request')).toBe('1');
+    expect(request.request.headers.has('Authorization')).toBeFalse();
+    request.flush(response);
+    expect(service.getAccessToken()).toBe('test-token');
+  });
+
+  it('clears stale access when restoration reports no active session', () => {
+    service.acceptLogin(response);
+    const invalidated = jasmine.createSpy('invalidated');
+    const subscription = service.accessTokenInvalidated$.subscribe(invalidated);
+    service.restore().subscribe((result) => expect(result).toBeNull());
+    requests
+      .expectOne('/api/accounts/restore')
+      .flush(null, { status: 204, statusText: 'No Content' });
+    expect(service.getAccessToken()).toBeNull();
+    expect(invalidated).toHaveBeenCalledTimes(1);
+    subscription.unsubscribe();
+  });
+
+  it('does not let an in-flight restoration replace a newer login', () => {
+    const rejected = jasmine.createSpy('rejected');
+    service.restore().subscribe({ error: rejected });
+    const request = requests.expectOne('/api/accounts/restore');
+    service.acceptLogin({ ...response, accessToken: 'new-login' });
+    request.flush(response);
+    expect(rejected).toHaveBeenCalled();
+    expect(service.getAccessToken()).toBe('new-login');
+  });
+
+  it('rejects an empty strict refresh instead of accepting an anonymous result', () => {
+    const rejected = jasmine.createSpy('rejected');
+    service.refresh().subscribe({ error: rejected });
+    requests
+      .expectOne('/api/accounts/refresh')
+      .flush(null, { status: 204, statusText: 'No Content' });
+    expect(rejected).toHaveBeenCalled();
+    expect(service.getAccessToken()).toBeNull();
+  });
+
   it('does not refresh or reuse credentials after a different login', () => {
     service.acceptLogin(response);
     const oldVersion = service.getVersion();

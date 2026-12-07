@@ -1,0 +1,333 @@
+Session restoration — actual local verification logs
+
+Initial backend regression failures
+===================================
+Determining projects to restore...
+  Restored /Users/jorge/git/tasklane/backend/TaskLane.Domain/TaskLane.Domain.csproj (in 70 ms).
+  Restored /Users/jorge/git/tasklane/backend/TaskLane.Application/TaskLane.Application.csproj (in 73 ms).
+  Restored /Users/jorge/git/tasklane/backend/TaskLane.Infrastructure/TaskLane.Infrastructure.csproj (in 377 ms).
+  Restored /Users/jorge/git/tasklane/backend/TaskLane.Api/TaskLane.Api.csproj (in 624 ms).
+  Restored /Users/jorge/git/tasklane/backend/TaskLane.IntegrationTests/TaskLane.IntegrationTests.csproj (in 636 ms).
+  TaskLane.Domain -> /Users/jorge/git/tasklane/backend/TaskLane.Domain/bin/Release/net10.0/TaskLane.Domain.dll
+  TaskLane.Application -> /Users/jorge/git/tasklane/backend/TaskLane.Application/bin/Release/net10.0/TaskLane.Application.dll
+  TaskLane.Infrastructure -> /Users/jorge/git/tasklane/backend/TaskLane.Infrastructure/bin/Release/net10.0/TaskLane.Infrastructure.dll
+  TaskLane.Api -> /Users/jorge/git/tasklane/backend/TaskLane.Api/bin/Release/net10.0/TaskLane.Api.dll
+  TaskLane.IntegrationTests -> /Users/jorge/git/tasklane/backend/TaskLane.IntegrationTests/bin/Release/net10.0/TaskLane.IntegrationTests.dll
+Test run for /Users/jorge/git/tasklane/backend/TaskLane.IntegrationTests/bin/Release/net10.0/TaskLane.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:05.53]     TaskLane.IntegrationTests.SystemTests.RestoreWithoutActiveSessionIsAnonymousWhileRefreshRemainsUnauthorized(token: null) [FAIL]
+[xUnit.net 00:00:05.54]     TaskLane.IntegrationTests.SystemTests.RestoreWithoutActiveSessionIsAnonymousWhileRefreshRemainsUnauthorized(token: "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF01"···) [FAIL]
+[xUnit.net 00:00:05.54]     TaskLane.IntegrationTests.SystemTests.RestoreWithoutActiveSessionIsAnonymousWhileRefreshRemainsUnauthorized(token: "invalid") [FAIL]
+[xUnit.net 00:00:05.67]     TaskLane.IntegrationTests.SystemTests.RestoreSessionRotatesValidCookiesAndHonorsLogout [FAIL]
+  Failed TaskLane.IntegrationTests.SystemTests.RestoreWithoutActiveSessionIsAnonymousWhileRefreshRemainsUnauthorized(token: null) [15 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: NoContent
+Actual:   NotFound
+  Stack Trace:
+     at TaskLane.IntegrationTests.SystemTests.RestoreWithoutActiveSessionIsAnonymousWhileRefreshRemainsUnauthorized(String token) in /Users/jorge/git/tasklane/backend/TaskLane.IntegrationTests/SystemTests.cs:line 203
+--- End of stack trace from previous location ---
+  Failed TaskLane.IntegrationTests.SystemTests.RestoreWithoutActiveSessionIsAnonymousWhileRefreshRemainsUnauthorized(token: "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF01"···) [2 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: NoContent
+Actual:   NotFound
+  Stack Trace:
+     at TaskLane.IntegrationTests.SystemTests.RestoreWithoutActiveSessionIsAnonymousWhileRefreshRemainsUnauthorized(String token) in /Users/jorge/git/tasklane/backend/TaskLane.IntegrationTests/SystemTests.cs:line 203
+--- End of stack trace from previous location ---
+  Failed TaskLane.IntegrationTests.SystemTests.RestoreWithoutActiveSessionIsAnonymousWhileRefreshRemainsUnauthorized(token: "invalid") [< 1 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: NoContent
+Actual:   NotFound
+  Stack Trace:
+     at TaskLane.IntegrationTests.SystemTests.RestoreWithoutActiveSessionIsAnonymousWhileRefreshRemainsUnauthorized(String token) in /Users/jorge/git/tasklane/backend/TaskLane.IntegrationTests/SystemTests.cs:line 203
+--- End of stack trace from previous location ---
+  Failed TaskLane.IntegrationTests.SystemTests.RestoreSessionRotatesValidCookiesAndHonorsLogout [136 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   NotFound
+  Stack Trace:
+     at TaskLane.IntegrationTests.SystemTests.Authorize(HttpClient client, HttpResponseMessage response, HttpStatusCode expectedStatus) in /Users/jorge/git/tasklane/backend/TaskLane.IntegrationTests/SystemTests.cs:line 50
+   at TaskLane.IntegrationTests.SystemTests.RestoreSessionRotatesValidCookiesAndHonorsLogout() in /Users/jorge/git/tasklane/backend/TaskLane.IntegrationTests/SystemTests.cs:line 183
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:     4, Passed:     0, Skipped:     0, Total:     4, Duration: 157 ms - TaskLane.IntegrationTests.dll (net10.0)
+
+Initial Angular regression failures
+===================================
+> frontend@0.0.0 test:unit
+> node scripts/test-unit.cjs
+
+Using Karma configuration file: /Users/jorge/git/tasklane/frontend/karma.conf.cjs
+❯ Building...
+✔ Building...
+Initial chunk files                                                                        | Names                                                                                   |  Raw size
+chunk-56KHOUUK.js                                                                          | -                                                                                       |   1.09 MB |
+chunk-T5MSR4F4.js                                                                          | -                                                                                       | 957.60 kB |
+chunk-S37EUL7F.js                                                                          | -                                                                                       | 229.00 kB |
+chunk-3CCXAKAZ.js                                                                          | -                                                                                       | 178.05 kB |
+chunk-PHLK5DJX.js                                                                          | -                                                                                       | 170.62 kB |
+chunk-SQ2GYOAS.js                                                                          | -                                                                                       |  86.25 kB |
+spec-app-features-tasks-task-list-task-list.component.spec.js                              | spec-app-features-tasks-task-list-task-list.component.spec                              |  74.55 kB |
+chunk-TZMFJDNN.js                                                                          | -                                                                                       |  46.03 kB |
+spec-app-features-tasks-store-tasks.effects.spec.js                                        | spec-app-features-tasks-store-tasks.effects.spec                                        |  35.01 kB |
+chunk-RZDKSMGK.js                                                                          | -                                                                                       |  33.90 kB |
+spec-app-features-authentication-authentication-form-authentication-form.component.spec.js | spec-app-features-authentication-authentication-form-authentication-form.component.spec |  30.82 kB |
+test_main.js                                                                               | test_main                                                                               |  21.09 kB |
+chunk-AEAP2WFY.js                                                                          | -                                                                                       |  17.36 kB |
+chunk-Q2A44D44.js                                                                          | -                                                                                       |  17.27 kB |
+spec-app-layouts-application-layout-application-layout.component.spec.js                   | spec-app-layouts-application-layout-application-layout.component.spec                   |  15.03 kB |
+chunk-MDGXXZHN.js                                                                          | -                                                                                       |  14.31 kB |
+chunk-N4T7VB4A.js                                                                          | -                                                                                       |  10.21 kB |
+chunk-WOKBQBSF.js                                                                          | -                                                                                       |   9.30 kB |
+spec-app-core-interceptors-request.interceptor.spec.js                                     | spec-app-core-interceptors-request.interceptor.spec                                     |   8.87 kB |
+spec-app-features-authentication-store-authentication.effects.spec.js                      | spec-app-features-authentication-store-authentication.effects.spec                      |   8.37 kB |
+styles.css                                                                                 | styles                                                                                  |   6.30 kB |
+chunk-22KG2LA7.js                                                                          | -                                                                                       |   6.24 kB |
+chunk-B7EFCL5V.js                                                                          | -                                                                                       |   5.77 kB |
+chunk-TBGTFLUJ.js                                                                          | -                                                                                       |   5.51 kB |
+chunk-PTEDJNTQ.js                                                                          | -                                                                                       |   5.26 kB |
+spec-app-core-services-session-token.service.spec.js                                       | spec-app-core-services-session-token.service.spec                                       |   5.20 kB |
+spec-app-features-tasks-store-tasks.reducer.spec.js                                        | spec-app-features-tasks-store-tasks.reducer.spec                                        |   5.15 kB |
+chunk-YPSLT5UR.js                                                                          | -                                                                                       |   5.07 kB |
+spec-app-shared-dialog-dialog.component.spec.js                                            | spec-app-shared-dialog-dialog.component.spec                                            |   4.91 kB |
+spec-app-features-authentication-authentication.guard.spec.js                              | spec-app-features-authentication-authentication.guard.spec                              |   4.06 kB |
+spec-app-features-authentication-authentication.service.spec.js                            | spec-app-features-authentication-authentication.service.spec                            |   3.43 kB |
+spec-app-features-tasks-task-form-task-form.component.spec.js                              | spec-app-features-tasks-task-form-task-form.component.spec                              |   3.24 kB |
+spec-app-features-tasks-tasks.facade.spec.js                                               | spec-app-features-tasks-tasks.facade.spec                                               |   3.10 kB |
+spec-app-features-tasks-tasks.service.spec.js                                              | spec-app-features-tasks-tasks.service.spec                                              |   2.79 kB |
+spec-app-features-tasks-task-detail-task-detail.component.spec.js                          | spec-app-features-tasks-task-detail-task-detail.component.spec                          |   2.65 kB |
+spec-app-features-authentication-store-authentication.reducer.spec.js                      | spec-app-features-authentication-store-authentication.reducer.spec                      |   2.64 kB |
+chunk-PDKI3C3P.js                                                                          | -                                                                                       |   2.35 kB |
+chunk-HUSLORRA.js                                                                          | -                                                                                       |   2.27 kB |
+chunk-WGLHXSBV.js                                                                          | -                                                                                       |   2.13 kB |
+spec-app-app.spec.js                                                                       | spec-app-app.spec                                                                       |   2.06 kB |
+spec-app-features-authentication-authentication.facade.spec.js                             | spec-app-features-authentication-authentication.facade.spec                             |   1.91 kB |
+chunk-GJ4AXHFU.js                                                                          | -                                                                                       |   1.63 kB |
+chunk-QCJQKW2A.js                                                                          | -                                                                                       |   1.51 kB |
+chunk-ZAC4KX2S.js                                                                          | -                                                                                       |   1.41 kB |
+spec-app-shared-pipes-translate.pipe.spec.js                                               | spec-app-shared-pipes-translate.pipe.spec                                               |   1.38 kB |
+spec-app-core-services-session-lock.service.spec.js                                        | spec-app-core-services-session-lock.service.spec                                        |   1.22 kB |
+chunk-26BDKM6O.js                                                                          | -                                                                                       |   1.21 kB |
+spec-app-features-tasks-store-tasks.selectors.spec.js                                      | spec-app-features-tasks-store-tasks.selectors.spec                                      |   1.02 kB |
+spec-app-core-utils-error-message.spec.js                                                  | spec-app-core-utils-error-message.spec                                                  |   1.02 kB |
+spec-app-shared-pipes-calendar-date.pipe.spec.js                                           | spec-app-shared-pipes-calendar-date.pipe.spec                                           | 902 bytes |
+chunk-ACBZRFG6.js                                                                          | -                                                                                       | 892 bytes |
+spec-app-features-authentication-store-authentication.selectors.spec.js                    | spec-app-features-authentication-store-authentication.selectors.spec                    | 808 bytes |
+polyfills.js                                                                               | polyfills                                                                               | 749 bytes |
+chunk-UIWAWRVX.js                                                                          | -                                                                                       | 743 bytes |
+chunk-YVG5TZOO.js                                                                          | -                                                                                       | 734 bytes |
+chunk-7OGBKWL3.js                                                                          | -                                                                                       | 690 bytes |
+chunk-A5ZV7GS3.js                                                                          | -                                                                                       | 666 bytes |
+chunk-KNQKHL2D.js                                                                          | -                                                                                       | 541 bytes |
+chunk-LOYP63UH.js                                                                          | -                                                                                       | 520 bytes |
+chunk-XSJHRMPX.js                                                                          | -                                                                                       | 437 bytes |
+jasmine-cleanup-0.js                                                                       | jasmine-cleanup-0                                                                       | 397 bytes |
+spec-app-features-tasks-tasks-fixtures.spec.js                                             | spec-app-features-tasks-tasks-fixtures.spec                                             | 269 bytes |
+chunk-NLOCUB6W.js                                                                          | -                                                                                       | 259 bytes |
+
+                                                                                           | Initial total                                                                           |   3.16 MB
+
+Application bundle generation complete. [1.929 seconds] - 2026-12-07T15:37:10.150Z
+
+07 12 2026 07:37:10.412:INFO [karma-server]: Karma v6.4.4 server started at http://localhost:9876/
+07 12 2026 07:37:10.413:INFO [launcher]: Launching browsers ChromeHeadlessTaskLane with concurrency unlimited
+07 12 2026 07:37:10.416:INFO [launcher]: Starting browser ChromeHeadless
+07 12 2026 07:37:12.379:INFO [Chrome Headless 159.0.0.0 (Mac OS 10.15.7)]: Connected on socket 7I4tWk4TvLR57ddAAAAA with id 22120967
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7) AuthenticationService returns an anonymous session without a failed refresh request FAILED
+	Error: Expected one matching request for criteria "Match URL: /api/accounts/restore", found none. Requests received are: POST /api/accounts/refresh.
+	    at _HttpClientTestingBackend.expectOne (node_modules/@angular/common/fesm2022/http-testing.mjs:193:13)
+	    at UserContext.<anonymous> (src/app/features/authentication/authentication.service.spec.ts:51:14)
+	    at <Jasmine>
+	Error: Expected no open requests, found 1: POST /api/accounts/refresh
+	    at _HttpClientTestingBackend.verify (node_modules/@angular/common/fesm2022/http-testing.mjs:211:13)
+	    at UserContext.<anonymous> (src/app/features/authentication/authentication.service.spec.ts:37:14)
+	    at <Jasmine>
+Chrome Headless 159.0.0.0 (Mac OS 10.15.7) AuthenticationService restores the session through the refresh cookie FAILED
+	Error: Expected one matching request for criteria "Match URL: /api/accounts/restore", found none. Requests received are: POST /api/accounts/refresh.
+	    at _HttpClientTestingBackend.expectOne (node_modules/@angular/common/fesm2022/http-testing.mjs:193:13)
+	    at UserContext.<anonymous> (src/app/features/authentication/authentication.service.spec.ts:44:8)
+	    at <Jasmine>
+	Error: Expected no open requests, found 1: POST /api/accounts/refresh
+	    at _HttpClientTestingBackend.verify (node_modules/@angular/common/fesm2022/http-testing.mjs:211:13)
+	    at UserContext.<anonymous> (src/app/features/authentication/authentication.service.spec.ts:37:14)
+	    at <Jasmine>
+TOTAL: 2 FAILED, 86 SUCCESS
+
+=============================== Coverage summary ===============================
+Statements   : Unknown% ( 0/0 )
+Branches     : Unknown% ( 0/0 )
+Functions    : Unknown% ( 0/0 )
+Lines        : Unknown% ( 0/0 )
+================================================================================
+
+Backend tests after the fix
+===========================
+TaskLane.Domain -> /Users/jorge/git/tasklane/backend/TaskLane.Domain/bin/Release/net10.0/TaskLane.Domain.dll
+  TaskLane.Application -> /Users/jorge/git/tasklane/backend/TaskLane.Application/bin/Release/net10.0/TaskLane.Application.dll
+  TaskLane.Infrastructure -> /Users/jorge/git/tasklane/backend/TaskLane.Infrastructure/bin/Release/net10.0/TaskLane.Infrastructure.dll
+  TaskLane.Domain.Tests -> /Users/jorge/git/tasklane/backend/TaskLane.Domain.Tests/bin/Release/net10.0/TaskLane.Domain.Tests.dll
+Test run for /Users/jorge/git/tasklane/backend/TaskLane.Domain.Tests/bin/Release/net10.0/TaskLane.Domain.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+  TaskLane.Api -> /Users/jorge/git/tasklane/backend/TaskLane.Api/bin/Release/net10.0/TaskLane.Api.dll
+
+Passed!  - Failed:     0, Passed:    18, Skipped:     0, Total:    18, Duration: 36 ms - TaskLane.Domain.Tests.dll (net10.0)
+  TaskLane.IntegrationTests -> /Users/jorge/git/tasklane/backend/TaskLane.IntegrationTests/bin/Release/net10.0/TaskLane.IntegrationTests.dll
+Test run for /Users/jorge/git/tasklane/backend/TaskLane.IntegrationTests/bin/Release/net10.0/TaskLane.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    13, Skipped:     0, Total:    13, Duration: 2 s - TaskLane.IntegrationTests.dll (net10.0)
+
+Frontend validation after the fix
+=================================
+> frontend@0.0.0 validate
+> npm run lint && npm run lint:styles && npm run format:check && npm run typecheck && npm run test:coverage && npm run build
+
+
+> frontend@0.0.0 lint
+> eslint src --max-warnings 0 && node scripts/check-architecture.cjs
+
+Component files, core/shared boundaries, and HTTP boundaries checked.
+
+> frontend@0.0.0 lint:styles
+> stylelint "src/**/*.scss"
+
+
+> frontend@0.0.0 format:check
+> prettier --check "src/**/*.{ts,html,scss}" "e2e/**/*.{ts,json}" "scripts/*.cjs" "*.{json,js,mjs,cjs}"
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> frontend@0.0.0 typecheck
+> tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json && tsc --noEmit -p e2e/tsconfig.json
+
+
+> frontend@0.0.0 test:coverage
+> node scripts/test-unit.cjs --coverage
+
+Using Karma configuration file: /Users/jorge/git/tasklane/frontend/karma.conf.cjs
+❯ Building...
+✔ Building...
+Initial chunk files                                                                        | Names                                                                                   |  Raw size
+chunk-DAMGXMUN.js                                                                          | -                                                                                       |   1.09 MB |
+chunk-U26C7RNW.js                                                                          | -                                                                                       | 957.60 kB |
+spec-app-features-tasks-task-list-task-list.component.spec.js                              | spec-app-features-tasks-task-list-task-list.component.spec                              | 295.24 kB |
+chunk-57YHO2DU.js                                                                          | -                                                                                       | 229.00 kB |
+chunk-QFLP6DS2.js                                                                          | -                                                                                       | 178.05 kB |
+chunk-DTBMCW2I.js                                                                          | -                                                                                       | 170.62 kB |
+spec-app-features-authentication-authentication-form-authentication-form.component.spec.js | spec-app-features-authentication-authentication-form-authentication-form.component.spec | 117.30 kB |
+chunk-XP2PKTTP.js                                                                          | -                                                                                       |  89.70 kB |
+chunk-XTROCJA6.js                                                                          | -                                                                                       |  86.25 kB |
+chunk-UHJMEPIT.js                                                                          | -                                                                                       |  74.21 kB |
+chunk-XHVFBRZK.js                                                                          | -                                                                                       |  65.54 kB |
+spec-app-features-tasks-store-tasks.effects.spec.js                                        | spec-app-features-tasks-store-tasks.effects.spec                                        |  63.35 kB |
+spec-app-layouts-application-layout-application-layout.component.spec.js                   | spec-app-layouts-application-layout-application-layout.component.spec                   |  61.96 kB |
+chunk-VBR3G3WG.js                                                                          | -                                                                                       |  55.15 kB |
+chunk-7V5VGJTP.js                                                                          | -                                                                                       |  46.03 kB |
+spec-app-features-authentication-store-authentication.effects.spec.js                      | spec-app-features-authentication-store-authentication.effects.spec                      |  34.90 kB |
+chunk-G5WHLQ36.js                                                                          | -                                                                                       |  33.90 kB |
+spec-app-core-interceptors-request.interceptor.spec.js                                     | spec-app-core-interceptors-request.interceptor.spec                                     |  32.98 kB |
+spec-app-features-tasks-store-tasks.reducer.spec.js                                        | spec-app-features-tasks-store-tasks.reducer.spec                                        |  21.87 kB |
+test_main.js                                                                               | test_main                                                                               |  21.09 kB |
+chunk-DTVC7OEF.js                                                                          | -                                                                                       |  18.83 kB |
+chunk-4WS3XQY2.js                                                                          | -                                                                                       |  17.55 kB |
+spec-app-features-authentication-authentication.guard.spec.js                              | spec-app-features-authentication-authentication.guard.spec                              |  17.30 kB |
+chunk-WOLDJTZ4.js                                                                          | -                                                                                       |  17.27 kB |
+chunk-7ISA3UBO.js                                                                          | -                                                                                       |  17.18 kB |
+chunk-AZDFUING.js                                                                          | -                                                                                       |  14.04 kB |
+chunk-RWO2XFDV.js                                                                          | -                                                                                       |  12.46 kB |
+chunk-6FDFWULP.js                                                                          | -                                                                                       |  11.74 kB |
+chunk-MFPCYWDK.js                                                                          | -                                                                                       |  11.00 kB |
+spec-app-app.spec.js                                                                       | spec-app-app.spec                                                                       |  10.55 kB |
+chunk-XE22JDU6.js                                                                          | -                                                                                       |  10.27 kB |
+spec-app-features-authentication-store-authentication.reducer.spec.js                      | spec-app-features-authentication-store-authentication.reducer.spec                      |   9.42 kB |
+chunk-PIQLNEW3.js                                                                          | -                                                                                       |   9.30 kB |
+chunk-22KM62RG.js                                                                          | -                                                                                       |   7.23 kB |
+spec-app-core-services-session-token.service.spec.js                                       | spec-app-core-services-session-token.service.spec                                       |   7.10 kB |
+styles.css                                                                                 | styles                                                                                  |   6.30 kB |
+chunk-22KG2LA7.js                                                                          | -                                                                                       |   6.24 kB |
+chunk-JYIOPPP6.js                                                                          | -                                                                                       |   5.77 kB |
+chunk-ZTJG5OTD.js                                                                          | -                                                                                       |   5.26 kB |
+spec-app-shared-dialog-dialog.component.spec.js                                            | spec-app-shared-dialog-dialog.component.spec                                            |   4.91 kB |
+chunk-EVJMFKUW.js                                                                          | -                                                                                       |   4.49 kB |
+spec-app-features-authentication-authentication.service.spec.js                            | spec-app-features-authentication-authentication.service.spec                            |   3.43 kB |
+chunk-6FZTSQ7K.js                                                                          | -                                                                                       |   3.40 kB |
+spec-app-features-tasks-task-form-task-form.component.spec.js                              | spec-app-features-tasks-task-form-task-form.component.spec                              |   3.24 kB |
+chunk-LNGK42HK.js                                                                          | -                                                                                       |   3.21 kB |
+spec-app-features-tasks-tasks.facade.spec.js                                               | spec-app-features-tasks-tasks.facade.spec                                               |   3.10 kB |
+chunk-WTM7RYDV.js                                                                          | -                                                                                       |   2.80 kB |
+spec-app-features-tasks-tasks.service.spec.js                                              | spec-app-features-tasks-tasks.service.spec                                              |   2.79 kB |
+spec-app-features-tasks-task-detail-task-detail.component.spec.js                          | spec-app-features-tasks-task-detail-task-detail.component.spec                          |   2.65 kB |
+chunk-YL6PTEHD.js                                                                          | -                                                                                       |   2.52 kB |
+chunk-FYVRUCPD.js                                                                          | -                                                                                       |   2.51 kB |
+chunk-DZCA5TA4.js                                                                          | -                                                                                       |   2.07 kB |
+spec-app-features-authentication-authentication.facade.spec.js                             | spec-app-features-authentication-authentication.facade.spec                             |   1.91 kB |
+spec-app-shared-pipes-translate.pipe.spec.js                                               | spec-app-shared-pipes-translate.pipe.spec                                               |   1.38 kB |
+spec-app-core-services-session-lock.service.spec.js                                        | spec-app-core-services-session-lock.service.spec                                        |   1.22 kB |
+spec-app-features-tasks-store-tasks.selectors.spec.js                                      | spec-app-features-tasks-store-tasks.selectors.spec                                      |   1.02 kB |
+spec-app-core-utils-error-message.spec.js                                                  | spec-app-core-utils-error-message.spec                                                  |   1.02 kB |
+spec-app-shared-pipes-calendar-date.pipe.spec.js                                           | spec-app-shared-pipes-calendar-date.pipe.spec                                           | 902 bytes |
+spec-app-features-authentication-store-authentication.selectors.spec.js                    | spec-app-features-authentication-store-authentication.selectors.spec                    | 808 bytes |
+polyfills.js                                                                               | polyfills                                                                               | 749 bytes |
+chunk-7OGBKWL3.js                                                                          | -                                                                                       | 690 bytes |
+jasmine-cleanup-0.js                                                                       | jasmine-cleanup-0                                                                       | 397 bytes |
+spec-app-features-tasks-tasks-fixtures.spec.js                                             | spec-app-features-tasks-tasks-fixtures.spec                                             | 269 bytes |
+
+                                                                                           | Initial total                                                                           |   3.99 MB
+
+Application bundle generation complete. [2.053 seconds] - 2026-12-07T15:38:37.738Z
+
+07 12 2026 07:38:37.950:INFO [karma-server]: Karma v6.4.4 server started at http://localhost:9876/
+07 12 2026 07:38:37.951:INFO [launcher]: Launching browsers ChromeHeadlessTaskLane with concurrency unlimited
+07 12 2026 07:38:37.954:INFO [launcher]: Starting browser ChromeHeadless
+07 12 2026 07:38:39.559:INFO [Chrome Headless 159.0.0.0 (Mac OS 10.15.7)]: Connected on socket sZsLp0tQbNlS2NEbAAAA with id 62311052
+TOTAL: 92 SUCCESS
+
+=============================== Coverage summary ===============================
+Statements   : 93.97% ( 904/962 )
+Branches     : 90.35% ( 253/280 )
+Functions    : 93.39% ( 212/227 )
+Lines        : 97.4% ( 637/654 )
+================================================================================
+
+> frontend@0.0.0 build
+> ng build
+
+❯ Building...
+✔ Building...
+Initial chunk files | Names                         |  Raw size | Estimated transfer size
+chunk-X4FZ5PK6.js   | -                             | 162.80 kB |                47.99 kB
+chunk-NHGZD7DB.js   | -                             | 104.57 kB |                26.61 kB
+main-TN4R7AWG.js    | main                          |  34.38 kB |                 9.78 kB
+styles-QKQ5KX7N.css | styles                        |   5.05 kB |                 1.47 kB
+chunk-2Z7FQXPE.js   | -                             | 831 bytes |               831 bytes
+
+                    | Initial total                 | 307.63 kB |                86.67 kB
+
+Lazy chunk files    | Names                         |  Raw size | Estimated transfer size
+chunk-R6HR4HHB.js   | -                             |  36.16 kB |                 7.83 kB
+chunk-PLXQM7DE.js   | task-list-component           |  32.07 kB |                 7.61 kB
+chunk-55LYDPVP.js   | authentication-form-component |   9.90 kB |                 2.62 kB
+
+Application bundle generation complete. [1.669 seconds] - 2026-12-07T15:38:42.576Z
+
+Output location: /Users/jorge/git/tasklane/frontend/dist/frontend
+
+Final strict TypeScript check including browser regressions
+===========================================================
+> frontend@0.0.0 typecheck
+> tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json && tsc --noEmit -p e2e/tsconfig.json
+
+Local browser flows against rebuilt Compose
+===========================================
+> frontend@0.0.0 test:e2e
+> TS_NODE_PROJECT=e2e/tsconfig.json cucumber-js --config cucumber.cjs
+
+...........................................................
+
+11 scenarios (11 passed)
+37 steps (37 passed)
+0m14.895s (executing steps: 0m14.874s)

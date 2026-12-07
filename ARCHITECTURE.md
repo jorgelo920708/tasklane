@@ -98,6 +98,7 @@ Login and registration return a 15-minute HS256 JWT and an account profile. The 
 - **Access token:** held in memory, not NgRx or browser storage. The interceptor sends it only to relative API URLs.
 - **Refresh token:** a random 256-bit value delivered in an HttpOnly, SameSite=Strict cookie scoped to `/api/accounts`. Secure is required except for local HTTP Compose. PostgreSQL stores only SHA-256 hashes. Sessions expire after seven days, without extending the absolute expiry.
 - **Rotation:** refresh consumes the old token and creates a replacement in one transaction. A reused token revokes the session. Logout revokes the session and clears the cookie, even when the access token has expired.
+- **Initial restoration:** the existing account controller exposes POST `/api/accounts/restore` for browser startup. It uses the same session service, rotation and replay protection as renewal. A valid session returns credentials (200); an absent or invalid session clears the cookie and returns no content (204). Strict `/refresh` continues returning 401 for invalid credentials. Both endpoints retain request protection, rate limits and no-store responses.
 - **Angular:** RxJS shares a single refresh request and retries a rejected request once. The browser's Web Locks API serializes cookie changes across tabs where supported. Account changes cannot silently retry an earlier account's requests.
 - **Login limits:** ten attempts per normalized email per five minutes in PostgreSQL, plus per-instance endpoint limits. No client-supplied forwarding headers are trusted.
 

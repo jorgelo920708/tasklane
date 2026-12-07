@@ -43,7 +43,20 @@ Feature: Personal task management
  Scenario: Interactive API documentation supports JWT and writes
   Then Swagger UI can authorize and execute a protected API request
 
+ @session
  Scenario: Secure session refresh and in-memory access tokens
   Given I have registered an independent account
   When I create a calendar-dated task
   Then the browser renews access without storing credentials in web storage
+  And reloading preserves the task
+  And logout ends restoration and a new login works
+
+ @session
+ Scenario: Anonymous session restoration does not produce failed authentication requests
+  Then a missing or stale session opens login without authentication errors
+
+ @session
+ Scenario: Concurrent tabs restore the same session safely
+  Given I have registered an independent account
+  When I create a calendar-dated task
+  Then concurrent tabs restore the same authenticated account
